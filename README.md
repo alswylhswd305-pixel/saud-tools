@@ -9,9 +9,9 @@ You need your own legally dumped games and your own tool installs to use these t
 
 ## Showcase Video (English)
 
-Watch the English overview and showcase of **SAUD Universal Recomp**:
+[![Watch SAUD Universal Recomp Showcase (English)](docs/showcase_preview.gif)](https://alswylhswd305-pixel.github.io/saud-tools/)
 
-- [Watch / Download SAUD_Universal_Recomp_Showcase_EN.mp4](https://github.com/alswylhswd305-pixel/saud-tools/blob/main/docs/SAUD_Universal_Recomp_Showcase_EN.mp4) ([Direct MP4](https://raw.githubusercontent.com/alswylhswd305-pixel/saud-tools/main/docs/SAUD_Universal_Recomp_Showcase_EN.mp4))
+**[Click here to watch the full HD video with audio directly in your browser](https://alswylhswd305-pixel.github.io/saud-tools/)**
 
 ## Contents
 
