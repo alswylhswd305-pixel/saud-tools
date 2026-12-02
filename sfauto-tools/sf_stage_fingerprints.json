@@ -1,0 +1,29 @@
+[
+  {
+    "assets": [
+      "1509",
+      "2611",
+      "2612"
+    ],
+    "area": "automated village-route fingerprint",
+    "source": "STABILIZATION_20261128.md section 15, automated route reaches 1509/2611/2612"
+  },
+  {
+    "assets": [
+      "5142",
+      "5448",
+      "5447"
+    ],
+    "area": "crowded battle area",
+    "source": "STABILIZATION_20261128.md section 19, recording 20261129-023453 at 5142/5448; stall_report_g7shared.md gives the ordered suffix"
+  },
+  {
+    "assets": [
+      "5443",
+      "5446",
+      "5445"
+    ],
+    "area": "early battle area",
+    "source": "PC_PORT_CHECKLIST.md item O2 (5443 area), stall_report_real_20261129.md and archived recording 20261129-024010/stalls.md"
+  }
+]

@@ -1,0 +1,70 @@
+--- a/cellSpurs.c
++++ b/cellSpurs.c
+@@ -1055,6 +1055,8 @@
+ 
+     if (!spurs_guest_range_valid(taskset_ea, taskset_size))
+         return (s32)0x8041090Du; /* host backing safety, before writes */
++    { extern void spu_taskset_recreate(uint32_t);   /* [sf-spursfix] old tasks out before the rewrite */
++      spu_taskset_recreate(taskset_ea); }
+     taskset = GUEST_PTR(taskset, CellSpursTaskset*);
+     memset(taskset, 0, taskset_size);
+ 
+@@ -1084,6 +1086,9 @@
+     extern void spu_taskset_register(uint32_t ea);
+     spu_taskset_register(taskset_ea);
+     printf("[cellSpurs] CreateTaskset() ea=0x%08X spurs=0x%08X wid=%u (real BE layout)\n", taskset_ea, spurs_ea, ts_wid);
++    { extern int sf_life_dump(uint32_t, const char*);   /* [sf-blackhang] log-only */
++      fprintf(stderr, "[sf-lc] taskset_create ts=0x%08X spurs=0x%08X wid=%u size=0x%X\n", taskset_ea, spurs_ea, ts_wid, (unsigned)taskset_size);
++      sf_life_dump(taskset_ea, "taskset_create"); }
+     return CELL_OK;
+ }
+ 
+@@ -1166,6 +1171,12 @@
+ 
+ s32 cellSpursDestroyTaskset(CellSpursTaskset* taskset)
+ {
++    { extern int sf_life_dump(uint32_t, const char*);   /* [sf-blackhang] log-only; the runtime does nothing else here */
++      const uint32_t sf_ea = (uint32_t)(uintptr_t)taskset;
++      fprintf(stderr, "[sf-lc] taskset_destroy ts=0x%08X runtime=spursfix_join\n", sf_ea);
++      sf_life_dump(sf_ea, "taskset_destroy");
++      extern void spu_taskset_shutdown_request(uint32_t); extern int spu_taskset_join_wait(uint32_t, const char*);
++      if (sf_ea) { spu_taskset_shutdown_request(sf_ea); spu_taskset_join_wait(sf_ea, "destroy"); } }
+     taskset = GUEST_PTR(taskset, CellSpursTaskset*);
+     if (!taskset)
+         return CELL_SPURS_TASK_ERROR_NULL_POINTER;
+@@ -1176,6 +1187,12 @@
+ 
+ s32 cellSpursShutdownTaskset(CellSpursTaskset* taskset)
+ {
++    { extern int sf_life_dump(uint32_t, const char*);   /* [sf-blackhang] log-only; the runtime does nothing else here */
++      const uint32_t sf_ea = (uint32_t)(uintptr_t)taskset;
++      fprintf(stderr, "[sf-lc] taskset_shutdown ts=0x%08X runtime=spursfix\n", sf_ea);
++      sf_life_dump(sf_ea, "taskset_shutdown");
++      extern void spu_taskset_shutdown_request(uint32_t);
++      if (sf_ea) spu_taskset_shutdown_request(sf_ea); }
+     taskset = GUEST_PTR(taskset, CellSpursTaskset*);
+     if (!taskset)
+         return CELL_SPURS_TASK_ERROR_NULL_POINTER;
+@@ -1186,6 +1203,12 @@
+ 
+ s32 cellSpursJoinTaskset(CellSpursTaskset* taskset)
+ {
++    { extern int sf_life_dump(uint32_t, const char*);   /* [sf-blackhang] log-only; the runtime does nothing else here */
++      const uint32_t sf_ea = (uint32_t)(uintptr_t)taskset;
++      fprintf(stderr, "[sf-lc] taskset_join ts=0x%08X runtime=spursfix_wait\n", sf_ea);
++      sf_life_dump(sf_ea, "taskset_join");
++      extern int spu_taskset_join_wait(uint32_t, const char*);
++      if (sf_ea) spu_taskset_join_wait(sf_ea, "join"); }
+     taskset = GUEST_PTR(taskset, CellSpursTaskset*);
+     if (!taskset)
+         return CELL_SPURS_TASK_ERROR_NULL_POINTER;
+@@ -1316,6 +1339,9 @@
+                    " ctx=0x%08X lsp=%08X %08X %08X %08X)\n",
+                    s_tasks[i].id, elf, task_arg[0], task_arg[1], task_arg[2], task_arg[3],
+                    context_ea, task_lsp[0], task_lsp[1], task_lsp[2], task_lsp[3]);
++            fprintf(stderr, "[sf-lc] task_create_hle ts=0x%08X task=%u elf=0x%08X ctx=0x%08X arg=%08X.%08X.%08X.%08X\n",
++                    taskset_ea, s_tasks[i].id, (unsigned)(uintptr_t)elf, context_ea,
++                    task_arg[0], task_arg[1], task_arg[2], task_arg[3]);   /* [sf-blackhang] log-only */
+ 
+             /* One-shot: dump the memory the task argument points at, to find the
+              * pointer that reads back 0 (the task GETs from EA 0 -> some field of

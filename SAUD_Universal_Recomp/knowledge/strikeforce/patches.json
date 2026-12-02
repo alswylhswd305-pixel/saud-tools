@@ -1,0 +1,830 @@
+{
+ "fixN10_vmask:vmask": {
+  "built_source": "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+  "convention": "in-place (hard-coded path)",
+  "doc": "patch_vmask.py -- [sf-vmask] convert and write only the vertex inputs the vertex program reads",
+  "documented_by": null,
+  "fix_dir": "fixN10_vmask",
+  "input": "sfauto/fixN8_srv/src/rsx_d3d12_backend.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN10_vmask/patch_vmask.py",
+  "tags": [
+   "sf-attrmask1803",
+   "sf-vmask"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN11_vbdiag:vbdiag": {
+  "built_source": "sfauto/fixN11_vbdiag/src/cellGcmSys.c",
+  "convention": "in-place (hard-coded path)",
+  "doc": "patch_vbdiag.py -- [sf-vbdiag] LOG-ONLY vblank delivery diagnostics (fixN11_vbdiag/src/cellGcmSys.c, copy of fix1797/src).",
+  "documented_by": null,
+  "fix_dir": "fixN11_vbdiag",
+  "input": "sfauto/fix1797/src/cellGcmSys.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN11_vbdiag/patch_vbdiag.py",
+  "tags": [
+   "sf-vbdiag"
+  ],
+  "targets": [
+   "cellGcmSys.c"
+  ]
+ },
+ "fixN12_mtcprobe:mtcprobe": {
+  "built_source": "sfauto/fixN12_mtcprobe/src/ppu_loader.cpp",
+  "convention": "in-place (hard-coded path)",
+  "doc": "patch_mtcprobe.py -- SAUD Mouse Tail Catcher v2: register probe at waits (fixN12_mtcprobe/src/ppu_loader.cpp,",
+  "documented_by": null,
+  "fix_dir": "fixN12_mtcprobe",
+  "input": "sfauto/fixN7_mtc/src/ppu_loader.cpp",
+  "input_inferred": true,
+  "script": "sfauto/fixN12_mtcprobe/patch_mtcprobe.py",
+  "tags": [
+   "sf-mtc",
+   "sf-mtcprobe"
+  ],
+  "targets": [
+   "ppu_loader.cpp"
+  ]
+ },
+ "fixN13_flipcatch:flipcatch": {
+  "built_source": "sfauto/fixN13_flipcatch/src/cellGcmSys.c",
+  "convention": "in-place (hard-coded path)",
+  "doc": "patch_flipcatch.py -- [sf-flipcatch] decide FIFO catch-up by FRAMES queued, not by a fixed 64 KB backlog",
+  "documented_by": null,
+  "fix_dir": "fixN13_flipcatch",
+  "input": "sfauto/fix1797/src/cellGcmSys.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN13_flipcatch/patch_flipcatch.py",
+  "tags": [
+   "sf-flipcatch",
+   "sf-vbdiag"
+  ],
+  "targets": [
+   "cellGcmSys.c"
+  ]
+ },
+ "fixN15_gputime:gputime": {
+  "built_source": "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_gputime.py -- [sf-gputime] LOG-ONLY GPU timestamps per D3D12 batch (SAUD diagnostic; SF_GPUTIME_OFF=1 disables).",
+  "documented_by": "sfauto/fixN15_gputime/build_diag_n14_gputime.ps1",
+  "fix_dir": "fixN15_gputime",
+  "input": "sfauto/fixN8_srv/src/rsx_d3d12_backend.c",
+  "script": "sfauto/fixN15_gputime/patch_gputime.py",
+  "tags": [
+   "sf-gputime",
+   "sf-ring1802"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN16_maxdraws:maxdraws": {
+  "built_source": "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_maxdraws.py -- [sf-maxdraws] one D3D12 batch per crowd frame (SAUD; applies on top of fixN15_gputime's patched backend).",
+  "documented_by": "sfauto/fixN16_maxdraws/build_native_n16.ps1",
+  "fix_dir": "fixN16_maxdraws",
+  "input": "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN16_maxdraws/patch_maxdraws.py",
+  "tags": [
+   "sf-maxdraws"
+  ],
+  "targets": []
+ },
+ "fixN19_spuentry:smclog": {
+  "built_source": "sfauto/fixN19_spuentry/src/spu_channels.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_smclog.py -- [sf-smclog] the [spu-smc] hand-off message is logged ONCE PER DISTINCT ENTRY (entry = stop pc - 4*steps)",
+  "documented_by": null,
+  "fix_dir": "fixN19_spuentry",
+  "input": "sfauto/fixN1_native/src/spu_channels.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN19_spuentry/patch_smclog.py",
+  "tags": [
+   "sf-smclog"
+  ],
+  "targets": []
+ },
+ "fixN20_d3ddbg:iqsummary": {
+  "built_source": "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_iqsummary.py -- [sf-iqsum] D3D12_IQ=1 message drain: print the first 3 messages of EACH message id (instead of the",
+  "documented_by": null,
+  "fix_dir": "fixN20_d3ddbg",
+  "input": "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN20_d3ddbg/patch_iqsummary.py",
+  "tags": [
+   "sf-iqsum"
+  ],
+  "targets": []
+ },
+ "fixN21_sdl3pad:sdl3pad": {
+  "built_source": "sfauto/fixN21_sdl3pad/src/cellPad.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_sdl3pad.py -- [sf-sdl3] SDL3 gamepad backend for the Windows build of cellPad.c (SAUD Definitive Edition, controls).",
+  "documented_by": null,
+  "fix_dir": "fixN21_sdl3pad",
+  "input": "sfauto/fixN1_native/src/cellPad.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN21_sdl3pad/patch_sdl3pad.py",
+  "tags": [
+   "sf-sdl3"
+  ],
+  "targets": [
+   "cellPad.c"
+  ]
+ },
+ "fixN22_rscale:rscale": {
+  "built_source": "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_rscale.py -- [sf-rscale] native render scale for the D3D12 backend (SAUD Definitive Edition: true 4K).",
+  "documented_by": null,
+  "fix_dir": "fixN22_rscale",
+  "input": "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN22_rscale/patch_rscale.py",
+  "tags": [
+   "sf-hidpi",
+   "sf-rscale",
+   "sf-scissor1803",
+   "sf-texcc1803",
+   "sf-winorigin1803"
+  ],
+  "targets": []
+ },
+ "fixN23_fpbuf:fpbuf": {
+  "built_source": "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_fpbuf.py -- [sf-fpbuf] fragment-program inline constants read from the per-draw constant buffer (b1 fp_k[64]).",
+  "documented_by": null,
+  "fix_dir": "fixN23_fpbuf",
+  "input": "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN23_fpbuf/patch_fpbuf.py",
+  "tags": [
+   "sf-fpbuf",
+   "sf-winorigin1803"
+  ],
+  "targets": []
+ },
+ "fixN24_kbm:kbm": {
+  "built_source": "sfauto/fixN24_kbm/src/cellPad.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_kbm.py -- [sf-kbm] PC keyboard + mouse layout for the Windows keyboard fallback in cellPad.c (port 0, used only",
+  "documented_by": null,
+  "fix_dir": "fixN24_kbm",
+  "input": "sfauto/fixN21_sdl3pad/src/cellPad.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN24_kbm/patch_kbm.py",
+  "tags": [
+   "sf-kbm"
+  ],
+  "targets": [
+   "cellPad.c"
+  ]
+ },
+ "fixN26_aniso:aniso": {
+  "built_source": "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_aniso.py -- [sf-aniso] PC anisotropic filtering override in rsx_sampler_desc (rsx_d3d12_backend.c).",
+  "documented_by": "sfauto/fixN26_aniso/build_native_n25.ps1",
+  "fix_dir": "fixN26_aniso",
+  "input": "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+  "script": "sfauto/fixN26_aniso/patch_aniso.py",
+  "tags": [
+   "sf-aniso"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN28_texrep:texrep": {
+  "built_source": "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_texrep.py -- [sf-texrep] texture dump + texture replacement at upload in rsx_d3d12_backend.c (SAUD UI layer).",
+  "documented_by": "sfauto/fixN28_texrep/build_native_n27.ps1",
+  "fix_dir": "fixN28_texrep",
+  "input": "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+  "script": "sfauto/fixN28_texrep/patch_texrep.py",
+  "tags": [
+   "sf-texrep"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN29_inputswitch:inputswitch": {
+  "built_source": "sfauto/fixN29_inputswitch/src/cellPad.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_inputswitch.py -- [sf-inswitch] automatic input-device switching + prompt-set selection in cellPad.c.",
+  "documented_by": "sfauto/fixN29_inputswitch/build_native_n28.ps1",
+  "fix_dir": "fixN29_inputswitch",
+  "input": "sfauto/fixN24_kbm/src/cellPad.c",
+  "script": "sfauto/fixN29_inputswitch/patch_inputswitch.py",
+  "tags": [
+   "sf-inswitch",
+   "sf-texrep"
+  ],
+  "targets": [
+   "cellPad.c",
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN30_osk:osk_host": {
+  "built_source": "sfauto/fixN30_osk/src/rsx_d3d12_backend.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_osk_host.py -- [sf-osk] native PC text entry for cellOskDialog, drawn inside the game window (rsx_d3d12_backend.c).",
+  "documented_by": "sfauto/fixN30_osk/build_native_n29.ps1",
+  "fix_dir": "fixN30_osk",
+  "input": "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+  "script": "sfauto/fixN30_osk/patch_osk_host.py",
+  "tags": [
+   "sf-osk"
+  ],
+  "targets": [
+   "osk_native.c",
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN30_osk:osk_lifecycle": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_osk_lifecycle.py -- [sf-osk] build the existing OSK lifecycle (libs/misc/osk_native.c) on Windows.",
+  "documented_by": null,
+  "fix_dir": "fixN30_osk",
+  "input": null,
+  "script": "sfauto/fixN30_osk/patch_osk_lifecycle.py",
+  "tags": [
+   "sf-osk"
+  ],
+  "targets": [
+   "osk_native.c",
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN30_osk:osk_override": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_osk_override.py -- [sf-osk] the Strikeforce OSK override (port/strikeforce_osk.inc, linked in stubs_bundle.obj)",
+  "documented_by": null,
+  "fix_dir": "fixN30_osk",
+  "input": null,
+  "script": "sfauto/fixN30_osk/patch_osk_override.py",
+  "tags": [
+   "sf-osk"
+  ],
+  "targets": [
+   "cellOskDialog.c",
+   "osk_native.c"
+  ]
+ },
+ "fixN30_osk:osk_pad": {
+  "built_source": "sfauto/fixN30_osk/src/cellPad.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_osk_pad.py -- [sf-osk] cellPad side of the native text entry (on top of [sf-inswitch]).",
+  "documented_by": "sfauto/fixN30_osk/build_native_n29.ps1",
+  "fix_dir": "fixN30_osk",
+  "input": "sfauto/fixN29_inputswitch/src/cellPad.c",
+  "script": "sfauto/fixN30_osk/patch_osk_pad.py",
+  "tags": [
+   "sf-inswitch",
+   "sf-osk",
+   "sf-texrep"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN32_atomicsave:atomicsave": {
+  "built_source": "sfauto/fixN32_atomicsave/src/cellSaveData.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_atomicsave.py -- [sf-atomicsave] crash-safe save writes in cellSaveData.c (technique used by all three audited",
+  "documented_by": null,
+  "fix_dir": "fixN32_atomicsave",
+  "input": "ps3recomp/libs/system/cellSaveData.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN32_atomicsave/patch_atomicsave.py",
+  "tags": [
+   "sf-atomicsave"
+  ],
+  "targets": [
+   "cellSaveData.c"
+  ]
+ },
+ "fixN34_bindings:bindings": {
+  "built_source": "sfauto/fixN34_bindings/src/cellPad.c",
+  "convention": "argv IN OUT",
+  "doc": "patch_bindings.py -- [sf-bind] configurable keyboard/mouse bindings + mouse sensitivity/invert for cellPad.c.",
+  "documented_by": null,
+  "fix_dir": "fixN34_bindings",
+  "input": "sfauto/fixN30_osk/src/cellPad.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN34_bindings/patch_bindings.py",
+  "tags": [
+   "sf-bind",
+   "sf-inswitch",
+   "sf-kbm"
+  ],
+  "targets": [
+   "cellPad.c"
+  ]
+ },
+ "fixN36_options:options": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_options.py -- [sf-options] in-game PC Options menu, drawn inside the game window (rsx_d3d12_backend.c).",
+  "documented_by": null,
+  "fix_dir": "fixN36_options",
+  "input": null,
+  "script": "sfauto/fixN36_options/patch_options.py",
+  "tags": [
+   "sf-options",
+   "sf-osk"
+  ],
+  "targets": [
+   "osk_native.c",
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN36_options:options_pad": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_options_pad.py -- [sf-options] cellPad side of the in-game Options menu (applied after patch_bindings.py).",
+  "documented_by": null,
+  "fix_dir": "fixN36_options",
+  "input": null,
+  "script": "sfauto/fixN36_options/patch_options_pad.py",
+  "tags": [
+   "sf-bind",
+   "sf-options",
+   "sf-osk"
+  ],
+  "targets": []
+ },
+ "fixN37_nativeres:nativeres": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_nativeres.py -- [sf-nativeres] true native rendering at 720p / 1080p / 1440p / 4K / 5K / 8K (rsx_d3d12_backend.c).",
+  "documented_by": null,
+  "fix_dir": "fixN37_nativeres",
+  "input": null,
+  "script": "sfauto/fixN37_nativeres/patch_nativeres.py",
+  "tags": [
+   "sf-nativeres",
+   "sf-rscale"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN38_shot:shot": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_shot.py -- [sf-shot] exact screenshots of the game's INTERNAL render target + GPU memory (rsx_d3d12_backend.c).",
+  "documented_by": null,
+  "fix_dir": "fixN38_shot",
+  "input": null,
+  "script": "sfauto/fixN38_shot/patch_shot.py",
+  "tags": [
+   "sf-options",
+   "sf-shot"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN39_input:input_backend": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_input_backend.py -- [sf-input] window side of the PC input stage 1 (rsx_d3d12_backend.c, after patch_shot.py):",
+  "documented_by": null,
+  "fix_dir": "fixN39_input",
+  "input": null,
+  "script": "sfauto/fixN39_input/patch_input_backend.py",
+  "tags": [
+   "sf-input",
+   "sf-shot"
+  ],
+  "targets": [
+   "cellPad.c",
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN39_input:input_pad": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_input_pad.py -- [sf-input] professional PC input, stage 1 (cellPad.c, after patch_bindings + patch_options_pad).",
+  "documented_by": null,
+  "fix_dir": "fixN39_input",
+  "input": null,
+  "script": "sfauto/fixN39_input/patch_input_pad.py",
+  "tags": [
+   "sf-bind",
+   "sf-input",
+   "sf-inswitch",
+   "sf-options"
+  ],
+  "targets": [
+   "cellPad.c"
+  ]
+ },
+ "fixN40_mips:mips": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_mips.py -- [sf-mips] upload the game's own mipmap chain for DXT (BC1/2/3) textures (rsx_d3d12_backend.c).",
+  "documented_by": null,
+  "fix_dir": "fixN40_mips",
+  "input": null,
+  "script": "sfauto/fixN40_mips/patch_mips.py",
+  "tags": [
+   "sf-mips",
+   "sf-texrep"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN41_polish:aa_title": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_aa_title.py -- [sf-aa] edge anti-aliasing in the present pass + [sf-title] clean window title (rsx_d3d12_backend.c,",
+  "documented_by": null,
+  "fix_dir": "fixN41_polish",
+  "input": null,
+  "script": "sfauto/fixN41_polish/patch_aa_title.py",
+  "tags": [
+   "sf-aa",
+   "sf-nativeres",
+   "sf-title"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN42_controls:controls_backend": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_controls_backend.py -- [sf-controls] final control scheme, window/menu side (rsx_d3d12_backend.c, after",
+  "documented_by": null,
+  "fix_dir": "fixN42_controls",
+  "input": null,
+  "script": "sfauto/fixN42_controls/patch_controls_backend.py",
+  "tags": [
+   "sf-controls",
+   "sf-options"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN42_controls:controls_pad": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_controls_pad.py -- [sf-controls] final control scheme, pad side (cellPad.c, after patch_input_pad.py).",
+  "documented_by": null,
+  "fix_dir": "fixN42_controls",
+  "input": null,
+  "script": "sfauto/fixN42_controls/patch_controls_pad.py",
+  "tags": [
+   "sf-controls"
+  ],
+  "targets": [
+   "cellPad.c"
+  ]
+ },
+ "fixN43_display:display": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_display.py -- [sf-display] root fixes for \"the resolution setting does nothing\" (rsx_d3d12_backend.c, after",
+  "documented_by": null,
+  "fix_dir": "fixN43_display",
+  "input": null,
+  "script": "sfauto/fixN43_display/patch_display.py",
+  "tags": [
+   "sf-display",
+   "sf-nativeres"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN44_quality:quality": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_quality.py -- [sf-quality] live texture filtering + real quality presets (rsx_d3d12_backend.c, after patch_display.py).",
+  "documented_by": null,
+  "fix_dir": "fixN44_quality",
+  "input": null,
+  "script": "sfauto/fixN44_quality/patch_quality.py",
+  "tags": [
+   "sf-aa",
+   "sf-aniso",
+   "sf-mips",
+   "sf-quality"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN45_pcmips:pcmips": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_pcmips.py -- [sf-pcmips] PC mip chains so texture filtering really works (rsx_d3d12_backend.c, after patch_quality.py).",
+  "documented_by": null,
+  "fix_dir": "fixN45_pcmips",
+  "input": null,
+  "script": "sfauto/fixN45_pcmips/patch_pcmips.py",
+  "tags": [
+   "sf-1804",
+   "sf-mips",
+   "sf-pcmips"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN46_modern:modern_backend": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_modern_backend.py -- [sf-modern] Modern Controls, backend side (rsx_d3d12_backend.c, after patch_controls_backend.py).",
+  "documented_by": null,
+  "fix_dir": "fixN46_modern",
+  "input": null,
+  "script": "sfauto/fixN46_modern/patch_modern_backend.py",
+  "tags": [
+   "sf-modern"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN46_modern:modern_pad": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_modern_pad.py -- [sf-modern] the owner's approved \"Modern Controls\" (2026-11-30), pad side (after patch_controls_pad.py).",
+  "documented_by": null,
+  "fix_dir": "fixN46_modern",
+  "input": null,
+  "script": "sfauto/fixN46_modern/patch_modern_pad.py",
+  "tags": [
+   "sf-controls",
+   "sf-modern"
+  ],
+  "targets": []
+ },
+ "fixN47_padmap:padmap_backend": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_padmap_backend.py -- [sf-padmap] in-game remapping of every controller button and every keyboard/mouse key,",
+  "documented_by": null,
+  "fix_dir": "fixN47_padmap",
+  "input": null,
+  "script": "sfauto/fixN47_padmap/patch_padmap_backend.py",
+  "tags": [
+   "sf-controls",
+   "sf-modern",
+   "sf-options",
+   "sf-padmap"
+  ],
+  "targets": [
+   "cellPad.c",
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN47_padmap:padmap_pad": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_padmap_pad.py -- [sf-padmap] full controller remapping + [sf-vpad] test controller, pad side",
+  "documented_by": null,
+  "fix_dir": "fixN47_padmap",
+  "input": null,
+  "script": "sfauto/fixN47_padmap/patch_padmap_pad.py",
+  "tags": [
+   "sf-bind",
+   "sf-modern",
+   "sf-padmap",
+   "sf-sdl3",
+   "sf-vpad"
+  ],
+  "targets": [
+   "cellPad.c"
+  ]
+ },
+ "fixN48_settings:settings_backend": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_settings_backend.py -- [sf-settings] fewer hard-wired display locks (rsx_d3d12_backend.c, after patch_padmap_backend.py).",
+  "documented_by": null,
+  "fix_dir": "fixN48_settings",
+  "input": null,
+  "script": "sfauto/fixN48_settings/patch_settings_backend.py",
+  "tags": [
+   "sf-display",
+   "sf-settings"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN49_interp:interp_diag": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_interp_diag.py -- [sf-interpdiag] (rsx_d3d12_backend.c, after patch_settings_backend.py). DIAGNOSIS ONLY.",
+  "documented_by": null,
+  "fix_dir": "fixN49_interp",
+  "input": null,
+  "script": "sfauto/fixN49_interp/patch_interp_diag.py",
+  "tags": [
+   "sf-interpdiag"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN4_spuimg:main_n4": {
+  "built_source": null,
+  "convention": "in-place (hard-coded path)",
+  "doc": "patch_main_n4.py -- make the MAIN view's calls into the overlay window dynamic.",
+  "documented_by": null,
+  "fix_dir": "fixN4_spuimg",
+  "input": null,
+  "script": "sfauto/fixN4_spuimg/patch_main_n4.py",
+  "tags": [
+   "sf-n4"
+  ],
+  "targets": [
+   "spu_recomp.c"
+  ]
+ },
+ "fixN50_interp:interp": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_interp.py -- [sf-interp] native in-between frames (rsx_d3d12_backend.c, after patch_settings_backend.py).",
+  "documented_by": null,
+  "fix_dir": "fixN50_interp",
+  "input": null,
+  "script": "sfauto/fixN50_interp/patch_interp.py",
+  "tags": [
+   "sf-ft1810",
+   "sf-interp"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN51_display_hdr_exit:display_hdr_exit": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_display_hdr_exit.py -- [sf-dhx] rc17: live display mode / window size, real HDR10 output, Exit Game (rsx_d3d12_backend.c,",
+  "documented_by": null,
+  "fix_dir": "fixN51_display_hdr_exit",
+  "input": null,
+  "script": "sfauto/fixN51_display_hdr_exit/patch_display_hdr_exit.py",
+  "tags": [
+   "sf-dhx",
+   "sf-exit",
+   "sf-options",
+   "sf-settings"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN52_live_rscale:live_rscale": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_live_rscale.py -- [sf-lrs] rc18: render resolution (render_scale) applies LIVE, no restart (rsx_d3d12_backend.c,",
+  "documented_by": null,
+  "fix_dir": "fixN52_live_rscale",
+  "input": null,
+  "script": "sfauto/fixN52_live_rscale/patch_live_rscale.py",
+  "tags": [
+   "sf-dhx",
+   "sf-lrs",
+   "sf-nativeres",
+   "sf-rscale"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN53_menu_redesign:menu_redesign": {
+  "built_source": null,
+  "convention": "argv IN OUT",
+  "doc": "patch_menu_redesign.py -- [sf-menu2] rc18_menu: redesigned F10 Options menu (rsx_d3d12_backend.c, after patch_display_hdr_exit.py).",
+  "documented_by": null,
+  "fix_dir": "fixN53_menu_redesign",
+  "input": null,
+  "script": "sfauto/fixN53_menu_redesign/patch_menu_redesign.py",
+  "tags": [
+   "sf-dhx",
+   "sf-menu2",
+   "sf-padmap"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN5_draw:wcfix": {
+  "built_source": "sfauto/fixN5_draw/src/rsx_d3d12_backend.c",
+  "convention": "in-place (hard-coded path)",
+  "doc": "patch_wcfix.py -- [sf-wcfix] stage each converted vertex in cached memory, then copy it to the upload heap in one",
+  "documented_by": null,
+  "fix_dir": "fixN5_draw",
+  "input": "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN5_draw/patch_wcfix.py",
+  "tags": [
+   "sf-vfetch",
+   "sf-wcfix"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN6_mtdraw:mtvtx": {
+  "built_source": null,
+  "convention": "in-place (hard-coded path)",
+  "doc": "patch_mtvtx.py -- [sf-mtvtx] convert strip/fan vertices on worker threads (fixN6_mtdraw/src/rsx_d3d12_backend.c).",
+  "documented_by": null,
+  "fix_dir": "fixN6_mtdraw",
+  "input": null,
+  "script": "sfauto/fixN6_mtdraw/patch_mtvtx.py",
+  "tags": [
+   "sf-mtvtx",
+   "sf-vfetch",
+   "sf-wcfix"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN7_mtc:mtc": {
+  "built_source": null,
+  "convention": "in-place (hard-coded path)",
+  "doc": "patch_mtc.py -- SAUD Mouse Tail Catcher v1: where every PPU thread waits, on what, called from which game function.",
+  "documented_by": null,
+  "fix_dir": "fixN7_mtc",
+  "input": null,
+  "script": "sfauto/fixN7_mtc/patch_mtc.py",
+  "tags": [
+   "sf-mtc"
+  ],
+  "targets": [
+   "ppu_loader.cpp"
+  ]
+ },
+ "fixN8_srv:srvdedup": {
+  "built_source": null,
+  "convention": "in-place (hard-coded path)",
+  "doc": "patch_srvdedup.py -- [sf-srvdedup] reuse a draw's t0-t15 descriptor table when an earlier draw of the same batch",
+  "documented_by": null,
+  "fix_dir": "fixN8_srv",
+  "input": null,
+  "script": "sfauto/fixN8_srv/patch_srvdedup.py",
+  "tags": [
+   "sf-srvdedup"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN9_cb:cbrange": {
+  "built_source": "sfauto/fixN9_cb/src/rsx_d3d12_backend.c",
+  "convention": "in-place (hard-coded path)",
+  "doc": "patch_cbrange.py -- [sf-cbrange] copy only the vertex-constant registers a vertex program can read",
+  "documented_by": null,
+  "fix_dir": "fixN9_cb",
+  "input": "sfauto/fixN8_srv/src/rsx_d3d12_backend.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN9_cb/patch_cbrange.py",
+  "tags": [
+   "sf-cbrange"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ },
+ "fixN9b_cb:cbrange": {
+  "built_source": "sfauto/fixN9b_cb/src/rsx_d3d12_backend.c",
+  "convention": "in-place (hard-coded path)",
+  "doc": "patch_cbrange.py (n9b: declaration skipped) -- [sf-cbrange] copy only the vertex-constant registers a vertex program can read",
+  "documented_by": null,
+  "fix_dir": "fixN9b_cb",
+  "input": "sfauto/fixN8_srv/src/rsx_d3d12_backend.c",
+  "input_inferred": true,
+  "script": "sfauto/fixN9b_cb/patch_cbrange.py",
+  "tags": [
+   "sf-cbrange"
+  ],
+  "targets": [
+   "rsx_d3d12_backend.c"
+  ]
+ }
+}

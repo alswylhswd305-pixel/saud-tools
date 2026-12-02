@@ -1,0 +1,47 @@
+{
+  "reference": {
+    "channels": 1,
+    "rate": 48000,
+    "frames": 4800,
+    "duration_seconds": 0.1,
+    "channel_stats": [
+      {
+        "peak": 6000,
+        "rms_dbfs": -17.76,
+        "zero_fraction": 0.0016666666666666668,
+        "full_scale_samples": 0
+      }
+    ]
+  },
+  "native": {
+    "channels": 1,
+    "rate": 48000,
+    "frames": 4800,
+    "duration_seconds": 0.1,
+    "channel_stats": [
+      {
+        "peak": 0,
+        "rms_dbfs": null,
+        "zero_fraction": 1.0,
+        "full_scale_samples": 0
+      }
+    ]
+  },
+  "comparison": {
+    "frames_compared": 4800,
+    "reference_start_frame": 0,
+    "native_start_frame": 0,
+    "first_different_relative_frame": 1,
+    "exact_match_in_compared_window": false,
+    "channel_metrics": [
+      {
+        "different_samples": 4792,
+        "rmse": 4242.1717,
+        "snr_db": 0.0
+      }
+    ]
+  },
+  "warnings": [
+    "Exact comparison requires matching clip, channel order, timing, and capture point. Final mix cannot prove individual voice fidelity. Uncompared frames are not validated."
+  ]
+}

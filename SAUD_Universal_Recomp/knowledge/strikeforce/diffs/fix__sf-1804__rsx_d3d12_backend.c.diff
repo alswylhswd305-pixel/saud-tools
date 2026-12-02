@@ -1,0 +1,328 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -766,6 +766,43 @@
+     if (v < 0) { const char* e = getenv("PERF"); v = e ? atoi(e) : 0; }
+     return v;
+ }
++/* [sf-pace1801] FPS_CAP and LOG-ONLY pacing counters.
++ * FPS_CAP=<f>: at most f presents per second, on an even grid (high-resolution waitable timer).
++ * Default 60; FPS_CAP=0 turns it off; any value is accepted. The game only presents on its own flips,
++ * so a cap above the game's flip rate (59.94/s on the console) never waits: it cannot add frames. */
++static double s_pace_cap_us = -1.0;
++static double pace_cap_period_us(void)
++{
++    if (s_pace_cap_us < 0) {
++        const char* e = getenv("FPS_CAP");
++        double f = e ? atof(e) : 60.0;
++        s_pace_cap_us = (f > 0.0) ? 1000000.0 / f : 0.0;
++        printf("[sf-pace1801] FPS_CAP=%s -> %s\n", e ? e : "(default 60)", f > 0.0 ? "on" : "off");
++    }
++    return s_pace_cap_us;
++}
++static void pace_be_sleep_us(double us)
++{
++    static HANDLE t = NULL; static int tried = 0;
++    if (us <= 0) return;
++    if (!tried) {
++        tried = 1;
++        t = CreateWaitableTimerExW(NULL, NULL, 0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */, TIMER_ALL_ACCESS);
++        if (!t) t = CreateWaitableTimerExW(NULL, NULL, 0, TIMER_ALL_ACCESS);
++    }
++    if (t) {
++        LARGE_INTEGER due; due.QuadPart = -(LONGLONG)(us * 10.0);
++        if (SetWaitableTimer(t, &due, 0, NULL, NULL, FALSE)) { WaitForSingleObject(t, 1000); return; }
++    }
++    Sleep((DWORD)(us / 1000.0));
++}
++/* LOG-ONLY accounting (stderr every 300 presents unless PACE_LOG_OFF=1). */
++static double s_pace_fence_wait_s = 0.0, s_pace_present_s = 0.0, s_pace_cap_wait_s = 0.0;
++static unsigned long long s_pace_batches = 0, s_pace_flush_batches = 0, s_pace_nopresent_batches = 0;
++static unsigned long long s_pace_hist[8];   /* present-to-present ms: <12,<20,<28,<36,<50,<100,<250,>=250 */
++static unsigned long long s_pace_over33 = 0, s_pace_n = 0, s_pace_cap_waits = 0;
++static double s_pace_last_present = 0.0, s_pace_win_t0 = 0.0, s_pace_max_iv = 0.0, s_pace_sum_iv = 0.0;
++static double s_pace_cap_grid = 0.0;
+ /* Debug switches read on every draw, quad or bind go through this: getenv
+  * takes the CRT environment lock and scans every variable, and a dozen of
+  * them per draw was a quarter of God of War HD's drain-thread time (ucrtbase
+@@ -1888,6 +1925,7 @@
+     return rsx_gpu_wait_alive(&ops, &w);
+ }
+ 
++static u64 s_ring_inflight;   /* [sf-ring1802] defined below */
+ static void wait_for_gpu(void)
+ {
+     u32 fi = s_d3d.frame_index;
+@@ -1905,14 +1943,42 @@
+          * thread parked, because this runs on the vblank ticker that also drives the guest's vblank handlers, the
+          * FIFO drain and the fence publication). A removed device is logged and carried on headless; every 2 s on a
+          * live device a STUCK line says what is being waited for. */
+-        fence_wait_alive("wait_for_gpu", s_d3d.fence_values[fi]);
+-    }
+-}
+-
++        { double _t0 = perf_now();
++          fence_wait_alive("wait_for_gpu", s_d3d.fence_values[fi]);
++          s_pace_fence_wait_s += perf_now() - _t0; }   /* [sf-pace1801] log-only */
++    }
++    s_ring_inflight = 0;   /* [sf-ring1802] the GPU is idle here */
++}
++
++static int s_sf_flushing;   /* [sf-ring1802] forward declaration (defined below) */
++/* [sf-ring1802] fence of the newest flush batch the CPU did not wait for (0 = none in flight). */
++static u64 s_ring_inflight = 0;   /* [sf-ring1802] declared above */
++static int s_ring_old = -1;   /* FLUSH_WAIT_OLD=1: wait after every flush batch as before */
++static unsigned long long s_ring_skipped = 0, s_ring_legacy_waits = 0, s_ring_legacy_free = 0;
++static double s_ring_legacy_wait_s = 0.0;
++static int sf_ring_flush_nowait(void)
++{
++    if (s_ring_old < 0) {
++        s_ring_old = getenv("FLUSH_WAIT_OLD") ? atoi(getenv("FLUSH_WAIT_OLD")) : 0;
++        printf("[sf-ring1802] flush batches %s\n", s_ring_old ? "wait for the GPU (FLUSH_WAIT_OLD=1)" : "do not wait (fenced segments)");
++    }
++    return !s_ring_old;
++}
+ static void move_to_next_frame(void)
+ {
+     u64 current_fence = s_d3d.fence_values[s_d3d.frame_index];
+     s_d3d.cmd_queue->lpVtbl->Signal(s_d3d.cmd_queue, s_d3d.fence, current_fence);
++
++    if (s_sf_flushing && sf_ring_flush_nowait()) {
++        /* [sf-ring1802] A flush batch does not present, so frame_index stays and the old code
++         * waited here for this very batch. Nothing the CPU writes before the next render_frame
++         * needs it finished except the legacy VB (sf_ring_legacy_guard); the next render_frame
++         * waits for it at its start before reusing the allocator and rings. */
++        s_ring_inflight = current_fence;
++        s_ring_skipped++;
++        s_d3d.fence_values[s_d3d.frame_index] = current_fence + 1;
++        return;
++    }
+ 
+     s_d3d.frame_index = s_d3d.swap_chain->lpVtbl->GetCurrentBackBufferIndex(s_d3d.swap_chain);
+ 
+@@ -1920,7 +1986,9 @@
+         s_d3d.fence->lpVtbl->SetEventOnCompletion(
+             s_d3d.fence, s_d3d.fence_values[s_d3d.frame_index], s_d3d.fence_event);
+         /* This frame's allocator and rings are reset next: wait while the device is alive (see wait_for_gpu). */
+-        fence_wait_alive("move_to_next_frame", s_d3d.fence_values[s_d3d.frame_index]);
++        { double _t0 = perf_now();
++          fence_wait_alive("move_to_next_frame", s_d3d.fence_values[s_d3d.frame_index]);
++          s_pace_fence_wait_s += perf_now() - _t0; }   /* [sf-pace1801] log-only */
+     }
+ 
+     s_d3d.fence_values[s_d3d.frame_index] = current_fence + 1;
+@@ -3575,6 +3643,40 @@
+  * than a statement-expression macro so the file still compiles under MSVC;
+  * ps3recomp builds with clang-cl, but titles like Tokyo Jungle drive the build
+  * through the Visual Studio generator. */
++/* [sf-1804] CPU-written textures (the HLE movie player's frame buffers) carry a producer
++ * generation: the player bumps it every time it writes a new frame into a buffer. The bind
++ * path re-uploads such a texture when the generation moved, instead of trusting the sparse
++ * 1024-sample checksum below -- a 1280x720 frame samples one word every 3600 bytes, so a
++ * frame that differs only in small or dark regions (torch light, window glow, sparks) can
++ * hash equal to the frame 4 buffers earlier and the GPU kept the OLD picture there.
++ * MOVIETEX_OFF=1 restores the checksum-only rule. */
++static struct { u32 lo, hi, gen; } s_sf1804_cpuw[16];
++static u32 s_sf1804_slot_gen[VP_TEX_SLOTS];
++static unsigned long long s_sf1804_reup = 0, s_sf1804_saved = 0;
++static int sf1804_movietex_on(void)
++{
++    static int on = -1;
++    if (on < 0) { const char* e = getenv("MOVIETEX_OFF"); on = !(e && *e && *e != '0');
++                  fprintf(stderr, "[sf-1804] movie texture generation %s%c", on ? "ON" : "OFF (MOVIETEX_OFF)", 10); }
++    return on;
++}
++void rsx_d3d12_cpu_texture_written(u32 ea, u32 bytes)
++{
++    for (int i = 0; i < 16; i++)
++        if (s_sf1804_cpuw[i].hi && s_sf1804_cpuw[i].lo == ea) { s_sf1804_cpuw[i].gen++; if (!s_sf1804_cpuw[i].gen) s_sf1804_cpuw[i].gen = 1; return; }
++    for (int i = 0; i < 16; i++)
++        if (!s_sf1804_cpuw[i].hi) { s_sf1804_cpuw[i].lo = ea; s_sf1804_cpuw[i].hi = ea + bytes; s_sf1804_cpuw[i].gen = 1; return; }
++}
++static void sf1804_cpuw_forget(u32 ea)
++{
++    for (int i = 0; i < 16; i++) if (s_sf1804_cpuw[i].hi && s_sf1804_cpuw[i].lo == ea) s_sf1804_cpuw[i].lo = s_sf1804_cpuw[i].hi = s_sf1804_cpuw[i].gen = 0;
++}
++static u32 sf1804_cpugen(u32 off)
++{
++    for (int i = 0; i < 16; i++)
++        if (s_sf1804_cpuw[i].hi && off >= s_sf1804_cpuw[i].lo && off < s_sf1804_cpuw[i].hi) return s_sf1804_cpuw[i].gen;
++    return 0;
++}
+ static u32 tex_csum(const u8* base, u32 nbytes)
+ {
+     u32 h = 2166136261u;
+@@ -3670,6 +3772,14 @@
+              * every one of them every frame was ~70% of the frame's CPU time. */
+             u32 nb = dxt ? (blkrow * blkrows) : (w * h * bpp);
+             u32 cs = TEX_CSUM(vm_base + c->off, nb);
++            /* [sf-1804] a CPU-written frame whose producer generation moved is new even if the sparse sum matches */
++            if (sf1804_movietex_on()) { u32 gq = sf1804_cpugen(c->off);
++                if (gq && gq != s_sf1804_slot_gen[i]) {
++                    s_sf1804_reup++; if (cs == c->csum) s_sf1804_saved++;
++                    if (s_sf1804_reup == 1 || s_sf1804_reup % 600 == 0)
++                        fprintf(stderr, "[sf-1804] movie frame re-uploads %llu, of which checksum-equal (were shown stale before) %llu%c",
++                                s_sf1804_reup, s_sf1804_saved, 10);
++                    slot = i; break; } }
+             if (cs == c->csum) { c->used = 1; return i; }
+             slot = i; break;                      /* stale: fall through and redo */
+         }
+@@ -4211,6 +4321,7 @@
+     t->cube = cube; t->used = 1;
+     { u32 nb = dxt ? (blkrow * blkrows) : (w * h * bpp);
+       t->csum = TEX_CSUM(vm_base + off, nb); }
++    s_sf1804_slot_gen[slot] = sf1804_cpugen(off);   /* [sf-1804] */
+     #undef TEX_CSUM
+     return slot;
+ }
+@@ -4559,6 +4670,7 @@
+ static struct { u32 lo, hi; } s_cpu_tex[16];
+ void rsx_d3d12_cpu_texture(u32 ea, u32 bytes, int add)
+ {
++    if (!add) sf1804_cpuw_forget(ea);   /* [sf-1804] */
+     for (int i = 0; i < 16; i++)
+         if (s_cpu_tex[i].hi && s_cpu_tex[i].lo == ea) { s_cpu_tex[i].lo = s_cpu_tex[i].hi = 0; }
+     if (!add || !ea || !bytes) return;
+@@ -5607,7 +5719,7 @@
+ }
+ 
+ /* [sf] set while sf_flush_if_full executes a partial batch (diagnostics use it). */
+-static int s_sf_flushing = 0;
++static int s_sf_flushing = 0;   /* [sf-ring1802] also declared above */
+ static int s_sf_flushed_frame = 0;   /* a partial batch ran since the last full frame */
+ /* [sf-fix1795] The backbuffer is the guest display surface for the whole guest frame. A VB flush
+  * (sf_flush_if_full) splits one frame into several executed batches; only the FIRST batch may
+@@ -7307,13 +7419,65 @@
+ 
+     /* Present, on the vblank unless D3D12_VSYNC=0: that one is for measuring a
+      * title past the display's rate. Skipped for an offscreen-only batch. */
++    s_pace_batches++;                                   /* [sf-pace1801] log-only */
++    if (s_sf_flushing) s_pace_flush_batches++;
++    else if (!s_present_this_frame) s_pace_nopresent_batches++;
+     if (s_present_this_frame) {
+         if (s_hd.on) hidpi_upscale(fi);   /* [sf-hidpi 1794] game buffer -> monitor-size swap-chain buffer */
++        /* [sf-pace1801] FPS_CAP: hold this present to the even grid if it came early. */
++        { const double per = pace_cap_period_us();
++          if (per > 0.0) {
++              double now = perf_now() * 1000000.0;
++              if (s_pace_cap_grid > 0.0) {
++                  double target = s_pace_cap_grid + per;
++                  if (now < target && target - now <= per) {
++                      pace_be_sleep_us(target - now);
++                      s_pace_cap_waits++; s_pace_cap_wait_s += (target - now) / 1000000.0;
++                      s_pace_cap_grid = target;
++                  } else {
++                      s_pace_cap_grid = (now - target < per * 0.5) ? target : now;   /* keep the grid when barely late */
++                  }
++              } else s_pace_cap_grid = now;
++          } }
++        { double _p0 = perf_now();
+         if (!d3d12_vsync_off())
+             s_d3d.swap_chain->lpVtbl->Present(s_d3d.swap_chain, 1, 0);
+         else
+             s_d3d.swap_chain->lpVtbl->Present(s_d3d.swap_chain, 0,
+                                               s_d3d.tearing ? DXGI_PRESENT_ALLOW_TEARING : 0);
++          double _p1 = perf_now();
++          s_pace_present_s += _p1 - _p0;
++          /* [sf-pace1801] LOG-ONLY present-to-present histogram. */
++          if (s_pace_last_present > 0.0) {
++              double iv = (_p1 - s_pace_last_present) * 1000.0;
++              int k = iv < 12 ? 0 : iv < 20 ? 1 : iv < 28 ? 2 : iv < 36 ? 3 : iv < 50 ? 4 : iv < 100 ? 5 : iv < 250 ? 6 : 7;
++              s_pace_hist[k]++; s_pace_n++; s_pace_sum_iv += iv;
++              if (iv > 33.4) s_pace_over33++;
++              if (iv > s_pace_max_iv) s_pace_max_iv = iv;
++          } else s_pace_win_t0 = _p1;
++          s_pace_last_present = _p1;
++          if (s_pace_n >= 300) {
++              static int logoff = -1; if (logoff < 0) logoff = getenv("PACE_LOG_OFF") ? 1 : 0;
++              double dt = _p1 - s_pace_win_t0;
++              if (!logoff)
++                  fprintf(stderr, "[sf-pace1801] presents=%llu in %.2fs = %.2f game fps | interval ms <12:%llu 12-20:%llu 20-28:%llu 28-36:%llu 36-50:%llu 50-100:%llu 100-250:%llu >=250:%llu | over33=%llu avg=%.2f max=%.1f"
++                                  " | batches=%llu flush=%llu nopresent=%llu | fence_wait=%.1fms/frame present_call=%.1fms/frame cap_waits=%llu (%.1fms total)%c",
++                          s_pace_n, dt, dt > 0 ? s_pace_n / dt : 0.0,
++                          s_pace_hist[0], s_pace_hist[1], s_pace_hist[2], s_pace_hist[3], s_pace_hist[4], s_pace_hist[5], s_pace_hist[6], s_pace_hist[7],
++                          s_pace_over33, s_pace_sum_iv / (double)s_pace_n, s_pace_max_iv,
++                          s_pace_batches, s_pace_flush_batches, s_pace_nopresent_batches,
++                          s_pace_fence_wait_s * 1000.0 / (double)s_pace_n, s_pace_present_s * 1000.0 / (double)s_pace_n,
++                          s_pace_cap_waits, s_pace_cap_wait_s * 1000.0, 10);
++              if (!logoff)   /* [sf-ring1802] log-only */
++                  fprintf(stderr, "[sf-ring1802] mode=%s flush_batches_not_waited=%llu legacy_vb_waits=%llu (%.1fms total) legacy_vb_already_free=%llu%c",
++                          s_ring_old > 0 ? "OLD" : "ring", s_ring_skipped, s_ring_legacy_waits,
++                          s_ring_legacy_wait_s * 1000.0, s_ring_legacy_free, 10);
++              s_ring_skipped = s_ring_legacy_waits = s_ring_legacy_free = 0; s_ring_legacy_wait_s = 0.0;
++              memset(s_pace_hist, 0, sizeof s_pace_hist);
++              s_pace_n = s_pace_over33 = s_pace_batches = s_pace_flush_batches = s_pace_nopresent_batches = s_pace_cap_waits = 0;
++              s_pace_fence_wait_s = s_pace_present_s = s_pace_cap_wait_s = 0.0;
++              s_pace_max_iv = s_pace_sum_iv = 0.0; s_pace_win_t0 = _p1;
++          } }
+     }
+     rdoc_frame_end();
+ 
+@@ -7328,18 +7492,29 @@
+     {
+         static ULONGLONG s_tt0 = 0;
+         static u64 s_tframes = 0;
+-        s_tframes++;
++        static u64 s_tbatches = 0;
++        static int s_told = -1;   /* [sf-pace1801] FPS_TITLE_OLD=1: count every batch as before */
++        if (s_told < 0) s_told = getenv("FPS_TITLE_OLD") ? 1 : 0;
++        s_tbatches++;
++        if (s_told || (s_present_this_frame && !s_sf_flushing)) s_tframes++;
+         ULONGLONG tnow = GetTickCount64();
+         if (s_tt0 == 0) s_tt0 = tnow;
+         if (tnow - s_tt0 >= 1000 && s_d3d.hwnd) {
+             extern char g_rsx_title_base[128];
+             char tb[256];
+-            snprintf(tb, sizeof(tb), "%s | FPS: %.2f | draws: %u | %ux%u",
+-                     g_rsx_title_base,
+-                     s_tframes * 1000.0 / (double)(tnow - s_tt0),
+-                     s_dbg_last_draws, s_d3d.width, s_d3d.height);
++            if (s_told)
++                snprintf(tb, sizeof(tb), "%s | FPS: %.2f | draws: %u | %ux%u",
++                         g_rsx_title_base,
++                         s_tframes * 1000.0 / (double)(tnow - s_tt0),
++                         s_dbg_last_draws, s_d3d.width, s_d3d.height);
++            else   /* [sf-pace1801] FPS = frames the game actually showed; batches = GPU submits incl. VB flushes */
++                snprintf(tb, sizeof(tb), "%s | FPS: %.2f | batches: %.0f | draws: %u | %ux%u",
++                         g_rsx_title_base,
++                         s_tframes * 1000.0 / (double)(tnow - s_tt0),
++                         s_tbatches * 1000.0 / (double)(tnow - s_tt0),
++                         s_dbg_last_draws, s_d3d.width, s_d3d.height);
+             SetWindowTextA(s_d3d.hwnd, tb);
+-            s_tframes = 0;
++            s_tframes = 0; s_tbatches = 0;
+             s_tt0 = tnow;
+         }
+     }
+@@ -7904,8 +8079,24 @@
+ 
+ /* Upload `count` sequential vertices [first, first+count). Returns the count
+  * actually written (clamped to the remaining per-frame buffer). */
++/* [sf-ring1802] The legacy VB has no parity halves: before the CPU writes into it, make sure the last
++ * flush batch that was not waited for has finished (it may still read the old contents). */
++static void sf_ring_legacy_guard(void)
++{
++    if (!s_ring_inflight) return;
++    if (s_d3d.fence->lpVtbl->GetCompletedValue(s_d3d.fence) >= s_ring_inflight) {
++        s_ring_inflight = 0; s_ring_legacy_free++; return;
++    }
++    double t0 = perf_now();
++    s_d3d.fence->lpVtbl->SetEventOnCompletion(s_d3d.fence, s_ring_inflight, s_d3d.fence_event);
++    fence_wait_alive("sf_ring_legacy_guard", s_ring_inflight);
++    s_ring_legacy_wait_s += perf_now() - t0;
++    s_ring_legacy_waits++;
++    s_ring_inflight = 0;
++}
+ static u32 upload_vertices_from_rsx(u32 first, u32 count)
+ {
++    sf_ring_legacy_guard();
+     BasicVertex* verts = (BasicVertex*)((u8*)s_d3d.vb_mapped + s_d3d.vb_offset);
+     u32 max_verts = (MAX_VERTICES * VERTEX_STRIDE - s_d3d.vb_offset) / sizeof(BasicVertex);
+     if (count > max_verts) count = max_verts;
+@@ -7922,6 +8113,7 @@
+  * Returns the number of triangle-list vertices emitted (6 per quad). */
+ static u32 upload_quads_from_rsx(u32 first, u32 count)
+ {
++    sf_ring_legacy_guard();   /* [sf-ring1802] */
+     const rsx_state* state = s_d3d.current_rsx_state;
+     u32 quads = count / 4;
+     u32 max_verts = (MAX_VERTICES * VERTEX_STRIDE - s_d3d.vb_offset) / sizeof(BasicVertex);

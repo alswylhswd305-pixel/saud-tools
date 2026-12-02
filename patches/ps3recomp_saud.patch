@@ -1,0 +1,3399 @@
+# Saud's local modifications to ps3recomp
+# Upstream: https://github.com/sp00nznet/ps3recomp (MIT License, copyright its authors)
+# Base commit: e85647a33ce5f9391788f0e3f52ab395a7fe6a89
+# Apply inside a ps3recomp checkout of that commit with: git apply ps3recomp_saud.patch
+
+diff --git a/libs/codec/cellAtrac.c b/libs/codec/cellAtrac.c
+index 6138658..d13dd3c 100644
+--- a/libs/codec/cellAtrac.c
++++ b/libs/codec/cellAtrac.c
+@@ -1,9 +1,9 @@
+ /*
+  * ps3recomp - cellAtrac HLE
+  *
+- * All-data-on-memory decoding of ATRAC3plus RIFF files, with looping. The
+- * title hands over the whole .at3 file (SetDataAndGetMemSize), creates a
+- * decoder, and then pulls one frame of float PCM per cellAtracDecode.
++ * ATRAC3plus RIFF decoding with looping, plus the streaming ring
++ * (GetStreamDataInfo / AddStreamData / second buffer) a title uses when
++ * SetDataAndGetMemSize is given only a prefix of the file.
+  *
+  * Sample positions. FFmpeg's decoder output is a linear stream of 2048-sample
+  * frames. The file's first audible sample sits at index
+@@ -14,21 +14,24 @@
+  * Game's three tracks: first + fact[0] lands exactly on the last frame
+  * boundary of the data chunk, and each loop spans the whole track.
+  *
+- * ponytail: no streaming (GetStreamDataInfo/AddStreamData/second buffer) and
+- * no plain ATRAC3 -- nothing that runs needs them yet. A title that streams
+- * gets a loud log line from SetDataAndGetMemSize; add the ring-buffer
+- * bookkeeping then (PPSSPP's sceAtrac is the model).
++ * Streaming: the guest buffer is a ring the title fills. This HLE keeps a
++ * linear host copy of every byte added so decode never reads past the fed
++ * prefix (the old all-on-memory path did, and produced stutter / echo /
++ * garbage). Remaining-frame reports follow the official -1/-2/-3 sentinels.
+  */
+ 
+ #include "cellAtrac.h"
+ #include "../../runtime/ppu/ppu_memory.h"
+ #include "../../third_party/at3_standalone/at3_bridge.h"
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ 
+ #define AT3P_SAMPLES   2048
+ #define AT3P_DELAY     0x170
+ #define ATRAC_MAX_SLOTS 16
++#define ATRAC_MAX_CH    8
++#define ATRAC_HOST_MAX  (64u * 1024u * 1024u)
+ 
+ typedef struct {
+     u32 channels, block_align;
+@@ -46,7 +49,16 @@ typedef struct {
+     s32 loop_num;              /* -1 forever, 0 none, n more laps */
+     s32 next_frame;            /* frame the decoder expects next */
+     s32 pcm_frame;             /* frame held in pcm[], -1 = none */
+-    float pcm[2][AT3P_SAMPLES];
++    float pcm[ATRAC_MAX_CH][AT3P_SAMPLES];
++    /* Streaming ring (guest) + linear host copy of bytes fed so far. */
++    u8* host;
++    u32 host_cap;
++    u32 buf_ea, buf_size;
++    u32 valid_off, valid_bytes; /* ring: offset of oldest byte, count */
++    u32 file_fed;               /* next file offset the title should supply */
++    u32 file_total;             /* data_off + data_bytes once the header is parsed */
++    u32 second_ea, second_size;
++    int all_on_mem;
+ } AtracSlot;
+ 
+ static AtracSlot s_slots[ATRAC_MAX_SLOTS];
+@@ -92,7 +104,9 @@ int atrac_parse_riff(const u8* f, u32 bytes, AtracTrackInfo* t)
+         }
+         o += 8 + cs;
+     }
+-    if (!t->data_off || !t->block_align || t->channels < 1 || t->channels > 2)
++    /* Strikeforce BGM is ATRAC3plus 5.1 (6 ch, block_align 1712). The old
++     * cap of 2 channels rejected every track with ILLEGAL_DATA (0x80610315). */
++    if (!t->data_off || !t->block_align || t->channels < 1 || t->channels > ATRAC_MAX_CH)
+         return (int)CELL_ATRAC_ERROR_ILLEGAL_DATA;
+     const s32 stream = (s32)(t->data_bytes / t->block_align) * AT3P_SAMPLES;
+     t->first = (s32)off1 + AT3P_DELAY;
+@@ -113,9 +127,28 @@ static AtracSlot* slot_of(u32 handle_ea)
+     return NULL;
+ }
+ 
++static void slot_clear(AtracSlot* s)
++{
++    if (!s) return;
++    if (s->dec) at3p_close(s->dec);
++    free(s->host);
++    memset(s, 0, sizeof(*s));
++}
++
++static int looping(const AtracSlot* s) { return s->t.loop_start >= 0 && s->loop_num != 0; }
++
++static int frame_is_fed(const AtracSlot* s, s32 k)
++{
++    if (!s->t.block_align) return 0;
++    const u32 need = s->t.data_off + (u32)k * s->t.block_align + s->t.block_align;
++    const u32 have = s->host ? s->file_fed : (s->file_total ? s->file_total : 0xFFFFFFFFu);
++    return need <= have;
++}
++
+ /* Puts decoder-stream frame k in s->pcm, decoding forward from wherever the
+  * decoder is. The decoder overlaps adjacent frames, so a jump backwards
+- * restarts one frame early and discards that frame's output. */
++ * restarts one frame early and discards that frame's output.
++ * Returns 0, or -1 if the frame's bytes have not been added yet. */
+ static int decode_frame(AtracSlot* s, s32 k)
+ {
+     if (s->pcm_frame == k) return 0;
+@@ -124,9 +157,13 @@ static int decode_frame(AtracSlot* s, s32 k)
+         s->next_frame = k > 0 ? k - 1 : 0;
+     }
+     while (s->next_frame <= k) {
++        if (!frame_is_fed(s, s->next_frame)) return -1;
+         const u32 at = s->t.data_off + (u32)s->next_frame * s->t.block_align;
+         int n = 0;
+-        if (at3p_decode(s->dec, s->pcm[0], s->pcm[1], &n, s->file + at,
++        float* planes[ATRAC_MAX_CH];
++        int c;
++        for (c = 0; c < ATRAC_MAX_CH; c++) planes[c] = s->pcm[c];
++        if (at3p_decode(s->dec, planes, &n, s->file + at,
+                         (int)s->t.block_align) < 0 || n != AT3P_SAMPLES) {
+             /* A bad frame decodes as silence rather than ending the track. */
+             memset(s->pcm, 0, sizeof(s->pcm));
+@@ -137,39 +174,111 @@ static int decode_frame(AtracSlot* s, s32 k)
+     return 0;
+ }
+ 
+-static int looping(const AtracSlot* s) { return s->t.loop_start >= 0 && s->loop_num != 0; }
++/* Release ring bytes the decoder has passed so the title can feed more. */
++static void ring_release_consumed(AtracSlot* s)
++{
++    if (s->all_on_mem || !s->buf_size || !s->t.block_align) return;
++    u32 keep = s->t.data_off + (u32)(s->pos / AT3P_SAMPLES) * s->t.block_align;
++    if (keep < s->t.block_align) keep = 0;
++    else keep -= s->t.block_align;           /* one frame of overlap for a rewind */
++    /* file offset of the oldest byte still in the ring */
++    const u32 oldest = s->file_fed - s->valid_bytes;
++    if (keep <= oldest) return;
++    u32 rel = keep - oldest;
++    if (rel >= s->valid_bytes) rel = s->valid_bytes;
++    s->valid_off = (s->valid_off + rel) % s->buf_size;
++    s->valid_bytes -= rel;
++}
++
++static u32 ring_writable(const AtracSlot* s, u32* write_ea)
++{
++    if (!s->buf_size) { if (write_ea) *write_ea = 0; return 0; }
++    const u32 woff = (s->valid_off + s->valid_bytes) % s->buf_size;
++    if (write_ea) *write_ea = s->buf_ea + woff;
++    u32 room = s->buf_size - s->valid_bytes;
++    const u32 contig = s->buf_size - woff;
++    if (room > contig) room = contig;
++    if (!s->all_on_mem && s->file_total > s->file_fed) {
++        const u32 left = s->file_total - s->file_fed;
++        if (room > left) room = left;
++    }
++    return room;
++}
++
++static s32 remain_frames(const AtracSlot* s)
++{
++    if (s->all_on_mem || (s->file_total && s->file_fed >= s->file_total))
++        return CELL_ATRAC_ALLDATA_IS_ON_MEMORY;
++    if (!s->t.block_align) return 0;
++    const s32 limit = looping(s) ? s->t.loop_end : s->t.end;
++    const s32 cur = s->pos / AT3P_SAMPLES;
++    const s32 endf = (limit + AT3P_SAMPLES - 1) / AT3P_SAMPLES;
++    if (cur >= endf) return 0;
++    s32 last = 0;
++    if (s->file_fed > s->t.data_off)
++        last = (s32)((s->file_fed - s->t.data_off) / s->t.block_align);
++    if (last <= cur) return 0;
++    s32 have = last - cur;
++    const s32 need = endf - cur;
++    if (have >= need)
++        return looping(s) ? CELL_ATRAC_LOOP_STREAM_DATA_IS_ON_MEMORY
++                          : CELL_ATRAC_NONLOOP_STREAM_DATA_IS_ON_MEMORY;
++    return have;
++}
+ 
+ s32 cellAtracSetDataAndGetMemSize(u32 pHandle, u32 pucBufferAddr, u32 uiReadByte,
+                                   u32 uiBufferByte, u32 puiWorkMemByte)
+ {
+     if (!pHandle || !pucBufferAddr) return (s32)CELL_ATRAC_ERROR_API_FAIL;
++    if (uiReadByte && uiBufferByte && uiReadByte > uiBufferByte)
++        return (s32)CELL_ATRAC_ERROR_READSIZE_OVER_BUFFER;
+     AtracSlot* s = slot_of(pHandle);
+     if (!s) s = slot_of(0);
+     if (!s) return (s32)CELL_ATRAC_ERROR_API_FAIL;
++
++    const u8* guest = vm_base + pucBufferAddr;
+     AtracTrackInfo t;
+-    const u8* file = vm_base + pucBufferAddr;
+-    int rc = atrac_parse_riff(file, uiReadByte, &t);
++    int rc = atrac_parse_riff(guest, uiReadByte, &t);
+     if (rc) {
+-        fprintf(stderr, "[cellAtrac] SetData: not an ATRAC3plus file (0x%08X)\n", (u32)rc);
++        fprintf(stderr, "[cellAtrac] SetData: parse failed rc=0x%08X bytes=%u ch=%u ba=%u data_off=%u hex=%02X %02X %02X %02X %02X %02X %02X %02X\n",
++                (u32)rc, uiReadByte, t.channels, t.block_align, t.data_off,
++                guest[0], guest[1], guest[2], guest[3], guest[4], guest[5], guest[6], guest[7]);
+         return rc;
+     }
+-    if (uiReadByte < t.data_off + t.data_bytes)
+-        fprintf(stderr, "[cellAtrac] SetData: %u of %u bytes on memory -- STREAMING is "
+-                        "not implemented; this track will decode garbage\n",
+-                uiReadByte, t.data_off + t.data_bytes);
+-    if (s->dec) at3p_close(s->dec);
+-    memset(s, 0, sizeof(*s));
++
++    const u32 total = t.data_off + t.data_bytes;
++    if (total > ATRAC_HOST_MAX) return (s32)CELL_ATRAC_ERROR_API_FAIL;
++
++    slot_clear(s);
+     s->handle_ea = pHandle;
+-    s->file = file;
+     s->t = t;
+     s->pos = t.first;
+-    s->next_frame = 0;         /* start of the stream, like the console */
++    s->next_frame = 0;
+     s->pcm_frame = -1;
+-    (void)uiBufferByte;
++    s->buf_ea = pucBufferAddr;
++    s->buf_size = uiBufferByte ? uiBufferByte : uiReadByte;
++    s->file_fed = uiReadByte;
++    s->file_total = total;
++    s->valid_off = 0;
++    s->valid_bytes = uiReadByte;
++    s->all_on_mem = (uiReadByte >= total);
++
++    if (s->all_on_mem) {
++        s->file = guest;
++        s->host = NULL;
++    } else {
++        s->host = (u8*)calloc(1, total);
++        if (!s->host) { slot_clear(s); return (s32)CELL_ATRAC_ERROR_API_FAIL; }
++        s->host_cap = total;
++        memcpy(s->host, guest, uiReadByte);
++        s->file = s->host;
++        fprintf(stderr, "[cellAtrac] SetData: streaming %u of %u bytes, ring=%u\n",
++                uiReadByte, total, s->buf_size);
++    }
+     if (puiWorkMemByte) vm_write32(puiWorkMemByte, 0x1000);
+-    fprintf(stderr, "[cellAtrac] SetData handle=0x%08X ch=%u frames=%u first=%d end=%d loop=[%d,%d)\n",
++    fprintf(stderr, "[cellAtrac] SetData handle=0x%08X ch=%u frames=%u first=%d end=%d loop=[%d,%d) all_on_mem=%d\n",
+             pHandle, t.channels, t.data_bytes / t.block_align, t.first, t.end,
+-            t.loop_start, t.loop_end);
++            t.loop_start, t.loop_end, s->all_on_mem);
+     return CELL_OK;
+ }
+ 
+@@ -196,8 +305,7 @@ s32 cellAtracDeleteDecoder(u32 pHandle)
+ {
+     AtracSlot* s = slot_of(pHandle);
+     if (!s) return (s32)CELL_ATRAC_ERROR_UNSET_DATA;
+-    if (s->dec) at3p_close(s->dec);
+-    memset(s, 0, sizeof(*s));
++    slot_clear(s);
+     return CELL_OK;
+ }
+ 
+@@ -213,6 +321,7 @@ s32 cellAtracDecode(u32 pHandle, u32 pfOutAddr, u32 puiSamples, u32 puiFinishfla
+     if (s->pos >= (looping(s) ? s->t.loop_end : s->t.end)) {
+         if (!looping(s)) {
+             if (puiFinishflag) vm_write32(puiFinishflag, 1);
++            if (piRemainFrame) vm_write32(piRemainFrame, (u32)remain_frames(s));
+             return (s32)CELL_ATRAC_ERROR_ALLDATA_WAS_DECODED;
+         }
+         s->pos = s->t.loop_start;
+@@ -222,7 +331,11 @@ s32 cellAtracDecode(u32 pHandle, u32 pfOutAddr, u32 puiSamples, u32 puiFinishfla
+     const s32 k = s->pos / AT3P_SAMPLES, at = s->pos - k * AT3P_SAMPLES;
+     s32 n = AT3P_SAMPLES - at;
+     if (n > limit - s->pos) n = limit - s->pos;
+-    decode_frame(s, k);
++    if (decode_frame(s, k) < 0) {
++        if (puiFinishflag) vm_write32(puiFinishflag, 0);
++        if (piRemainFrame) vm_write32(piRemainFrame, 0);
++        return (s32)CELL_ATRAC_ERROR_NODATA_IN_BUFFER;
++    }
+     const u32 ch = s->t.channels;
+     for (s32 i = 0; i < n; i++)
+         for (u32 c = 0; c < ch; c++) {
+@@ -231,16 +344,18 @@ s32 cellAtracDecode(u32 pHandle, u32 pfOutAddr, u32 puiSamples, u32 puiFinishfla
+             vm_write32(pfOutAddr + ((u32)i * ch + c) * 4, bits);
+         }
+     s->pos += n;
++    ring_release_consumed(s);
+     if (puiSamples) vm_write32(puiSamples, (u32)n);
+     if (puiFinishflag) vm_write32(puiFinishflag, !looping(s) && s->pos >= s->t.end);
+-    if (piRemainFrame) vm_write32(piRemainFrame, (u32)CELL_ATRAC_ALLDATA_IS_ON_MEMORY);
++    if (piRemainFrame) vm_write32(piRemainFrame, (u32)remain_frames(s));
+     return CELL_OK;
+ }
+ 
+ s32 cellAtracGetRemainFrame(u32 pHandle, u32 piRemainFrame)
+ {
+-    if (!slot_of(pHandle)) return (s32)CELL_ATRAC_ERROR_UNSET_DATA;
+-    vm_write32(piRemainFrame, (u32)CELL_ATRAC_ALLDATA_IS_ON_MEMORY);
++    AtracSlot* s = slot_of(pHandle);
++    if (!s) return (s32)CELL_ATRAC_ERROR_UNSET_DATA;
++    vm_write32(piRemainFrame, (u32)remain_frames(s));
+     return CELL_OK;
+ }
+ 
+@@ -319,11 +434,119 @@ s32 cellAtracSetLoopNum(u32 pHandle, s32 iLoopNum)
+ 
+ s32 cellAtracResetPlayPosition(u32 pHandle, u32 uiSample, u32 uiWriteByte)
+ {
+-    (void)uiWriteByte;
+     AtracSlot* s = slot_of(pHandle);
+     if (!s) return (s32)CELL_ATRAC_ERROR_UNSET_DATA;
+     const s32 p = s->t.first + (s32)uiSample;
+     if (p >= s->t.end) return (s32)CELL_ATRAC_ERROR_ILLEGAL_SAMPLE;
++    if (!s->all_on_mem && uiWriteByte) {
++        const u32 frame = (u32)(p / AT3P_SAMPLES);
++        const u32 roff = s->t.data_off + frame * s->t.block_align;
++        if (s->host && roff + uiWriteByte <= s->host_cap && s->buf_ea) {
++            u32 n = uiWriteByte;
++            if (n > s->buf_size) n = s->buf_size;
++            memcpy(s->host + roff, vm_base + s->buf_ea, n);
++            s->file_fed = roff + n;
++            s->valid_off = 0;
++            s->valid_bytes = n;
++            if (s->file_total && s->file_fed >= s->file_total) s->all_on_mem = 1;
++        }
++    }
+     s->pos = p;
+     return CELL_OK;
+ }
++
++s32 cellAtracGetStreamDataInfo(u32 pHandle, u32 ppucWritePointer,
++                               u32 puiWritableByte, u32 puiReadPosition)
++{
++    AtracSlot* s = slot_of(pHandle);
++    if (!s) return (s32)CELL_ATRAC_ERROR_UNSET_DATA;
++    ring_release_consumed(s);
++    if (s->all_on_mem || (s->file_total && s->file_fed >= s->file_total))
++        return (s32)CELL_ATRAC_ERROR_ALLDATA_IS_ONMEMORY;
++    u32 wea = 0;
++    const u32 wr = ring_writable(s, &wea);
++    if (ppucWritePointer) vm_write32(ppucWritePointer, wea);
++    if (puiWritableByte) vm_write32(puiWritableByte, wr);
++    if (puiReadPosition) vm_write32(puiReadPosition, s->file_fed);
++    return CELL_OK;
++}
++
++s32 cellAtracAddStreamData(u32 pHandle, u32 uiAddByte)
++{
++    AtracSlot* s = slot_of(pHandle);
++    if (!s) return (s32)CELL_ATRAC_ERROR_UNSET_DATA;
++    if (s->all_on_mem || uiAddByte == 0) return CELL_OK;
++    u32 wea = 0;
++    const u32 wr = ring_writable(s, &wea);
++    if (uiAddByte > wr) return (s32)CELL_ATRAC_ERROR_ADD_DATA_IS_TOO_BIG;
++    if (s->host) {
++        if (s->file_fed + uiAddByte > s->host_cap)
++            return (s32)CELL_ATRAC_ERROR_ADD_DATA_IS_TOO_BIG;
++        memcpy(s->host + s->file_fed, vm_base + wea, uiAddByte);
++    }
++    s->file_fed += uiAddByte;
++    s->valid_bytes += uiAddByte;
++    if (s->file_total && s->file_fed >= s->file_total) s->all_on_mem = 1;
++    return CELL_OK;
++}
++
++s32 cellAtracGetVacantSize(u32 pHandle, u32 puiVacantSize)
++{
++    AtracSlot* s = slot_of(pHandle);
++    if (!s) return (s32)CELL_ATRAC_ERROR_UNSET_DATA;
++    ring_release_consumed(s);
++    if (s->all_on_mem) {
++        if (puiVacantSize) vm_write32(puiVacantSize, 0);
++        return CELL_OK;
++    }
++    if (puiVacantSize) vm_write32(puiVacantSize, ring_writable(s, NULL));
++    return CELL_OK;
++}
++
++s32 cellAtracIsSecondBufferNeeded(u32 pHandle)
++{
++    if (!slot_of(pHandle)) return (s32)CELL_ATRAC_ERROR_UNSET_DATA;
++    /* The host linear copy removes the need for a second guest buffer. */
++    return 0;
++}
++
++s32 cellAtracGetSecondBufferInfo(u32 pHandle, u32 puiReadPosition, u32 puiDataByte)
++{
++    if (!slot_of(pHandle)) return (s32)CELL_ATRAC_ERROR_UNSET_DATA;
++    if (puiReadPosition) vm_write32(puiReadPosition, 0);
++    if (puiDataByte) vm_write32(puiDataByte, 0);
++    return (s32)CELL_ATRAC_ERROR_NONEED_SECOND_BUFFER;
++}
++
++s32 cellAtracSetSecondBuffer(u32 pHandle, u32 pucSecondBufferAddr,
++                             u32 uiSecondBufferByte)
++{
++    AtracSlot* s = slot_of(pHandle);
++    if (!s) return (s32)CELL_ATRAC_ERROR_UNSET_DATA;
++    s->second_ea = pucSecondBufferAddr;
++    s->second_size = uiSecondBufferByte;
++    return CELL_OK;
++}
++
++s32 cellAtracGetBufferInfoForResetting(u32 pHandle, u32 uiSample, u32 pBufferInfo)
++{
++    AtracSlot* s = slot_of(pHandle);
++    if (!s) return (s32)CELL_ATRAC_ERROR_UNSET_DATA;
++    if (!pBufferInfo) return (s32)CELL_ATRAC_ERROR_API_FAIL;
++    const s32 p = s->t.first + (s32)uiSample;
++    if (p >= s->t.end) return (s32)CELL_ATRAC_ERROR_ILLEGAL_SAMPLE;
++    const u32 frame = (u32)(p / AT3P_SAMPLES);
++    const u32 roff = s->t.data_off + frame * s->t.block_align;
++    if (s->all_on_mem) {
++        vm_write32(pBufferInfo + 0, s->buf_ea);
++        vm_write32(pBufferInfo + 4, 0);
++        vm_write32(pBufferInfo + 8, 0);
++        vm_write32(pBufferInfo + 12, 0);
++        return CELL_OK;
++    }
++    vm_write32(pBufferInfo + 0, s->buf_ea);
++    vm_write32(pBufferInfo + 4, s->buf_size);
++    vm_write32(pBufferInfo + 8, s->t.block_align);
++    vm_write32(pBufferInfo + 12, roff);
++    return CELL_OK;
++}
+diff --git a/libs/codec/cellAtrac.h b/libs/codec/cellAtrac.h
+index 3a473eb..0ba18da 100644
+--- a/libs/codec/cellAtrac.h
++++ b/libs/codec/cellAtrac.h
+@@ -27,11 +27,17 @@ extern "C" {
+ #define CELL_ATRAC_ERROR_UNSET_DATA            0x80610322
+ #define CELL_ATRAC_ERROR_DECODER_WAS_CREATED   0x80610323
+ #define CELL_ATRAC_ERROR_ALLDATA_WAS_DECODED   0x80610331
++#define CELL_ATRAC_ERROR_NODATA_IN_BUFFER      0x80610332
++#define CELL_ATRAC_ERROR_NEED_SECOND_BUFFER    0x80610334
+ #define CELL_ATRAC_ERROR_ALLDATA_IS_ONMEMORY   0x80610341
++#define CELL_ATRAC_ERROR_ADD_DATA_IS_TOO_BIG   0x80610342
++#define CELL_ATRAC_ERROR_NONEED_SECOND_BUFFER  0x80610351
+ #define CELL_ATRAC_ERROR_UNSET_LOOP_NUM        0x80610361
+ #define CELL_ATRAC_ERROR_ILLEGAL_SAMPLE        0x80610371
+ 
+-#define CELL_ATRAC_ALLDATA_IS_ON_MEMORY  (-1)
++#define CELL_ATRAC_ALLDATA_IS_ON_MEMORY             ((s32)-1)
++#define CELL_ATRAC_NONLOOP_STREAM_DATA_IS_ON_MEMORY ((s32)-2)
++#define CELL_ATRAC_LOOP_STREAM_DATA_IS_ON_MEMORY    ((s32)-3)
+ 
+ s32 cellAtracSetDataAndGetMemSize(u32 pHandle, u32 pucBufferAddr, u32 uiReadByte,
+                                   u32 uiBufferByte, u32 puiWorkMemByte);
+@@ -54,6 +60,17 @@ s32 cellAtracGetLoopInfo(u32 pHandle, u32 piLoopNum, u32 puiLoopStatus);
+ s32 cellAtracSetLoopNum(u32 pHandle, s32 iLoopNum);
+ s32 cellAtracResetPlayPosition(u32 pHandle, u32 uiSample, u32 uiWriteByte);
+ 
++/* Streaming (were unregistered: faked CELL_OK with unwritten out-params). */
++s32 cellAtracGetStreamDataInfo(u32 pHandle, u32 ppucWritePointer,
++                               u32 puiWritableByte, u32 puiReadPosition);
++s32 cellAtracAddStreamData(u32 pHandle, u32 uiAddByte);
++s32 cellAtracGetVacantSize(u32 pHandle, u32 puiVacantSize);
++s32 cellAtracIsSecondBufferNeeded(u32 pHandle);
++s32 cellAtracGetSecondBufferInfo(u32 pHandle, u32 puiReadPosition, u32 puiDataByte);
++s32 cellAtracSetSecondBuffer(u32 pHandle, u32 pucSecondBufferAddr,
++                             u32 uiSecondBufferByte);
++s32 cellAtracGetBufferInfoForResetting(u32 pHandle, u32 uiSample, u32 pBufferInfo);
++
+ #ifdef __cplusplus
+ }
+ #endif
+diff --git a/libs/codec/cellSail.c b/libs/codec/cellSail.c
+index 2faafbe..e494468 100644
+--- a/libs/codec/cellSail.c
++++ b/libs/codec/cellSail.c
+@@ -512,6 +512,13 @@ s32 cellSailPlayerInitialize2(u32 pSelf, u32 pAllocator, u32 pCallback,
+ 
+     sail_zero_guest(pSelf, SAIL_PLAYER_CLEAR);
+ 
++    /* [sf] A title that re-initialises the same pSelf (Strikeforce reuses one
++     * struct per movie) must get its old slot back, and cellSailPlayerFinalize
++     * was unresolved, so slots never came free: the 5th movie found the table
++     * full and the title spun on CreateDescriptor forever (black Loading). */
++    for (int i = 0; i < CELL_SAIL_PLAYER_MAX; i++)
++        if (s_sail_players[i].in_use && s_sail_players[i].self_ea == pSelf)
++            s_sail_players[i].in_use = 0;
+     for (int i = 0; i < CELL_SAIL_PLAYER_MAX; i++) {
+         if (!s_sail_players[i].in_use) {
+             s_sail_players[i].in_use       = 1;
+@@ -587,3 +594,14 @@ s32 cellSailMemAllocatorInitialize(CellSailMemAllocator* allocator,
+     vm_write32((u32)alloc_ea + 8, (u32)(uintptr_t)pArg);
+     return CELL_OK;
+ }
++
++/* [sf] cellSailPlayerFinalize(pSelf) -- NID 0x18B4629D. Frees the slot. */
++s32 cellSailPlayerFinalize(u32 pSelf)
++{
++    printf("[cellSail] PlayerFinalize(self=0x%08X)\n", pSelf);
++    const int sp = sail_player_slot(pSelf);
++    if (sp >= 0) { s_sail_players[sp].in_use = 0; s_sail_players[sp].state = CELL_SAIL_PLAYER_STATE_CLOSED; }
++    return CELL_OK;
++}
++s32 cellSailSoundAdapterFinalize(u32 pSelf) { (void)pSelf; return CELL_OK; }
++s32 cellSailGraphicsAdapterFinalize(u32 pSelf) { (void)pSelf; return CELL_OK; }
+diff --git a/libs/input/cellPad.c b/libs/input/cellPad.c
+index ab241cf..0199ddf 100644
+--- a/libs/input/cellPad.c
++++ b/libs/input/cellPad.c
+@@ -374,6 +374,9 @@ static int pad_xinput_load(void)
+     static const wchar_t* const names[] = { L"XInput1_4.dll", L"XInput1_3.dll", L"XInput9_1_0.dll" };
+     if (s_xi_tried) return p_xi_get_state != NULL;
+     s_xi_tried = 1;
++    /* PAD_NO_XINPUT=1: test instances ignore the host's XInput pads, so a person playing
++     * another copy of the game on the same PC does not drive (or rumble) this one. */
++    if (getenv("PAD_NO_XINPUT")) { printf("[cellPad] PAD_NO_XINPUT: XInput disabled\n"); return 0; }
+     for (size_t k = 0; k < sizeof(names) / sizeof(names[0]); k++) {
+         HMODULE m = LoadLibraryExW(names[k], NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+         pad_xi_get_state_fn g;
+@@ -1068,6 +1071,10 @@ skip_inject: ;
+      *   echo 0x0040 4 > pad.txt  # DOWN for 4 reports (menus auto-repeat a
+      *                            # long hold; the default is 40)
+      */
++    /* PAD_FILE optional 3rd/4th fields "mask n lx ly": hold the left stick too
++     * for the press (mask 0x10000 = stick only, no buttons). Lets a screen-
++     * guided driver walk the character in hubs where the d-pad does nothing. */
++    static int g_pf_stick = 0; static unsigned char g_pf_lx = 128, g_pf_ly = 128;
+     { static int s_pf = -1; static char pf_path[512];
+       static unsigned held_mask = 0; static int held_n = 0;
+       if (s_pf < 0) { const char* e = getenv("PAD_FILE");
+@@ -1081,8 +1088,10 @@ skip_inject: ;
+                   if (fgets(buf, sizeof buf, f)) {
+                       char* rest;
+                       unsigned m = (unsigned)strtoul(buf, &rest, 0);
+-                      int n = (int)strtol(rest, 0, 0);
+-                      if (m) { held_mask = m; held_n = n > 0 ? n : 40;
++                      char* rest2; int n = (int)strtol(rest, &rest2, 0);
++                      int slx = -1, sly = -1; if (sscanf(rest2, "%d %d", &slx, &sly) != 2) { slx = sly = -1; }
++                      if (m) { g_pf_stick = (slx >= 0 && sly >= 0); if (g_pf_stick) { g_pf_lx = (unsigned char)slx; g_pf_ly = (unsigned char)sly; }
++                               held_mask = m; held_n = n > 0 ? n : 40;
+                                printf("[cellPad] PAD_FILE press 0x%04X\n", m); fflush(stdout); }
+                   }
+                   fclose(f);
+@@ -1091,6 +1100,7 @@ skip_inject: ;
+           }
+           if (held_n > 0) {
+               if (data->len > 0) held_n--;
++              if (held_n <= 0) g_pf_stick = 0;
+               data->button[CELL_PAD_BTN_OFFSET_DIGITAL1] |= (u16)(held_mask & 0xFF);
+               data->button[CELL_PAD_BTN_OFFSET_DIGITAL2] |= (u16)((held_mask >> 8) & 0xFF); }
+       } }
+@@ -1116,6 +1126,7 @@ skip_inject: ;
+       if (s_st && pad_clock(s_t0) >= s_from && pad_clock(s_t0) < s_until) { hs->analog_lx = s_v[0]; hs->analog_ly = s_v[1];
+                   hs->analog_rx = s_v[2]; hs->analog_ry = s_v[3];
+                   hs->connected = 1; }
++      if (g_pf_stick) { hs->analog_lx = g_pf_lx; hs->analog_ly = g_pf_ly; hs->connected = 1; }
+       /* PAD_SWEEP=<seconds per step>: walk the sticks through a fixed set of
+        * deflections instead of holding one. Guessing a single stick position and
+        * re-running costs ~5 minutes a try; a sweep answers "can input move the
+diff --git a/libs/network/sceNpScore.c b/libs/network/sceNpScore.c
+index f9c3c50..9fe6d91 100644
+--- a/libs/network/sceNpScore.c
++++ b/libs/network/sceNpScore.c
+@@ -353,10 +353,34 @@ static void hle_ranking_by_npid(ppu_context* ctx)
+     if ((s32)ctx->gpr[3] == 0) ctx->gpr[3] = (u64)(s64)sceNpScoreWaitAsync(id, 0);
+ }
+ 
++/* GetBoardInfoAsync(transId, boardId, boardInfo*, prio, option), NID
++ * 0xDDCE7D15: start reading a leaderboard's settings (SceNpScoreBoardInfo:
++ * rank limit, update mode, sort mode, upload limits), which only the score
++ * server knows. psnr serves rankings and has no board-settings request, so
++ * there is nothing to read them from: the transaction completes the way an
++ * unreachable server does (SCORE_ERROR_NO_SERVER on Poll/WaitAsync), exactly
++ * like the ranking calls when offline, and `boardInfo` is left untouched.
++ * Never invented settings, never a silent success. Samurai Warriors 3 Z
++ * imports it (2026-12-02). */
++static void hle_board_info_async(ppu_context* ctx)
++{
++    score_trans* t = trans_get((s32)ctx->gpr[3]);
++    if (!t) { ctx->gpr[3] = (u64)(s64)(s32)SCORE_ERROR_INVALID_ID; return; }
++    t->state = T_PENDING;
++    { static int n = 0;
++      if (n++ < 4)
++          printf("[sceNpScore] GetBoardInfoAsync(trans=%d, board=%u) -> no board-settings query on the "
++                 "score server: completes with SCORE_ERROR_NO_SERVER\n",
++                 (int)(s32)ctx->gpr[3], (unsigned)(u32)ctx->gpr[4]); }
++    ctx->gpr[3] = (u64)(s64)fail_now(t, (s32)SCORE_ERROR_NO_SERVER);
++}
++
+ extern void ps3_hle_register_ctx(uint32_t nid, const char* name, void (*fn)(ppu_context*));
+ 
+ void np_score_register_ctx(void)
+ {
++    ps3_hle_register_ctx(ps3_compute_nid("sceNpScoreGetBoardInfoAsync"),
++                         "sceNpScoreGetBoardInfoAsync", hle_board_info_async);
+     ps3_hle_register_ctx(ps3_compute_nid("sceNpScoreGetRankingByRangeAsync"),
+                          "sceNpScoreGetRankingByRangeAsync", hle_ranking_by_range_async);
+     ps3_hle_register_ctx(ps3_compute_nid("sceNpScoreGetRankingByRange"),
+diff --git a/libs/network/sceNpTrophy.c b/libs/network/sceNpTrophy.c
+index 8c24ef2..c596a2d 100644
+--- a/libs/network/sceNpTrophy.c
++++ b/libs/network/sceNpTrophy.c
+@@ -69,12 +69,21 @@ typedef struct {
+ 
+ typedef struct {
+     int in_use;
++    int aborted;   /* set by sceNpTrophyAbortHandle, cleared by CreateHandle */
+ } TrophyHandle;
+ 
+ /* ID zero is the firmware invalid sentinel; retain all four usable slots. */
+ static TrophyContext s_contexts[SCE_NP_TROPHY_MAX_CONTEXTS + 1];
+ static TrophyHandle  s_handles[SCE_NP_TROPHY_MAX_HANDLES + 1];
+ 
++/* A handle sceNpTrophyAbortHandle aborted: every request made with it after
++ * that ends with SCE_NP_TROPHY_ERROR_ABORT until the title destroys it. */
++static int trophy_handle_aborted(SceNpTrophyHandle h)
++{
++    return h > 0 && h <= SCE_NP_TROPHY_MAX_HANDLES &&
++           s_handles[h].in_use && s_handles[h].aborted;
++}
++
+ /* ---------------------------------------------------------------------------
+  * Persistent storage helpers
+  * -----------------------------------------------------------------------*/
+@@ -302,6 +311,7 @@ s32 sceNpTrophyCreateHandle(SceNpTrophyHandle* handle)
+     for (s32 i = 1; i <= SCE_NP_TROPHY_MAX_HANDLES; i++) {
+         if (!s_handles[i].in_use) {
+             s_handles[i].in_use = 1;
++            s_handles[i].aborted = 0;
+             vm_write32(GUEST_EA(handle), (u32)i);
+             printf("[sceNpTrophy] CreateHandle() -> handle=%d\n", i);
+             return CELL_OK;
+@@ -325,6 +335,28 @@ s32 sceNpTrophyDestroyHandle(SceNpTrophyHandle handle)
+     return CELL_OK;
+ }
+ 
++/* sceNpTrophyAbortHandle(handle), NID 0x48BD97C7: abort what the title is
++ * doing with `handle` (on hardware: a RegisterContext installing a trophy set,
++ * a disk-space query, ...); the interrupted call and every later one made with
++ * this handle return SCE_NP_TROPHY_ERROR_ABORT, and the handle can only be
++ * destroyed. The requests here complete synchronously inside their own call,
++ * so none is ever half-way when this runs: the abort takes effect on the next
++ * request, which is what a title observes once its own call has returned.
++ * Samurai Warriors 3 Z imports it (2026-12-02). */
++s32 sceNpTrophyAbortHandle(SceNpTrophyHandle handle)
++{
++    if (!s_trophy_initialized)
++        return SCE_NP_TROPHY_ERROR_NOT_INITIALIZED;
++
++    if (handle <= 0 || handle > SCE_NP_TROPHY_MAX_HANDLES ||
++        !s_handles[handle].in_use)
++        return SCE_NP_TROPHY_ERROR_INVALID_HANDLE;
++
++    s_handles[handle].aborted = 1;
++    printf("[sceNpTrophy] AbortHandle(handle=%d) -> later requests on it return ABORT\n", handle);
++    return CELL_OK;
++}
++
+ s32 sceNpTrophyRegisterContext(SceNpTrophyContext context,
+                                SceNpTrophyHandle handle,
+                                u32 statusCb,
+@@ -344,6 +376,9 @@ s32 sceNpTrophyRegisterContext(SceNpTrophyContext context,
+         !s_handles[handle].in_use)
+         return SCE_NP_TROPHY_ERROR_INVALID_HANDLE;
+ 
++    if (trophy_handle_aborted(handle))
++        return SCE_NP_TROPHY_ERROR_ABORT;
++
+     if (s_contexts[context].registered)
+         return SCE_NP_TROPHY_ERROR_CONTEXT_ALREADY_REG;
+ 
+@@ -384,7 +419,7 @@ s32 sceNpTrophyGetRequiredDiskSpace(SceNpTrophyContext context,
+                                     SceNpTrophyHandle handle,
+                                     u64* reqSpace, u64 options)
+ {
+-    (void)handle; (void)options;
++    if (trophy_handle_aborted(handle)) return SCE_NP_TROPHY_ERROR_ABORT; (void)options;
+ 
+     if (!s_trophy_initialized)
+         return SCE_NP_TROPHY_ERROR_NOT_INITIALIZED;
+@@ -419,7 +454,7 @@ s32 sceNpTrophyGetGameInfo(SceNpTrophyContext context,
+                            SceNpTrophyGameDetails* details,
+                            SceNpTrophyGameData* data)
+ {
+-    (void)handle;
++    if (trophy_handle_aborted(handle)) return SCE_NP_TROPHY_ERROR_ABORT;
+ 
+     if (!s_trophy_initialized)
+         return SCE_NP_TROPHY_ERROR_NOT_INITIALIZED;
+@@ -467,7 +502,7 @@ s32 sceNpTrophyGetTrophyInfo(SceNpTrophyContext context,
+                              SceNpTrophyDetails* details,
+                              SceNpTrophyData* data)
+ {
+-    (void)handle;
++    if (trophy_handle_aborted(handle)) return SCE_NP_TROPHY_ERROR_ABORT;
+ 
+     if (!s_trophy_initialized)
+         return SCE_NP_TROPHY_ERROR_NOT_INITIALIZED;
+@@ -510,7 +545,7 @@ s32 sceNpTrophyUnlockTrophy(SceNpTrophyContext context,
+                             SceNpTrophyId trophyId,
+                             SceNpTrophyId* platinumId)
+ {
+-    (void)handle;
++    if (trophy_handle_aborted(handle)) return SCE_NP_TROPHY_ERROR_ABORT;
+ 
+     if (!s_trophy_initialized)
+         return SCE_NP_TROPHY_ERROR_NOT_INITIALIZED;
+@@ -556,7 +591,7 @@ s32 sceNpTrophyGetTrophyUnlockState(SceNpTrophyContext context,
+                                     SceNpTrophyFlagArray* flags,
+                                     u32* count)
+ {
+-    (void)handle;
++    if (trophy_handle_aborted(handle)) return SCE_NP_TROPHY_ERROR_ABORT;
+ 
+     if (!s_trophy_initialized)
+         return SCE_NP_TROPHY_ERROR_NOT_INITIALIZED;
+@@ -591,7 +626,7 @@ s32 sceNpTrophyGetGameProgress(SceNpTrophyContext context,
+                                SceNpTrophyHandle handle,
+                                s32* percentage)
+ {
+-    (void)handle;
++    if (trophy_handle_aborted(handle)) return SCE_NP_TROPHY_ERROR_ABORT;
+ 
+     if (!s_trophy_initialized)
+         return SCE_NP_TROPHY_ERROR_NOT_INITIALIZED;
+diff --git a/libs/spurs/cellSpurs.c b/libs/spurs/cellSpurs.c
+index 1d3c727..3ba6d31 100644
+--- a/libs/spurs/cellSpurs.c
++++ b/libs/spurs/cellSpurs.c
+@@ -1061,7 +1061,20 @@ static s32 spurs_create_taskset(CellSpurs* spurs, CellSpursTaskset* taskset,
+     /* Write the REAL big-endian CellSpursTaskset layout (fork Option-B) so the lifted
+      * SPU leaf + spurs_pm_build_context read valid data (the native writes above are
+      * little-endian = garbage to the SPU). Overwrites 0x00-0x80 with BE fields. */
+-    spurs_taskset_init(taskset_ea, spurs_ea, args, /*wid*/0,
++    /* [sf] Give each taskset its own workload id and publish wklInfo1[wid].arg = taskset
++     * EA in the guest CellSpurs, as the real AddWorkload does. SPU task code resolves an
++     * IWL event-flag waiter`s taskset through exactly that field (MOC -> cloth flag
++     * 0x14C02A00 in Strikeforce); with every taskset at wid 0 and wklInfo empty the
++     * Set signalled nobody. Not enabled/runnable: the HLE scheduler ignores it. */
++    u32 ts_wid = 0;
++    for (u32 w = 0; w < 16; w++) {
++        u32 info = spurs_ea + wkl_info_off(w);
++        u64 cur = vm_read64(info + 8);
++        if (s_workloads[w].in_use || (cur && cur != taskset_ea)) continue;
++        vm_write64(info + 8, (u64)taskset_ea);
++        ts_wid = w; break;
++    }
++    spurs_taskset_init(taskset_ea, spurs_ea, args, /*wid*/ts_wid,
+                        taskset_size, /*evf1*/0, /*evf2*/0);
+     g_ydkj_real_taskset_ea = taskset_ea;
+ 
+@@ -1070,7 +1083,7 @@ static s32 spurs_create_taskset(CellSpurs* spurs, CellSpursTaskset* taskset,
+      * (spu_taskset_line_committed). */
+     extern void spu_taskset_register(uint32_t ea);
+     spu_taskset_register(taskset_ea);
+-    printf("[cellSpurs] CreateTaskset() ea=0x%08X spurs=0x%08X (real BE layout)\n", taskset_ea, spurs_ea);
++    printf("[cellSpurs] CreateTaskset() ea=0x%08X spurs=0x%08X wid=%u (real BE layout)\n", taskset_ea, spurs_ea, ts_wid);
+     return CELL_OK;
+ }
+ 
+@@ -2415,6 +2428,8 @@ s32 cellSpursWakeUp(CellSpurs* spurs)
+  * Event flags
+  * =====================================================================*/
+ 
++/* [sf] spurs EA for an IWL flag (taskset == NULL), handed over by _cellSpursEventFlagInitialize. */
++static uint32_t s_ef_init_spurs_ea;
+ s32 cellSpursEventFlagInitialize(CellSpursTaskset* taskset,
+                                  CellSpursEventFlag* eventFlag,
+                                  u32 clearMode, u32 direction)
+@@ -2439,8 +2454,19 @@ s32 cellSpursEventFlagInitialize(CellSpursTaskset* taskset,
+     vm_write8(eventFlag_ea + EF_CLEAR_MODE, (uint8_t)clearMode);
+     /* addr = the owning taskset (isIwl=0); SPU-side Set uses it to find whom
+      * to signal, and our Set hook passes it to spu_taskset_signal_task. */
+-    vm_write8(eventFlag_ea + EF_IS_IWL, 0);
+-    vm_write64(eventFlag_ea + EF_ADDR, (uint64_t)taskset_ea);
++    /* spuPort = 0xFF (no SPU event port bound yet), as the real library initialises it. */
++    vm_write8(eventFlag_ea + EF_SPU_PORT, 0xFFu);
++    /* addr = the owning taskset (isIwl=0), or -- for a flag created with no taskset --
++     * the CellSpurs instance with isIwl=1. The SPU-side Set reads both to find whom
++     * to signal; addr=0 made it signal nobody (Strikeforce cloth flag 0x14C02A00). */
++    { uint32_t spurs_ea = s_ef_init_spurs_ea; s_ef_init_spurs_ea = 0;
++      if (!taskset_ea && spurs_ea) {
++          vm_write8(eventFlag_ea + EF_IS_IWL, 1);
++          vm_write64(eventFlag_ea + EF_ADDR, (uint64_t)spurs_ea);
++      } else {
++          vm_write8(eventFlag_ea + EF_IS_IWL, 0);
++          vm_write64(eventFlag_ea + EF_ADDR, (uint64_t)taskset_ea);
++      } }
+ 
+     EventFlagSync* sync = ef_sync_alloc(eventFlag_ea);
+     if (!sync) {
+@@ -2691,9 +2717,10 @@ s32 _cellSpursEventFlagInitialize(void* spurs, void* taskset,
+                                     CellSpursEventFlag* eventFlag,
+                                     u32 clearMode, u32 direction)
+ {
+-    (void)spurs; (void)taskset;
+-    printf("[cellSpurs] _EventFlagInitialize(clearMode=%u, dir=%u)\n",
+-           clearMode, direction);
++    printf("[cellSpurs] _EventFlagInitialize(clearMode=%u, dir=%u) spurs=0x%08X taskset=0x%08X\n",
++           clearMode, direction, (uint32_t)(uintptr_t)spurs, (uint32_t)(uintptr_t)taskset);
++    if (!taskset && !spurs) return CELL_SPURS_TASK_ERROR_NULL_POINTER;
++    s_ef_init_spurs_ea = (uint32_t)(uintptr_t)spurs;
+     if (!eventFlag) return CELL_SPURS_TASK_ERROR_NULL_POINTER;
+     /* Forward raw guest pointers; cellSpursEventFlagInitialize translates them
+      * (translating here too would double-translate -> out-of-bounds). */
+diff --git a/libs/spurs/spurs_pm.c b/libs/spurs/spurs_pm.c
+index cfc5acd..c244b1e 100644
+--- a/libs/spurs/spurs_pm.c
++++ b/libs/spurs/spurs_pm.c
+@@ -90,6 +90,10 @@ uint64_t spurs_pm_build_context(uint8_t* ls, uint32_t taskset_ea, uint32_t taskI
+         LS_BE64(0x1C0, (uint64_t)spurs_lo);
+         LS_BE32(0x1C8, spuNum);
+         LS_BE32(0x1CC, dmaTagId);
++        /* [sf] wklCurrentUniqueId / wklCurrentId = this taskset`s workload id (taskset+0x74),
++         * as the kernel sets them. The task library records it as waitingTaskWklId when
++         * it waits on an IWL event flag, and the setter signals through it. */
++        { uint32_t wid_ = vm_read32(taskset_ea + 0x74); LS_BE32(0x1D8, wid_); LS_BE32(0x1DC, wid_); }
+         /* The task library's fast-path check FSMs on the halfword at 0x1E8
+          * (ceqh of rotqbyi(LS[0x1E0],6), select-mask bit -> word0); stamp the
+          * neighboring slots too -- they are all inside the moduleId/pad area
+diff --git a/libs/system/cellGame.c b/libs/system/cellGame.c
+index 538c61d..203599a 100644
+--- a/libs/system/cellGame.c
++++ b/libs/system/cellGame.c
+@@ -708,6 +708,52 @@ s32 cellGameGetParamInt(s32 id, s32* value)
+     return CELL_OK;
+ }
+ 
++/* cellGameGetDiscContentInfoUpdatePath(char* updatePath), NID 0x2A8E6B92:
++ * where a disc title's content information (PARAM.SFO, ICON0, PIC*) is read
++ * from once updates are taken into account. An installed update (patch) of a
++ * disc title lives in /dev_hdd0/game/<TITLE_ID>, the disc's own TITLE_ID, and
++ * carries the newer content information; with no update installed it is the
++ * disc's /dev_bdvd/PS3_GAME. `updatePath` is a guest buffer of
++ * CELL_GAME_PATH_MAX bytes.
++ *
++ * The TITLE_ID is read from the mounted disc's PARAM.SFO here, not taken from
++ * s_title_id: the project template does not call cellGame_init_from_paramsfo,
++ * so s_title_id can still be the BLES00000 placeholder (seen on Samurai
++ * Warriors 3 Z, 2026-12-02), and this path must name the real update folder.
++ * SW3Z asks for it right after cellGameDataCheck(GAMEDATA, "BLJM60313") finds
++ * that folder, i.e. when an update is installed. */
++s32 cellGameGetDiscContentInfoUpdatePath(char* updatePath)
++{
++    const uint32_t ea = (uint32_t)(uintptr_t)updatePath;   /* guest address */
++    if (!ea)
++        return CELL_GAME_ERROR_PARAM;
++
++    char id[64] = "";
++    char sfo[512];
++    const char* root = (ppu_vfs_root && *ppu_vfs_root) ? ppu_vfs_root : ".";
++    snprintf(sfo, sizeof sfo, "%s/PS3_GAME/PARAM.SFO", root);
++    if (sfo_read_string(sfo, "TITLE_ID", id, sizeof id) != 0 || !id[0])
++        snprintf(id, sizeof id, "%s", s_title_id);    /* no readable disc SFO */
++
++    char host[512], upd_sfo[640];
++    snprintf(host, sizeof host, "%s/%s", content_root(), id);
++    snprintf(upd_sfo, sizeof upd_sfo, "%s/PARAM.SFO", host);
++    HOST_STAT_T st;
++    const int has_update = dir_exists(host) && HOST_STAT(upd_sfo, &st) == 0;
++
++    char path[CELL_GAME_PATH_MAX];
++    if (has_update)
++        snprintf(path, sizeof path, "/dev_hdd0/game/%s", id);
++    else
++        snprintf(path, sizeof path, "/dev_bdvd/PS3_GAME");
++    char* out = (char*)(vm_base + ea);
++    strncpy(out, path, CELL_GAME_PATH_MAX - 1);
++    out[CELL_GAME_PATH_MAX - 1] = '\0';
++    printf("[cellGame] GetDiscContentInfoUpdatePath() -> %s (%s)\n", path,
++           has_update ? "update installed" : "no update installed: disc content info");
++    return CELL_OK;
++}
++
+ s32 cellGameGetParamString(s32 id, char* buf, u32 bufsize)
+ {
+     printf("[cellGame] GetParamString(id=%d, bufsize=%u)\n", id, bufsize);
+diff --git a/libs/system/cellMsgDialog.c b/libs/system/cellMsgDialog.c
+index ef3fae1..cf8cf6f 100644
+--- a/libs/system/cellMsgDialog.c
++++ b/libs/system/cellMsgDialog.c
+@@ -109,12 +109,16 @@ static int msg_offers_to_abort(const char* msg)
+     return 0;
+ }
+ 
+-s32 cellMsgDialogOpen2(CellMsgDialogType type, const char* msgString,
+-                        CellMsgDialogCallback callback, void* userdata,
+-                        void* extParam)
++/* The dialog itself. `text` is a HOST string (NULL = no message): Open2 passes
++ * its guest msgString translated, OpenErrorCode a message it formats itself.
++ * `api` only names the caller in the log. */
++static s32 msgdialog_open(const char* api, CellMsgDialogType type, const char* text,
++                          CellMsgDialogCallback callback, void* userdata,
++                          void* extParam)
+ {
+-    printf("[cellMsgDialog] Open2(type=0x%08X, msg='%s')\n",
+-           type, guest_str(msgString));
++    (void)extParam;
++    printf("[cellMsgDialog] %s(type=0x%08X, msg='%s')\n",
++           api, type, text ? text : "<null>");
+ 
+     if (s_dialog_open) {
+         printf("[cellMsgDialog] WARNING: dialog already open, closing previous\n");
+@@ -127,9 +131,9 @@ s32 cellMsgDialogOpen2(CellMsgDialogType type, const char* msgString,
+     memset(s_progress, 0, sizeof(s_progress));
+ 
+     /* Print the message so developers can see it */
+-    if (msgString) {
++    if (text) {
+         printf("========================================\n");
+-        printf("[DIALOG] %s\n", guest_str(msgString));
++        printf("[DIALOG] %s\n", text);
+         printf("========================================\n");
+     }
+ 
+@@ -219,7 +223,7 @@ s32 cellMsgDialogOpen2(CellMsgDialogType type, const char* msgString,
+                 else if (e && (e[0] == 'a' || e[0] == 'A')) forced = 2;   /* heuristic */
+                 else                                        forced = 0;   /* always YES (default) */
+             }
+-            int auto_no = (forced == 2) ? msg_offers_to_abort(guest_str(msgString)) : 0;
++            int auto_no = (forced == 2) ? msg_offers_to_abort(text) : 0;
+             int no_ = (forced == 2) ? auto_no : forced;
+             result = no_ ? CELL_MSGDIALOG_BUTTON_NO : CELL_MSGDIALOG_BUTTON_YES;
+             printf("[cellMsgDialog] Auto-responding: %s%s\n", no_ ? "NO" : "YES",
+@@ -249,6 +253,33 @@ s32 cellMsgDialogOpen2(CellMsgDialogType type, const char* msgString,
+     return CELL_OK;
+ }
+ 
++s32 cellMsgDialogOpen2(CellMsgDialogType type, const char* msgString,
++                        CellMsgDialogCallback callback, void* userdata,
++                        void* extParam)
++{
++    return msgdialog_open("Open2", type, msgString ? guest_str(msgString) : NULL,
++                          callback, userdata, extParam);
++}
++
++/* cellMsgDialogOpenErrorCode(errorCode, callback, userData, extParam), NID
++ * 0x3E22CB4B: the system's own error notice for an error code -- the title
++ * passes only the code, the system writes the text, and the dialog has one OK
++ * button (the callback then gets CELL_MSGDIALOG_BUTTON_OK). It is Open2 with an
++ * error sound and the OK button, so it shares Open2's state, its headless
++ * auto-response and its callback queue; only the text is made here (English,
++ * the code in the 8-hex-digit form the system shows). Samurai Warriors 3 Z
++ * imports it (2026-12-02) and had no handler for it. */
++s32 cellMsgDialogOpenErrorCode(u32 errorCode, CellMsgDialogCallback callback,
++                               void* userdata, void* extParam)
++{
++    char text[96];
++    snprintf(text, sizeof text, "An error occurred. (%08X)", errorCode);
++    return msgdialog_open("OpenErrorCode",
++                          CELL_MSGDIALOG_TYPE_SE_TYPE_ERROR | CELL_MSGDIALOG_TYPE_BG_VISIBLE |
++                          CELL_MSGDIALOG_TYPE_BUTTON_TYPE_OK,
++                          text, callback, userdata, extParam);
++}
++
+ /* cellMsgDialogOpen -- the pre-3.40 entry point, identical arguments and
+  * behaviour to Open2 (RPCS3 forwards it the same way). Registering only Open2
+  * meant a title on the older API got the unresolved-NID default and then waited
+diff --git a/libs/system/cellSaveData.c b/libs/system/cellSaveData.c
+index d921082..0804415 100644
+--- a/libs/system/cellSaveData.c
++++ b/libs/system/cellSaveData.c
+@@ -62,6 +62,19 @@ static void adopt_gamedata_root(void)
+     static int s_done = 0;
+     if (s_done) return;
+     s_done = 1;
++    /* [saud] $PS3_SAVEDATA_DIR (SAUD AutoConverter, 2026-12-02): a clean PC save folder. Each save directory lives
++     * directly in it (<game>/saves/BLJM60313-PLAY0/PLAYDATA.BIN + PARAM.SFO), with no PS3 user/account path
++     * (dev_hdd0/home/00000001/savedata). The files inside are unchanged, so the game's own save format is kept and a
++     * save can be moved between the two layouts by copying the directory. Unset = the layout below, as before. */
++    const char* sd = getenv("PS3_SAVEDATA_DIR");
++    if (sd && *sd) {
++        snprintf(s_save_root, sizeof(s_save_root), "%s", sd);
++        size_t n = strlen(s_save_root);
++        while (n > 1 && (s_save_root[n - 1] == '/' || s_save_root[n - 1] == '\\'))
++            s_save_root[--n] = '\0';
++        fprintf(stderr, "[cellSaveData] save folder (PS3_SAVEDATA_DIR): %s\n", s_save_root);
++        return;
++    }
+     const char* env = getenv("PS3_GAMEDATA_ROOT");
+     if (env && *env)
+         snprintf(s_save_root, sizeof(s_save_root), "%s/dev_hdd0/home/00000001/savedata", env);
+@@ -543,50 +556,50 @@ static u32 savedata_content_type(const char* name)
+     return CELL_SAVEDATA_FILETYPE_NORMALFILE;
+ }
+ 
+-/* Which files were written as SECUREFILE. A real save records them in
+- * PARAM.PFD; ours keeps one name per line there, and the file stays hidden
+- * from the guest's list (savedata_system_file). Without it every file came
+- * back as NORMALFILE, and a title that looks for its secure payload in the
+- * stat list (The Simpsons Arcade Game) called its own fresh save corrupt. */
+-static void pfd_path(const char* save_path, char* out, size_t n)
+-{
+-    snprintf(out, n, "%s/PARAM.PFD", save_path);
+-#ifdef _WIN32
+-    for (char* p = out; *p; p++) if (*p == '/') *p = '\\';
+-#endif
+-}
+-
+-static int pfd_has(const char* save_path, const char* name)
+-{
+-    char path[1024], line[64];
+-    pfd_path(save_path, path, sizeof(path));
+-    FILE* fp = fopen(path, "rb");
+-    if (!fp) return 0;
+-    int found = 0;
+-    while (!found && fgets(line, sizeof(line), fp)) {
+-        line[strcspn(line, "\r\n")] = 0;
+-        found = !strcmp(line, name);
+-    }
+-    fclose(fp);
+-    return found;
+-}
+-
+-static void pfd_add(const char* save_path, const char* name)
+-{
+-    if (pfd_has(save_path, name)) return;
+-    char path[1024];
+-    pfd_path(save_path, path, sizeof(path));
+-    FILE* fp = fopen(path, "ab");
+-    if (fp) { fprintf(fp, "%s\n", name); fclose(fp); }
+-}
+-
+-static u32 savedata_file_type(const char* save_path, const char* name)
+-{
+-    u32 t = savedata_content_type(name);
+-    return t == CELL_SAVEDATA_FILETYPE_NORMALFILE && pfd_has(save_path, name)
+-         ? CELL_SAVEDATA_FILETYPE_SECUREFILE : t;
+-}
+-
++/* Which files were written as SECUREFILE. A real save records them in
++ * PARAM.PFD; ours keeps one name per line there, and the file stays hidden
++ * from the guest's list (savedata_system_file). Without it every file came
++ * back as NORMALFILE, and a title that looks for its secure payload in the
++ * stat list (The Simpsons Arcade Game) called its own fresh save corrupt. */
++static void pfd_path(const char* save_path, char* out, size_t n)
++{
++    snprintf(out, n, "%s/PARAM.PFD", save_path);
++#ifdef _WIN32
++    for (char* p = out; *p; p++) if (*p == '/') *p = '\\';
++#endif
++}
++
++static int pfd_has(const char* save_path, const char* name)
++{
++    char path[1024], line[64];
++    pfd_path(save_path, path, sizeof(path));
++    FILE* fp = fopen(path, "rb");
++    if (!fp) return 0;
++    int found = 0;
++    while (!found && fgets(line, sizeof(line), fp)) {
++        line[strcspn(line, "\r\n")] = 0;
++        found = !strcmp(line, name);
++    }
++    fclose(fp);
++    return found;
++}
++
++static void pfd_add(const char* save_path, const char* name)
++{
++    if (pfd_has(save_path, name)) return;
++    char path[1024];
++    pfd_path(save_path, path, sizeof(path));
++    FILE* fp = fopen(path, "ab");
++    if (fp) { fprintf(fp, "%s\n", name); fclose(fp); }
++}
++
++static u32 savedata_file_type(const char* save_path, const char* name)
++{
++    u32 t = savedata_content_type(name);
++    return t == CELL_SAVEDATA_FILETYPE_NORMALFILE && pfd_has(save_path, name)
++         ? CELL_SAVEDATA_FILETYPE_SECUREFILE : t;
++}
++
+ /* Enumerate files in a save directory. Returns count, fills fileList up to max. */
+ static u32 enumerate_save_files(const char* save_path,
+                                  CellSaveDataFileStat* fileList, u32 max)
+@@ -607,7 +620,7 @@ static u32 enumerate_save_files(const char* save_path,
+                 continue;
+             if (count < max && fileList) {
+                 memset(&fileList[count], 0, sizeof(CellSaveDataFileStat));
+-                fileList[count].fileType = savedata_file_type(save_path, fd.cFileName);
++                fileList[count].fileType = savedata_file_type(save_path, fd.cFileName);
+                 strncpy(fileList[count].fileName, fd.cFileName,
+                         CELL_SAVEDATA_FILENAME_SIZE - 1);
+                 ULARGE_INTEGER sz;
+@@ -644,7 +657,7 @@ static u32 enumerate_save_files(const char* save_path,
+ #endif
+             if (count < max && fileList) {
+                 memset(&fileList[count], 0, sizeof(CellSaveDataFileStat));
+-                fileList[count].fileType = savedata_file_type(save_path, de->d_name);
++                fileList[count].fileType = savedata_file_type(save_path, de->d_name);
+                 strncpy(fileList[count].fileName, de->d_name,
+                         CELL_SAVEDATA_FILENAME_SIZE - 1);
+                 fileList[count].st_size = (u64)st.st_size;
+@@ -750,8 +763,8 @@ static s32 process_file_op(const char* save_path, CellSaveDataFileSet* set)
+         size_t wrote = fwrite(set->fileBuf, 1, write_size, fp);
+         int failed = wrote != write_size;
+         if (fclose(fp) != 0) failed = 1;
+-        if (!failed && set->fileType == CELL_SAVEDATA_FILETYPE_SECUREFILE)
+-            pfd_add(save_path, name);
++        if (!failed && set->fileType == CELL_SAVEDATA_FILETYPE_SECUREFILE)
++            pfd_add(save_path, name);
+         return failed ? CELL_SAVEDATA_ERROR_ACCESS_ERROR : (s32)wrote;
+     }
+ 
+@@ -1278,6 +1291,24 @@ s32 cellSaveDataListAutoLoad(u32 version, u32 errDialog,
+                               funcStat, funcFile, container, userdata);
+ }
+ 
++/* cellSaveDataListAutoSave (NID 0x4DD03A4E): the save direction of
++ * ListAutoLoad, same nine arguments -- funcFixed picks the directory from the
++ * list, then funcStat/funcFile write it. Samurai Warriors 3 Z imports it
++ * (2026-12-02); before this it had no handler at all. The 9th argument
++ * (userdata) is in the guest parameter save area, so the registered entry is
++ * the ctx form ps3_savedata_list_auto_save() below; this 8-register form is
++ * what the generated table sees. */
++s32 cellSaveDataListAutoSave(u32 version, u32 errDialog,
++                             CellSaveDataSetList* setList, CellSaveDataSetBuf* setBuf,
++                             CellSaveDataFixedCallback funcFixed,
++                             CellSaveDataStatCallback funcStat,
++                             CellSaveDataFileCallback funcFile,
++                             u32 container, void* userdata)
++{
++    return savedata_list_auto(1, version, errDialog, setList, setBuf, funcFixed,
++                              funcStat, funcFile, container, userdata);
++}
++
+ s32 cellSaveDataAutoSave2(u32 version, const char* dirName,
+                            u32 errDialog,
+                            CellSaveDataSetBuf* setBuf,
+@@ -1619,6 +1650,20 @@ void ps3_savedata_list_auto_load(ppu_context* ctx)
+         (u32)ctx->gpr[10], (void*)(uintptr_t)savedata_arg9(ctx));
+ }
+ 
++/* ListAutoSave: same argument layout as ListAutoLoad (userdata = 9th, in the
++ * save area). */
++void ps3_savedata_list_auto_save(ppu_context* ctx)
++{
++    ctx->gpr[3] = (uint64_t)(int64_t)cellSaveDataListAutoSave(
++        (u32)ctx->gpr[3], (u32)ctx->gpr[4],
++        (CellSaveDataSetList*)(uintptr_t)(u32)ctx->gpr[5],
++        (CellSaveDataSetBuf*)(uintptr_t)(u32)ctx->gpr[6],
++        (CellSaveDataFixedCallback)(uintptr_t)(u32)ctx->gpr[7],
++        (CellSaveDataStatCallback)(uintptr_t)(u32)ctx->gpr[8],
++        (CellSaveDataFileCallback)(uintptr_t)(u32)ctx->gpr[9],
++        (u32)ctx->gpr[10], (void*)(uintptr_t)savedata_arg9(ctx));
++}
++
+ /* UserListAutoLoad and UserListAutoSave are ListAutoLoad and ListAutoSave with
+  * userId inserted after version, which makes them ten-argument entries:
+  * errDialog is in r5, setList..funcFile in r6..r10, container and userdata in
+@@ -1665,6 +1710,10 @@ void cellSaveData_register_ctx_handlers(void)
+                          hle_cellSaveDataUserListAutoLoad);
+     ps3_hle_register_ctx(0x0E091C36u, "cellSaveDataUserListAutoSave",
+                          hle_cellSaveDataUserListAutoSave);
++    /* ListAutoSave needs its 9th argument (userdata) from the save area; the
++     * generated 8-register registration would pass userdata = 0. */
++    ps3_hle_register_ctx(0x4DD03A4Eu, "cellSaveDataListAutoSave",
++                         ps3_savedata_list_auto_save);
+ }
+ 
+ s32 cellSaveDataUserAutoLoad(u32 version, u32 userId, const char* dirName,
+diff --git a/libs/video/cellGcmSys.c b/libs/video/cellGcmSys.c
+index 4929d89..54407e4 100644
+--- a/libs/video/cellGcmSys.c
++++ b/libs/video/cellGcmSys.c
+@@ -2914,6 +2914,26 @@ static void gcm_rsx_process_fifo_unlocked(void)
+                 s_fifo_getoff += 4 + count * 4;
+                 continue;
+             }
++            /* [sf] Subchannel tripwire (always on, logs once per subchannel+method, max 128 lines):
++             * remembers each subchannel's SET_OBJECT handle and reports NV4097 state methods
++             * (0x0300-0x03FC) arriving on a non-zero subchannel not bound to subchannel 0's object. */
++            { static u32 s_obj[8]; static int s_objset[8]; static unsigned char s_tw[8][0x800 / 8]; static int s_twn;
++              const u32 sc = subch & 7u;
++              if ((method & 0x1FFCu) == 0 && count) { const u32 ea0 = gcm_io2ea(s_fifo_getoff + 4);
++                  if (ea0) { const u32 h = vm_read32(ea0);
++                      if (!s_objset[sc] || s_obj[sc] != h) { s_objset[sc] = 1; s_obj[sc] = h;
++                          fprintf(stderr, "[SUBCH-OBJ] subch=%u handle=0x%08X%c", sc, h, 10); } } }
++              if (sc && count && s_twn < 128) for (u32 i = 0; i < count; i++) {
++                  const u32 mm = ((type == 0) ? method + i * 4 : method) & 0x1FFCu;
++                  if (mm >= 0x300u && mm <= 0x3FCu && (!s_objset[sc] || !s_objset[0] || s_obj[sc] != s_obj[0])) {
++                      const u32 bi = mm >> 2;
++                      if (!(s_tw[sc][bi >> 3] & (1u << (bi & 7))) && s_twn < 128) {
++                          s_tw[sc][bi >> 3] |= (unsigned char)(1u << (bi & 7)); s_twn++;
++                          const u32 ea = gcm_io2ea(s_fifo_getoff + 4 + i * 4);
++                          fprintf(stderr, "[SUBCH-TRIP] subch=%u method=0x%04X data=0x%08X bound=%s0x%08X sub0=%s0x%08X%c",
++                                  sc, mm, ea ? vm_read32(ea) : 0, s_objset[sc] ? "" : "(unset)", s_obj[sc],
++                                  s_objset[0] ? "" : "(unset)", s_obj[0], 10); } }
++                  if (type != 0) break; } }
+             static int s1_2d = -1;
+             if (s1_2d < 0) { const char* e = getenv("GCM_SUBCH1_2D"); s1_2d = e ? atoi(e) : 0; }
+             /* A run of 3D methods inside one 1 MB IO page, with no per-word
+diff --git a/libs/video/cellResc.c b/libs/video/cellResc.c
+index 14e50ea..1c73ac2 100644
+--- a/libs/video/cellResc.c
++++ b/libs/video/cellResc.c
+@@ -267,6 +267,34 @@ s32 cellRescGetFlipStatus(void)
+     return s_flip_status;
+ }
+ 
++/* void cellRescSetWaitFlip(CellGcmContextData* con), NID 0x0D3C22CE: make the
++ * RSX wait, at this point of the command stream `con`, until the flip RESC
++ * queued last has been performed -- so a title can start rendering into a
++ * buffer only once it is no longer on screen. On hardware it is a wait command
++ * written into `con`.
++ *
++ * Here nothing has to be written, and that is not a shortcut: SetConvertAndFlip
++ * hands its flip to cellGcmSetFlipCommand, which writes the flip into the
++ * title's command stream (or performs it), and the drain executes that stream
++ * strictly in order. Every command after the flip therefore already runs after
++ * it -- exactly the guarantee the wait gives -- and RESC's own flip status is
++ * complete (0) once SetConvertAndFlip has queued it. The flip status is
++ * reported so a title that ever reaches this with a flip still pending shows
++ * it. Samurai Warriors 3 Z calls it right after a successful
++ * SetConvertAndFlip (2026-12-02). */
++void cellRescSetWaitFlip(u32 con)
++{
++    static int n = 0;
++    if (!s_initialized) {
++        if (PS3_LOG_FIRST(n, 4))
++            printf("[cellResc] SetWaitFlip(con=0x%08X) before cellRescInit: nothing queued to wait for\n", con);
++        return;
++    }
++    if (PS3_LOG_FIRST(n, 4))
++        printf("[cellResc] SetWaitFlip(con=0x%08X): flip status %d -- the RSX stream runs in order, "
++               "so the commands after this already follow the queued flip\n", con, (int)s_flip_status);
++}
++
+ s32 cellRescSetPalInterpolateDropFlexRatio(float ratio)
+ {
+     printf("[cellResc] SetPalInterpolateDropFlexRatio(%.2f)\n", ratio);
+diff --git a/libs/video/rsx_commands.c b/libs/video/rsx_commands.c
+index 5c33758..f3cd432 100644
+--- a/libs/video/rsx_commands.c
++++ b/libs/video/rsx_commands.c
+@@ -90,7 +90,7 @@ void rsx_state_init(rsx_state* state)
+ 
+     /* Default cull */
+     state->cull_face = 1; /* BACK */
+-    state->front_face = 0; /* CW */
++    state->front_face = 0x0901; /* CCW, RSX reset value (libgcm init/reset); titles that never write SET_FRONT_FACE rely on it */
+ 
+     /* Colour target A, as libgcm sets up. With 0 (NONE) a title that never
+      * writes the register would look like it draws depth only. */
+@@ -449,8 +449,21 @@ int rsx_process_vp_run(rsx_state* state, u32 method, const u8* src, u32 count)
+     return 0;
+ }
+ 
++/* Crash breadcrumb (T-13): the last 512 RSX methods, read by the crash handler. */
++unsigned g_sf_rsx_ring_m[512], g_sf_rsx_ring_d[512];
++volatile unsigned g_sf_rsx_ring_pos = 0;
+ int rsx_process_method(rsx_state* state, u32 method, u32 data)
+ {
++    { unsigned _p = g_sf_rsx_ring_pos++ & 511u; g_sf_rsx_ring_m[_p] = method; g_sf_rsx_ring_d[_p] = data; }
++    /* SF_METHLOG=1 (diagnostic): value changes of registers the legacy path
++     * ignores today -- vertex base offset/index (0x1738/0x173C), ZMIN_MAX_CONTROL
++     * (0x1D78) and fog mode/params (0x08CC/0x08D0/0x08D4). */
++    { static int en = -1; if (en < 0) en = getenv("SF_METHLOG") ? 1 : 0;
++      if (en && (method == 0x1738 || method == 0x173C || method == 0x1D78 || method == 0x08CC || method == 0x08D0 || method == 0x08D4)) {
++          static u32 last[6] = {0xDEADBEEF,0xDEADBEEF,0xDEADBEEF,0xDEADBEEF,0xDEADBEEF,0xDEADBEEF}; static int n = 0;
++          int k = method == 0x1738 ? 0 : method == 0x173C ? 1 : method == 0x1D78 ? 2 : method == 0x08CC ? 3 : method == 0x08D0 ? 4 : 5;
++          if (last[k] != data && n < 400) { n++; last[k] = data;
++              fprintf(stderr, "[METHLOG] m=0x%04X d=0x%08X (%g)%c", method, data, *(float*)&data, 10); } } }
+     /* RSX_TRACE=<N>: trace the first N methods (bare "1" keeps the old 250).
+      * The fixed 250 was spent entirely on boot-time setup, so the methods around
+      * the first real draw -- exactly the ones worth seeing -- were never traced. */
+@@ -633,6 +646,12 @@ int rsx_process_method(rsx_state* state, u32 method, u32 data)
+     }
+ 
+     /* Color mask */
++    if (method == 0x0370u) {   /* NV4097_SET_COLOR_MASK_MRT */
++        state->color_mask_mrt = data;
++        state->color_mask_mrt_set = 1;
++        state->color_mask_dirty = 1;
++        return 0;
++    }
+     if (method == NV4097_SET_COLOR_MASK) {
+         state->color_mask = data;
+         state->color_mask_dirty = 1;
+@@ -675,8 +694,18 @@ int rsx_process_method(rsx_state* state, u32 method, u32 data)
+               if (!_first) fprintf(stderr, "[RSX] CLEAR_SURFACE new mask=0x%X color=0x%08X\n",
+                                    data, state->color_clear_value); } }
+         if (s_backend && s_backend->clear) {
+-            float depth = (float)(state->zstencil_clear_value >> 8) / (float)0xFFFFFF;
+-            u8 stencil = state->zstencil_clear_value & 0xFF;
++            /* Z16 surfaces (SET_SURFACE_FORMAT zeta field 1) clear from the low 16 bits;
++             * Z24S8 (2) from the high 24 with stencil in the low 8. */
++            const u32 zf = (state->surface_format >> 5) & 7u;
++            float depth = (zf == 1u)
++                ? (float)(state->zstencil_clear_value & 0xFFFFu) / (float)0xFFFF
++                : (float)(state->zstencil_clear_value >> 8) / (float)0xFFFFFF;
++            u8 stencil = (zf == 1u) ? 0 : (u8)(state->zstencil_clear_value & 0xFF);
++            { static u32 _zs[16]; static int _zn = 0; int _zk = 0; const u32 _zv = state->zstencil_clear_value ^ (zf << 29) ^ state->surface_zeta_offset;
++              while (_zk < _zn && _zs[_zk] != _zv) _zk++;
++              if ((data & 3u) && _zk == _zn && _zn < 16 && (_zs[_zn++] = _zv, 1))
++                fprintf(stderr, "[RSX] depth clear: zfmt=%u raw=0x%08X -> z=%f s=%u (surface fmt 0x%X zeta 0x%X)\n",
++                        zf, state->zstencil_clear_value, depth, stencil, state->surface_format, state->surface_zeta_offset); }
+             s_backend->clear(s_backend->userdata, data,
+                            state->color_clear_value, depth, stencil);
+         }
+@@ -955,6 +984,15 @@ int rsx_process_method(rsx_state* state, u32 method, u32 data)
+         state->index_array_dma = data;
+         return 0;
+     }
++    /* Primitive restart: SET_RESTART_INDEX_ENABLE (0x1DAC) / SET_RESTART_INDEX
++     * (0x1DB0). Indexed strips and fans end their run at the sentinel. */
++    if (method == 0x1DAC || method == 0x1DB0) {
++        u32* f = (method == 0x1DAC) ? &state->restart_index_enable : &state->restart_index;
++        if (*f != data) { static int _rl = 0; if (PS3_LOG_FIRST(_rl, 16))
++            fprintf(stderr, "[RSX] restart %s = 0x%X%c", method == 0x1DAC ? "enable" : "index", data, 10); }
++        *f = data;
++        return 0;
++    }
+     if (method == NV4097_DRAW_INDEX_ARRAY) {
+         /* [23:0] first index, [31:24] count-1 (same packing as DRAW_ARRAYS). */
+         u32 first = data & 0xFFFFFF;
+diff --git a/libs/video/rsx_commands.h b/libs/video/rsx_commands.h
+index 246ca16..f5b903b 100644
+--- a/libs/video/rsx_commands.h
++++ b/libs/video/rsx_commands.h
+@@ -307,6 +307,8 @@ typedef struct rsx_state {
+     /* Color mask — bits: [0] B, [8] G, [16] R, [24] A */
+     u32 color_mask;
+     int color_mask_dirty;
++    u32 color_mask_mrt;      /* NV4097_SET_COLOR_MASK_MRT (0x0370): nibble per target 1-3, bit0=A 1=R 2=G 3=B */
++    int color_mask_mrt_set;  /* 0 until the title writes 0x0370: then MRT targets mirror target 0 */
+ 
+     /* Alpha test */
+     int alpha_test_enable;
+@@ -350,6 +352,9 @@ typedef struct rsx_state {
+     u32 begin_epoch;
+     u32 index_array_offset;
+     u32 index_array_dma;
++    /* Primitive restart (SET_RESTART_INDEX_ENABLE 0x1DAC / _INDEX 0x1DB0). */
++    u32 restart_index_enable;
++    u32 restart_index;
+ 
+     /* Shader state */
+     /* RSX viewport transform (SET_VIEWPORT_OFFSET 0x0A20 / _SCALE 0x0A30,
+diff --git a/libs/video/rsx_d3d12_backend.c b/libs/video/rsx_d3d12_backend.c
+index 9023815..8be540e 100644
+--- a/libs/video/rsx_d3d12_backend.c
++++ b/libs/video/rsx_d3d12_backend.c
+@@ -25,6 +25,7 @@
+ #include "rsx_primitives.h"
+ #include "rsx_vertex_fetch.h"
+ #include "rsx_texture_layout.h"
++#include "rsx_fp_decompiler.h"   /* rsx_fp_shadow_desc in D3D12DrawRecord */
+ #include "cellGcmSys.h"   /* cellGcmGetDisplayBufferByFlipIndex: the flipped buffer, for the drop counters */
+ #include "rsx_present_thread.h"
+ #include <stdio.h>
+@@ -120,6 +121,12 @@ typedef struct {
+     } tex[16];
+     int tex_rt[16];     /* pre-pass: OffRT index sampled by unit, -1 = none */
+     int tex_ds[16];     /* pre-pass: OffDS read through unit u (its colour copy is tex_rt), -1 = none */
++    /* Depth-comparison (shadow) units, filled by the pre-pass from each unit's
++     * format/ADDRESS zfunc/FILTER/CONTROL0 (dr_shadow_units). A unit in
++     * shadow_mask samples the depth surface itself (R24 view) and the FP is
++     * decompiled with the comparison helper; every other unit is unchanged. */
++    u32 shadow_mask;
++    rsx_fp_shadow_desc shadow[16];
+     int tex_slot;       /* legacy single-slot path (atlas); -1 = none */
+     int vs_idx;         /* VPVSEntry slot for this draw's vertex program (-1 = primary) */
+     int blend;          /* guest blend enable at draw time */
+@@ -141,6 +148,7 @@ typedef struct {
+     u32 rt_fmt;         /* RSX surface colour format (SET_SURFACE_FORMAT [4:0]) */
+     u32 zeta_off;       /* depth surface (SET_SURFACE_ZETA_OFFSET) when the surface has one */
+     int no_color;       /* colour target NONE with a depth surface: a depth-only pass */
++    int has_zeta;       /* the surface has a depth buffer (its offset may be 0) */
+     /* Guest viewport rect at draw time (target pixels). Sub-viewport layouts
+      * (wave's debug tiles) position quads with this, not with constants --
+      * forcing full-target viewports drew every tile window-sized. */
+@@ -265,6 +273,8 @@ typedef struct {
+     u32 unnorm_mask;        /* unnormalized textures mask (PSO key) */
+     u32 unnorm_dim[16][3];  /* unnormalized dimensions for scaling */
+     u64 zs;                 /* depth/stencil state, rsx_zs_key (PSO key) */
++    u32 shadow_mask;        /* depth-comparison units (PSO key) */
++    rsx_fp_shadow_desc shadow[16];  /* their compare func/filter (PSO key) */
+     ID3D12PipelineState* pso;
+ } VPFPEntry;
+ /* Guest-FP PSO cache. 16 entries thrashed badly: this title needs far more
+@@ -1696,11 +1706,11 @@ static void rsx_capture_frame(u32 fi, u32 ndraws, u32 capidx)
+                         r->cc[0], r->cc[1], r->cc[2], r->cc[3]);
+             else {
+                 fprintf(mf, "op%03u DRAW  rt=0x%08X mrt=0x%X/0x%X/0x%X vp=%u,%u,%ux%u fp=0x%08X vs=%d "
+-                            "n=%u cmask=%X blend=%d bk=0x%X t0=0x%08X t1=0x%08X t2=0x%08X t3=0x%08X\n",
++                            "n=%u cmask=%X blend=%d bk=0x%X t0=0x%08X t1=0x%08X t2=0x%08X t3=0x%08X zs=0x%X a=0x%X z=0x%X hz=%d nc=%d\n",
+                         d, r->rt_off, r->rt_mrt[0], r->rt_mrt[1], r->rt_mrt[2],
+                         r->vp_x, r->vp_y, r->vp_w, r->vp_h,
+                         r->fp_addr, r->vs_idx, r->vertex_count, r->cmask, r->blend, r->blend_key,
+-                        r->tex[0].raw, r->tex[1].raw, r->tex[2].raw, r->tex[3].raw);
++                        r->tex[0].raw, r->tex[1].raw, r->tex[2].raw, r->tex[3].raw, (unsigned)r->zs_key, (unsigned)r->alpha_ctl, r->zeta_off, r->has_zeta, r->no_color);
+                 for (int u = 0; u < 4; u++)
+                     if (r->tex[u].set)
+                         fprintf(mf, "      t%d off=0x%08X fmt=0x%02X (%s%s) %ux%u remap=0x%04X\n", u,
+@@ -2319,11 +2329,57 @@ static u32 dr_unnorm_units(const D3D12DrawRecord* dr, u32 dim[16][3])
+     return mask;
+ }
+ 
++static int off_ds_find(u32 off);
++
++/* Which of a draw's units are depth-comparison (shadow) fetches. A depth
++ * format (DEPTH24_D8 / DEPTH16, fixed or float) with an ADDRESS zfunc other
++ * than never/always and no alpha-kill compares on the RSX; the comparison
++ * layout itself is decoded by rsx_fp_shadow_desc_from_texture. Only units
++ * that sample one of our depth surfaces are taken (they are bound through the
++ * R24 view); a layout the decompiler cannot express (enabled == 2) keeps the
++ * previous colour-copy behaviour and is logged. */
++static u32 dr_shadow_units(const D3D12DrawRecord* dr, rsx_fp_shadow_desc out[16])
++{
++    memset(out, 0, sizeof(rsx_fp_shadow_desc) * 16);
++    u32 mask = 0;
++    for (u32 u = 0; u < 16; u++) {
++        if (!dr->tex[u].set) continue;
++        const u32 base = dr->tex[u].fmt & 0x9Fu;
++        if (base < 0x90u || base > 0x93u) continue;
++        rsx_fp_shadow_desc d;
++        rsx_fp_shadow_desc_from_texture(&d, dr->tex[u].fmt, 2u, (u32)dr->tex[u].cube,
++                                        dr->tex[u].mips, dr->tex[u].filter,
++                                        dr->tex[u].addr, dr->tex[u].ctrl0);
++        const int ds = off_ds_find(dr->tex[u].raw);
++        /* Once per (unit, format, zfunc, layout): what the title asks for. */
++        { static u32 seen[64]; static int ns = 0;
++          const u32 k = (u << 24) | ((dr->tex[u].fmt & 0xFFu) << 16) |
++                        (((dr->tex[u].addr >> 28) & 15u) << 8) | ((u32)d.enabled << 4) |
++                        (ds >= 0 ? 1u : 0u);
++          int known = 0;
++          for (int i = 0; i < ns; i++) if (seen[i] == k) known = 1;
++          if (!known && ns < 64) { seen[ns++] = k;
++              fprintf(stderr, "[SHADOW] unit=%u fmt=0x%02X zfunc=%u compare=%s linear=%u"
++                              " unnorm=%u raw=0x%X depth_surface=%s ctrl0=0x%08X%c",
++                      u, dr->tex[u].fmt & 0xFFu, (dr->tex[u].addr >> 28) & 15u,
++                      d.enabled == 1 ? "yes" : d.enabled == 2 ? "UNSUPPORTED-layout" : "no",
++                      (u32)d.linear, (u32)d.unnormalized, dr->tex[u].raw,
++                      ds >= 0 ? "yes" : "no", dr->tex[u].ctrl0, 10); } }
++        if (d.enabled != 1 || ds < 0) continue;
++        out[u] = d;
++        mask |= 1u << u;
++    }
++    return mask;
++}
++
+ static ID3D12PipelineState* vp_get_fp_pso(int vs_idx, u32 fp_addr, u32 blend, int nrt,
+                                           DXGI_FORMAT rtfmt, u32 ctrl, u32 cmask, u32 cull,
+-                                          u32 cube_mask, u32 unnorm_mask, const u32 unnorm_dim[16][3], u64 zs)
++                                          u32 cube_mask, u32 unnorm_mask, const u32 unnorm_dim[16][3], u64 zs,
++                                          u32 shadow_mask, const rsx_fp_shadow_desc shadow[16])
+ {
+     if (nrt < 0) nrt = 0; if (nrt > 4) nrt = 4;   /* 0: a depth-only pass */
++    /* CMASK_FORCE (diagnostic) applies before the cache lookup, so the key matches what is stored. */
++    { static int _cf0 = -1; if (_cf0 < 0) _cf0 = getenv("CMASK_FORCE") ? 1 : 0; if (_cf0) cmask = 0xFFFFu; }
+     if (rtfmt == 0) rtfmt = DXGI_FORMAT_R8G8B8A8_UNORM;
+     extern uint8_t* vm_base;
+     extern u32 cellGcmResolveOffset(u32);
+@@ -2383,7 +2439,9 @@ static ID3D12PipelineState* vp_get_fp_pso(int vs_idx, u32 fp_addr, u32 blend, in
+             s_d3d.vp_fp[i].cull == cull &&
+             s_d3d.vp_fp[i].cube_mask == cube_mask && s_d3d.vp_fp[i].zs == zs &&
+             s_d3d.vp_fp[i].unnorm_mask == unnorm_mask &&
+-            (!unnorm_mask || memcmp(s_d3d.vp_fp[i].unnorm_dim, unnorm_dim, sizeof(s_d3d.vp_fp[i].unnorm_dim)) == 0))
++            (!unnorm_mask || memcmp(s_d3d.vp_fp[i].unnorm_dim, unnorm_dim, sizeof(s_d3d.vp_fp[i].unnorm_dim)) == 0) &&
++            s_d3d.vp_fp[i].shadow_mask == shadow_mask &&
++            (!shadow_mask || memcmp(s_d3d.vp_fp[i].shadow, shadow, sizeof(s_d3d.vp_fp[i].shadow)) == 0))
+             return s_d3d.vp_fp[i].pso;
+     s_perf_pso_miss++;      /* falls through to a full decompile + D3DCompile */
+     /* PSOMISSDBG=1: on a miss, name the key field that differs from an existing
+@@ -2447,7 +2505,13 @@ static ID3D12PipelineState* vp_get_fp_pso(int vs_idx, u32 fp_addr, u32 blend, in
+     static int ctrl_auto = -1;
+     if (ctrl_auto < 0) ctrl_auto = getenv("RSX_FP_CTRL_AUTO") ? 1 : 0;
+     u32 fp_ctrl = ctrl_auto ? RSX_FP_CTRL_AUTO : ctrl;
+-    int n = rsx_fp_decompile(vm_base + off, 4096, fp_ctrl, hlsl, sizeof(hlsl));
++    /* Depth-comparison units: the RSX compares the fetched depth with the
++     * coordinate's reference in the texture unit (ADDRESS zfunc), so the
++     * program reads a 0/1 (or PCF) result. Without the comparison the shader
++     * read raw depth bytes as its shadow term. */
++    int n = shadow_mask
++        ? rsx_fp_decompile_shadow_ex(vm_base + off, 4096, fp_ctrl, 0u, shadow, hlsl, sizeof(hlsl))
++        : rsx_fp_decompile(vm_base + off, 4096, fp_ctrl, hlsl, sizeof(hlsl));
+     if (n <= 0) { static int _e=0; if(PS3_LOG_FIRST(_e, 16)) printf("[FP] decompile fail (fp=0x%08X)\n", fp_addr); return NULL; }
+     if (unnorm_mask) {
+         rsx_fp_apply_unnorm_scale(hlsl, sizeof(hlsl), unnorm_mask, (const u32 (*)[3])unnorm_dim, cube_mask, 0);
+@@ -2575,6 +2639,30 @@ static ID3D12PipelineState* vp_get_fp_pso(int vs_idx, u32 fp_addr, u32 blend, in
+     /* FP_IDCOLOR=1: give every fragment program a distinct flat colour derived
+      * from its address. One frame then shows which program paints which surface,
+      * instead of one run per candidate to test them by elimination. */
++    if (getenv("FP_IDCOLOR") && !strstr(hlsl, "_po.c0 = ")) {
++        /* The current decompiler ends main with "float4 _o = r[0]; return ..."
++         * (or per-target _oN for MRT), so the "_po.c0 =" splice below never
++         * matched and the mode silently did nothing. Recolour the RGB just
++         * before the final return; alpha is kept so alpha-tested cards keep
++         * their shape. Diagnostic only. */
++        u32 hsh = fp_addr * 2654435761u;
++        hsh ^= hsh >> 13; hsh *= 0x5BD1E995u; hsh ^= hsh >> 15;
++        float cr = (float)(((hsh >> 16) & 0x7F) | 0x80) / 255.0f;
++        float cg = (float)(((hsh >>  8) & 0x7F) | 0x80) / 255.0f;
++        float cb = (float)(((hsh      ) & 0x7F) | 0x80) / 255.0f;
++        char* ret = NULL;
++        for (char* q = strstr(hlsl, "    return "); q; q = strstr(q + 1, "    return ")) ret = q;
++        const int mrt = strstr(hlsl, "struct PSOutput {") != NULL;
++        char ins[128];
++        int n = snprintf(ins, sizeof ins, "    %s.rgb = float3(%.3f,%.3f,%.3f);\n",
++                         mrt ? "_out.t0" : "_o", cr, cg, cb);
++        size_t len = strlen(hlsl);
++        if (ret && n > 0 && len + (size_t)n + 1 < sizeof(hlsl)) {
++            memmove(ret + n, ret, len - (size_t)(ret - hlsl) + 1);
++            memcpy(ret, ins, (size_t)n);
++            fprintf(stderr, "[FPID] fp=0x%X -> rgb(%.0f,%.0f,%.0f)%c", fp_addr, cr*255, cg*255, cb*255, 10);
++        }
++    }
+     if (getenv("FP_IDCOLOR")) {
+         char* rp = strstr(hlsl, "_po.c0 = ");
+         if (rp) {
+@@ -2647,6 +2735,40 @@ static ID3D12PipelineState* vp_get_fp_pso(int vs_idx, u32 fp_addr, u32 blend, in
+         char* rp = strstr(hlsl, "return r[0];");
+         if (rp) memcpy(rp, "return float4(1,0,1,1)", 23);
+     }
++    /* RSX fixed-function alpha test (SET_ALPHA_TEST_ENABLE/FUNC/REF). D3D12 has
++     * none, so every guest program gets a dynamic test on its colour-0 alpha,
++     * driven by the per-draw b1 slot that fpcb_write fills (x = enable,
++     * y = ref/255, z = func & 7: NEVER LESS EQUAL LEQUAL GREATER NOTEQUAL
++     * GEQUAL ALWAYS). The slot was written for every draw, but nothing read it:
++     * Strikeforce's grass and tree cards (GREATER, ref 0x20) drew as solid
++     * squares and its light shafts as opaque sheets. */
++    if (!strstr(hlsl, "register(b1)")) {
++        char* mainp = strstr(hlsl, "float4 main(PSInput input)");
++        const char* outa = "_o.a";
++        if (!mainp) { mainp = strstr(hlsl, "struct PSOutput {"); outa = "_o0.a"; }
++        char* ret = NULL;
++        for (char* q = strstr(hlsl, "    return "); q; q = strstr(q + 1, "    return ")) ret = q;
++        if (mainp && ret && ret > mainp && (outa[2] != '0' || strstr(hlsl, "float4 _o0 ="))) {
++            static const char cb[] =
++                "cbuffer rsx_fpcb : register(b1) { float4 rsx_texscale_b1[4]; float4 rsx_alphatest; };\n";
++            char test[512];
++            const int tn = snprintf(test, sizeof test,
++                "    if (rsx_alphatest.x > 0.5) { const float _ra = %s, _rr = rsx_alphatest.y;"
++                " const int _rf = (int)rsx_alphatest.z; bool _rp = true;"
++                " if (_rf == 0) _rp = false; else if (_rf == 1) _rp = _ra < _rr;"
++                " else if (_rf == 2) _rp = _ra == _rr; else if (_rf == 3) _rp = _ra <= _rr;"
++                " else if (_rf == 4) _rp = _ra > _rr; else if (_rf == 5) _rp = _ra != _rr;"
++                " else if (_rf == 6) _rp = _ra >= _rr; if (!_rp) discard; }\n", outa);
++            const size_t len = strlen(hlsl), cbn = sizeof cb - 1;
++            if (tn > 0 && len + cbn + (size_t)tn + 1 < sizeof(hlsl)) {
++                const size_t a = (size_t)(mainp - hlsl), b = (size_t)(ret - hlsl);
++                memmove(hlsl + b + cbn + tn, hlsl + b, len - b + 1);
++                memcpy(hlsl + b + cbn, test, (size_t)tn);
++                memmove(hlsl + a + cbn, hlsl + a, b - a);
++                memcpy(hlsl + a, cb, cbn);
++            }
++        }
++    }
+     ID3DBlob* pb = NULL; ID3DBlob* e = NULL;
+     HRESULT hr = D3DCompile(hlsl, strlen(hlsl), "guest_fp", NULL, NULL,
+                             "main", "ps_5_0", 0, 0, &pb, &e);
+@@ -2717,9 +2839,9 @@ static ID3D12PipelineState* vp_get_fp_pso(int vs_idx, u32 fp_addr, u32 blend, in
+      * A mis-decoded mask makes geometry rasterize correctly and write nothing,
+      * which is indistinguishable from "the draw never happened". */
+     { static int _cf = -1; if (_cf < 0) _cf = getenv("CMASK_FORCE") ? 1 : 0;
+-      if (_cf) cmask = 0xF; }
++      if (_cf) cmask = 0xFFFFu; }
+     for (int _r = 0; _r < nrt; _r++)
+-        pd.BlendState.RenderTarget[_r].RenderTargetWriteMask = (UINT8)(cmask & 0xF);
++        pd.BlendState.RenderTarget[_r].RenderTargetWriteMask = (UINT8)((cmask >> (4 * _r)) & 0xF);
+     pd.DSVFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
+     /* Guest depth/stencil state (rsx_zs_key). This was a fixed LESS_EQUAL
+      * depth test with writes and no stencil, whatever the title set: God of
+@@ -2789,6 +2911,11 @@ static ID3D12PipelineState* vp_get_fp_pso(int vs_idx, u32 fp_addr, u32 blend, in
+     else
+         memset(s_d3d.vp_fp[s_d3d.vp_fp_n].unnorm_dim, 0, sizeof(s_d3d.vp_fp[s_d3d.vp_fp_n].unnorm_dim));
+     s_d3d.vp_fp[s_d3d.vp_fp_n].zs      = zs;
++    s_d3d.vp_fp[s_d3d.vp_fp_n].shadow_mask = shadow_mask;
++    if (shadow_mask)
++        memcpy(s_d3d.vp_fp[s_d3d.vp_fp_n].shadow, shadow, sizeof(s_d3d.vp_fp[s_d3d.vp_fp_n].shadow));
++    else
++        memset(s_d3d.vp_fp[s_d3d.vp_fp_n].shadow, 0, sizeof(s_d3d.vp_fp[s_d3d.vp_fp_n].shadow));
+     s_d3d.vp_fp[s_d3d.vp_fp_n].pso     = pso;
+     s_d3d.vp_fp_n++;
+     return pso;
+@@ -3604,6 +3731,30 @@ static void vp_record_cb(u32 slot, int vs_idx, const D3D12DrawRecord* dr)
+                       c[r*4+0], c[r*4+1], c[r*4+2], c[r*4+3], 10);
+       } }
+ 
++    /* [sf] SF_CBDUMP=<hex tex0>: constants, viewport and vertex inputs of those draws. */
++    { static const char* sc = (const char*)1; static u32 wt = 0; static int n = 0;
++      if (sc == (const char*)1) { sc = getenv("SF_CBDUMP"); wt = sc ? (u32)strtoul(sc, NULL, 16) : 0; }
++      if (wt && dr && dr->tex[0].raw == wt && n < 8) { n++;
++        extern uint8_t* vm_base; extern u32 cellGcmResolveLocated(int, u32);
++        const float* c = (const float*)dst; int shown = 0;
++        fprintf(stderr, "[SFCB] slot=%u vs_idx=%d rt_off=0x%X vpS=(%g %g %g) vpO=(%g %g %g) clip=(%g %g)%c",
++                slot, vs_idx, dr->rt_off, st->viewport_scale[0], st->viewport_scale[1], st->viewport_scale[2],
++                st->viewport_offset[0], st->viewport_offset[1], st->viewport_offset[2],
++                st->clip_min, st->clip_max, 10);
++        for (int r = 0; r < RSX_MAX_VERTEX_CONSTANTS && shown < 48; r++) {
++            const float* q = c + r*4;
++            if (q[0]||q[1]||q[2]||q[3]) { shown++;
++                fprintf(stderr, "[SFCB]  c%d=(%g %g %g %g)%c", r, q[0], q[1], q[2], q[3], 10); } }
++        for (int i = 0; i < 16; i++) { const rsx_vertex_attrib* a = &st->vertex_attribs[i];
++            if (!a->enabled) continue;
++            u32 ao = a->offset & 0x7FFFFFFFu;
++            u32 ea = (a->offset & 0x80000000u) ? cellGcmResolveLocated(0, ao) : cellGcmResolveLocated(1, ao);
++            const u8* p = vm_base + ea; float f[4];
++            for (int k = 0; k < 4; k++) { u32 w = ((u32)p[k*4]<<24)|((u32)p[k*4+1]<<16)|((u32)p[k*4+2]<<8)|p[k*4+3]; memcpy(&f[k], &w, 4); }
++            fprintf(stderr, "[SFCB]  a%d off=0x%08X ea=0x%X stride=%u size=%u type=%u first=(%g %g %g %g) raw=%02X%02X%02X%02X%02X%02X%02X%02X%c",
++                    i, a->offset, ea, a->stride, a->size, a->type, f[0], f[1], f[2], f[3],
++                    p[0],p[1],p[2],p[3],p[4],p[5],p[6],p[7], 10); }
++      } }
+     /* Viewport epilogue (see the render_frame notes this logic came from):
+      * x/y identity, z lane remaps GL clip z when the guest programs one. */
+     float* vpx = (float*)(dst + RSX_MAX_VERTEX_CONSTANTS * 16);
+@@ -3661,6 +3812,25 @@ static void vp_record_cb(u32 slot, int vs_idx, const D3D12DrawRecord* dr)
+     }
+ }
+ 
++/* NV4097_SET_COLOR_MASK_MRT (0x0370) -> D3D write-mask nibbles for targets 1-3
++ * (bits 4..15 of dr->cmask). Per target the RSX nibble is bit0=A, 1=R, 2=G, 3=B.
++ * Until the title writes 0x0370 the extra targets mirror target 0 (the old
++ * behaviour), so titles that never set it are unchanged. */
++static u32 sf_mrt_cmask(const rsx_state* st, u32 rt0)
++{
++    if (!st) return 0;
++    u32 out = 0;
++    for (int t = 1; t < 4; t++) {
++        u32 m;
++        if (!st->color_mask_mrt_set) m = rt0 & 0xFu;
++        else {
++            const u32 n = (st->color_mask_mrt >> (4 * t)) & 0xFu;
++            m = ((n & 2u) ? 1u : 0u) | ((n & 4u) ? 2u : 0u) | ((n & 8u) ? 4u : 0u) | ((n & 1u) ? 8u : 0u);
++        }
++        out |= m << (4 * t);
++    }
++    return out;
++}
+ /* The SET_SHADER_CONTROL bits a guest FP's translation depends on. */
+ #define FP_CTRL_BITS (CELL_GCM_SHADER_CONTROL_32_BITS_EXPORTS | CELL_GCM_SHADER_CONTROL_DEPTH_EXPORT)
+ static u32 rec_fp_ctrl(void)
+@@ -3676,9 +3846,15 @@ static void rec_zeta(D3D12DrawRecord* dr)
+     const rsx_state* st = s_d3d.current_rsx_state;
+     dr->zeta_off = 0;
+     dr->no_color = 0;
++    dr->has_zeta = 0;
+     if (!st || !((st->surface_format >> 5) & 7u)) return;
++    /* [sf] Offset 0 is a valid depth surface: Strikeforce's scene depth lives at
++     * local offset 0. Keying "has depth" on a non-zero offset sent the scene to the
++     * shared depth buffer, which is cleared at every target switch and at every
++     * batch start, so later draws (the sky dome) painted over the village. */
++    dr->has_zeta = 1;
+     dr->zeta_off = st->surface_zeta_offset;
+-    dr->no_color = st->color_target == 0 && dr->zeta_off != 0;
++    dr->no_color = st->color_target == 0;
+ }
+ 
+ /* Which offscreen surface (if any) does the current RSX state render to?
+@@ -3788,6 +3964,8 @@ static int off_rt_get(u32 off, u32 w, u32 h, u32 rsx_fmt)
+          * and every draw recorded against it silently lands nowhere while the
+          * replacement reads back empty. Let the GPU finish first. Recreations are
+          * rare (a surface changing size), so the stall costs nothing. */
++        { static int _rl = -1; if (_rl < 0) _rl = getenv("SF_RTLIFE") ? 1 : 0;
++          if (_rl) { static int _n = 0; if (_n++ < 200) fprintf(stderr, "[SFRTL] RECREATE off=0x%08X %ux%u dxgi=%u -> %ux%u dxgi=%u (draw_count=%u)%c", off, r->w, r->h, r->dxgi, w, h, (u32)want_fmt, s_d3d.draw_count, 10); } }
+         wait_for_gpu();
+         r->res->lpVtbl->Release(r->res); r->res = NULL;   /* dims/format changed */
+         if (r->up) { r->up->lpVtbl->Release(r->up); r->up = NULL; }
+@@ -3797,6 +3975,8 @@ static int off_rt_get(u32 off, u32 w, u32 h, u32 rsx_fmt)
+         if (slot < 0) {   /* evict an entry not used this frame */
+             for (int i = 0; i < MAX_OFF_RTS; i++)
+                 if (!s_d3d.off_rt[i].used) { slot = i; break; }
++            { static int _rl = -1; if (_rl < 0) _rl = getenv("SF_RTLIFE") ? 1 : 0;
++              if (_rl) { static int _n = 0; if (_n++ < 200) fprintf(stderr, "[SFRTL] EVICT slot=%d off=0x%08X for off=0x%08X (slot<0=%d)%c", slot, slot >= 0 ? s_d3d.off_rt[slot].off : 0u, off, slot < 0, 10); } }
+             if (slot < 0) return -1;
+             wait_for_gpu();   /* same hazard as above: the frame may still use it */
+             s_d3d.off_rt[slot].res->lpVtbl->Release(s_d3d.off_rt[slot].res);
+@@ -3980,6 +4160,15 @@ static void off_rt_transition(int slot, D3D12_RESOURCE_STATES to)
+     r->st = to;
+ }
+ 
++/* A depth surface by its zeta offset, offset 0 included (surface binding only;
++ * texture lookups keep off_ds_find, where raw 0 means no texture). */
++static int off_ds_find_z(u32 off)
++{
++    for (int i = 0; i < MAX_OFF_DS; i++)
++        if (s_d3d.off_ds[i].res && s_d3d.off_ds[i].off == off) return i;
++    return -1;
++}
++
+ static int off_ds_find(u32 off)
+ {
+     if (!off) return -1;
+@@ -4018,8 +4207,8 @@ static void off_ds_transition(int i, D3D12_RESOURCE_STATES to)
+  * no pass bound this frame makes way. */
+ static int off_ds_get(u32 off, u32 w, u32 h)
+ {
+-    if (!off || !w || !h) return off_ds_find(off);
+-    int i = off_ds_find(off);
++    if (!w || !h) return off_ds_find_z(off);
++    int i = off_ds_find_z(off);
+     if (i >= 0) {
+         OffDS* z = &s_d3d.off_ds[i];
+         z->last_frame = s_d3d.frame_count;
+@@ -4589,6 +4778,9 @@ static void d3d12_print_stats(void)
+     fflush(stdout);
+ }
+ 
++/* [sf] set while sf_flush_if_full executes a partial batch (diagnostics use it). */
++static int s_sf_flushing = 0;
++static int s_sf_flushed_frame = 0;   /* a partial batch ran since the last full frame */
+ static void render_frame(void)
+ {
+     double _rf0 = perf_on() ? perf_now() : 0.0;
+@@ -4741,6 +4933,21 @@ static void render_frame(void)
+         }
+     } }
+ 
++    /* [sf] SF_RTT_GATE=<file>: while <file> exists, dump up to 2 whole frames (every op). */
++    { static const char* g = (const char*)1; static int done = 0; static unsigned poll = 0; static int open_ = 0;
++      if (g == (const char*)1) g = getenv("SF_RTT_GATE");
++      if (g && done < 6 && s_d3d.draw_count > 0) {
++        if ((poll++ & 15u) == 0) { FILE* f = fopen(g, "rb"); open_ = f != NULL; if (f) fclose(f); }
++        if (open_) { done++;
++          { extern u32 cellGcmGetCurrentDisplayBufferId(void); fprintf(stderr, "[SFRTT] frame: %u ops caller=%s%c", s_d3d.draw_count, __func__, 10); }
++          for (u32 _d = 0; _d < s_d3d.draw_count && _d < MAX_DRAWS; _d++) {
++            D3D12DrawRecord* r = &s_d3d.draws[_d];
++            fprintf(stderr, "[SFRTT] op%04u %s rt=0x%X z=0x%X nc=%d t0=0x%X t1=0x%X t2=0x%X fp=0x%X n=%u cm=%X vp=%u,%u %ux%u bl=%d bk=0x%X zs=0x%llX%c",
++                _d, r->is_clear ? "CLR " : (r->is_vp ? "draw" : "leg "), r->rt_off, r->zeta_off, r->no_color,
++                r->tex[0].set ? r->tex[0].raw : 0, r->tex[1].set ? r->tex[1].raw : 0, r->tex[2].set ? r->tex[2].raw : 0,
++                r->fp_addr, r->vertex_count, r->cmask, r->vp_x, r->vp_y, r->vp_w, r->vp_h, r->blend, r->blend_key,
++                (unsigned long long)r->zs_key, 10);
++          } } } }
+     /* Debug: RTT_PASS=N shows pass N's output directly on screen (drops later
+      * ops, retargets pass N to the backbuffer). */
+     { const char* rp = env_str("RTT_PASS", &s_env_rtt_pass);
+@@ -4873,7 +5080,7 @@ static void render_frame(void)
+         for (int _m = 0; _m < 3; _m++)
+             if (dr->is_vp && dr->rt_mrt[_m])
+                 off_rt_get(dr->rt_mrt[_m], dr->rt_w, dr->rt_h, dr->rt_fmt);
+-        if (dr->is_vp && dr->zeta_off && (dr->rt_off || dr->no_color))
++        if (dr->is_vp && dr->has_zeta && (dr->rt_off || dr->no_color))
+             off_ds_get(dr->zeta_off, dr->rt_w, dr->rt_h);
+         for (int _u = 0; _u < 16; _u++) dr->tex_ds[_u] = -1;   /* set below for draws */
+     }
+@@ -4977,6 +5184,7 @@ static void render_frame(void)
+          * resolves to an offscreen RT (sampled directly), an uploaded guest
+          * texture, or a null SRV. */
+         double _sv0 = perf_on() ? perf_now() : 0.0;
++        dr->shadow_mask = dr_shadow_units(dr, dr->shadow);
+         for (int _u = 0; _u < DRAW_SRV_STRIDE; _u++) {
+             u32 wslot = DRAW_SRV_BASE + _d * DRAW_SRV_STRIDE + (u32)_u;
+             dr->tex_rt[_u] = -1;
+@@ -4986,6 +5194,15 @@ static void render_frame(void)
+             if (dr->tex[_u].set) {
+                 const int ds = off_ds_find(dr->tex[_u].raw);
+                 const int crt = ds >= 0 ? off_rt_find(dr->tex[_u].raw) : -1;
++                /* A depth-comparison unit reads the depth itself: the R24 view
++                 * of the surface, compared in the shader (dr_shadow_units). The
++                 * colour copy stays for depth read as colour (0x85/0xA5...). */
++                if (ds >= 0 && _u < 16 && (dr->shadow_mask & (1u << _u))) {
++                    dr->tex_ds[_u] = ds;
++                    srv_write(wslot, s_d3d.off_ds[ds].res, DXGI_FORMAT_R24_UNORM_X8_TYPELESS,
++                              D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
++                    continue;
++                }
+                 if (crt >= 0) {
+                     dr->tex_rt[_u] = crt;
+                     dr->tex_ds[_u] = ds;
+@@ -4995,7 +5212,10 @@ static void render_frame(void)
+                 }
+             }
+             /* Display-sized sampler source -> the rendered frame. */
+-            if (dr->tex[_u].set && s_screen_copy &&
++            /* [sf] A texture that IS one of our offscreen RTs (Strikeforce samples its
++             * 1280x720 scene RT 0x0B530000 for the bloom chain and the final composite)
++             * must bind that RT, not the backbuffer copy -- skip to the off_rt lookup. */
++            if (dr->tex[_u].set && s_screen_copy && off_rt_find(dr->tex[_u].raw) < 0 &&
+                 dr->tex[_u].w == s_d3d.width && dr->tex[_u].h == s_d3d.height) {
+                 static int en = -1;
+                 if (en < 0) { const char* e = getenv("SCREEN_AS_TEX"); en = e ? atoi(e) : 1; }
+@@ -5090,7 +5310,8 @@ static void render_frame(void)
+                                        dr->rt_off ? rsx_surface_dxgi(dr->rt_fmt)
+                                                   : DXGI_FORMAT_R8G8B8A8_UNORM,
+                                        dr->fp_ctrl, dr->cmask, dr->cull, dr_cube_mask(dr),
+-                                       unnorm_mask, unnorm_dim, dr->zs_key);
++                                       unnorm_mask, unnorm_dim, dr->zs_key,
++                                       dr->shadow_mask, dr->shadow);
+         if (perf_on()) s_perf_pso += perf_now() - _ps0;
+     }
+ 
+@@ -5298,6 +5519,7 @@ static void render_frame(void)
+                     const int ds = dr->tex_ds[_u];
+                     if (ds < 0 || ds == cur_z || s_d3d.off_ds[ds].conv_gen == s_d3d.off_ds[ds].gen)
+                         continue;
++                    if (dr->tex_rt[_u] < 0) continue;   /* shadow unit: reads the depth itself, no colour copy */
+                     ds_convert(ds, dr->tex_rt[_u]);
+                     s_d3d.cmd_list->lpVtbl->SetGraphicsRootSignature(s_d3d.cmd_list, s_d3d.vp_root_sig);
+                     { ID3D12DescriptorHeap* hp2[] = { s_d3d.srv_heap, s_d3d.samp_heap };
+@@ -5335,8 +5557,8 @@ static void render_frame(void)
+                     wantm[_m] = (dr->rt_mrt[_m] && !dr->no_color) ? off_rt_find(dr->rt_mrt[_m]) : -1;
+                 /* The draw's own depth surface, or the shared buffer for a pass
+                  * without one (and for display targets, as before). */
+-                const int wantz = (dr->zeta_off && (want >= 0 || dr->no_color))
+-                                ? off_ds_find(dr->zeta_off) : -1;
++                const int wantz = (dr->has_zeta && (want >= 0 || dr->no_color))
++                                ? off_ds_find_z(dr->zeta_off) : -1;
+                 if (want != cur_rt || wantm[0] != cur_m[0] ||
+                     wantm[1] != cur_m[1] || wantm[2] != cur_m[2] ||
+                     wantz != cur_z || dr->no_color != cur_nc || force_rebind) {
+@@ -5382,6 +5604,14 @@ static void render_frame(void)
+                         s_d3d.cmd_list->lpVtbl->ClearDepthStencilView(s_d3d.cmd_list, dsv_handle,
+                             D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 1.0f, 0, 0, NULL);
+                     }
++                    /* SF_SWLOG=1: every target switch of the batches around a flush (diagnostic). */
++                    { static int swl = -1; static int nb = 0; static u32 lastfc = 0xFFFFFFFFu;
++                      if (swl < 0) { const char* e = getenv("SF_SWLOG"); swl = e ? atoi(e) : 0; }
++                      if (swl && (s_sf_flushing || s_sf_flushed_frame) && nb < 6) {
++                          if (lastfc != (u32)(uintptr_t)&s_d3d.draws[0] + s_d3d.frame_count * 2u + (u32)s_sf_flushing) { lastfc = (u32)(uintptr_t)&s_d3d.draws[0] + s_d3d.frame_count * 2u + (u32)s_sf_flushing; nb++;
++                              fprintf(stderr, "[SFSW] ---- batch flushing=%d draws=%u frame=%u%c", s_sf_flushing, s_d3d.draw_count, s_d3d.frame_count, 10); }
++                          if (nb <= 6) fprintf(stderr, "[SFSW] op%04u rt=0x%08X want=%d zeta=0x%08X wantz=%d nc=%d cur_z(old)=%d clr=%d%c",
++                              d, dr->rt_off, want, dr->zeta_off, wantz, dr->no_color, cur_z, wantz < 0 && !force_rebind, 10); } }
+                     cur_z = wantz; cur_nc = dr->no_color; force_rebind = 0;
+                     /* RT_CLEARDBG=2: magenta-clear the surface the DRAWS bind,
+                      * at the moment they bind it. The guest's own clears may go
+@@ -5476,7 +5706,8 @@ static void render_frame(void)
+                                                            : DXGI_FORMAT_R8G8B8A8_UNORM,
+                                                 dr->fp_ctrl, dr->cmask, dr->cull,
+                                                 dr_cube_mask(dr),
+-                                                unnorm_mask, unnorm_dim, dr->zs_key) : NULL;
++                                                unnorm_mask, unnorm_dim, dr->zs_key,
++                                                dr->shadow_mask, dr->shadow) : NULL;
+                 if (dpso) s_d3d12_stats.vp_guest_fp++;
+                 else s_d3d12_stats.vp_fallback_ps++;   /* no guest FP, or its PSO failed */
+                 s_d3d.cmd_list->lpVtbl->SetPipelineState(s_d3d.cmd_list,
+@@ -5518,6 +5749,23 @@ static void render_frame(void)
+                         rt != cur_m[0] && rt != cur_m[1] && rt != cur_m[2])
+                         off_rt_transition(rt, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+                 }
++                /* Depth-comparison units read the depth surface through its
++                 * R24 view: read-only depth + shader resource for this draw.
++                 * The surface goes back to DEPTH_WRITE when a pass binds it. */
++                for (int _u = 0; _u < 16 && dr->shadow_mask; _u++) {
++                    if (!(dr->shadow_mask & (1u << _u))) continue;
++                    const int ds = dr->tex_ds[_u];
++                    if (ds < 0) continue;
++                    if (ds == cur_z) {   /* sampling the bound depth target: not legal as an SRV */
++                        static int _n = 0;
++                        if (PS3_LOG_FIRST(_n, 8))
++                            fprintf(stderr, "[SHADOW] draw %u unit %d samples the bound depth surface %d%c",
++                                    d, _u, ds, 10);
++                        continue;
++                    }
++                    off_ds_transition(ds, (D3D12_RESOURCE_STATES)(D3D12_RESOURCE_STATE_DEPTH_READ |
++                                          D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE));
++                }
+                 D3D12_GPU_DESCRIPTOR_HANDLE gh = gh_base;
+                 gh.ptr += (u64)(DRAW_SRV_BASE + d * DRAW_SRV_STRIDE) * s_d3d.srv_inc;
+                 s_d3d.cmd_list->lpVtbl->SetGraphicsRootDescriptorTable(s_d3d.cmd_list, 1, gh);
+@@ -5547,7 +5795,9 @@ static void render_frame(void)
+                  * check upstream still says the draw is fine. */
+                 { static int dcap = -1, dn = 0;
+                   if (dcap < 0) { const char* e = getenv("DRAWARGS"); dcap = e ? atoi(e) : 0; }
+-                  if (dcap && dn < dcap) { dn++;
++                  /* [sf] DRAWARGS_SKIP=<n>: skip the first n draws (log a late scene). */
++                  static long long dskip = -1, dseen = 0; if (dskip < 0) { const char* e2 = getenv("DRAWARGS_SKIP"); dskip = e2 ? _atoi64(e2) : 0; }
++                  if (dcap && dseen++ >= dskip && dn < dcap) { dn++;
+                       D3D12_CPU_DESCRIPTOR_HANDLE _rh =
+                           (cur_rt >= 0) ? off_rt_rtv(cur_rt) : rtv_handle;
+                       fprintf(stderr, "[DRAWARGS] verts=%u start=%u rt=%d rec=0x%08X bound=0x%08X"
+@@ -5750,7 +6000,14 @@ static void render_frame(void)
+             printf("[RTT_SAVERT] due: want=0x%lX found_rt=%d frame=%u\n",
+                    strtoul(sv, NULL, 16), off_rt_find((u32)strtoul(sv, NULL, 16)),
+                    (unsigned)s_d3d.frame_count); fflush(stdout); } }
+-      if (sv && !_done && _due) {
++      /* SF_SAVERT_FLUSH=1: save at the end of a partial (flush) batch; =2: at the end of
++       * the full batch that follows one. Diagnostic only. */
++      int _sfok = 1;
++      { static int sfm = -1; if (sfm < 0) { const char* e = getenv("SF_SAVERT_FLUSH"); sfm = e ? atoi(e) : 0; }
++        if (sfm == 1 && !s_sf_flushing) _sfok = 0;
++        if (sfm == 2 && (s_sf_flushing || !s_sf_flushed_frame)) _sfok = 0; }
++      if (!s_sf_flushing) s_sf_flushed_frame = 0;
++      if (sv && !_done && _due && _sfok) {
+         int rt = off_rt_find((u32)strtoul(sv, NULL, 16));
+         fprintf(stderr, "[RTT_SAVERT] rt=%d res=%p\n", rt, rt >= 0 ? (void*)s_d3d.off_rt[rt].res : NULL);
+         if (rt >= 0 && s_d3d.off_rt[rt].res) {
+@@ -6077,6 +6334,205 @@ static void d3d12_begin_frame(void* ud)
+     (void)ud;
+ }
+ 
++/* Diagnosis-only draw bisection (T-13). Draws are numbered per presented frame
++ * in the order the guest issues them (each draw_arrays / draw_indexed call).
++ *   DRAW_RANGE=a-b   drop draws a..b of every frame (inclusive)
++ *   DRAW_LIST=<sec>  once the process is <sec> seconds old, print one line per
++ *                    draw for two whole frames (index, fp, vp slot, target, prim,
++ *                    count, depth/cull/blend/zclip state) so a range found by
++ *                    bisection maps to concrete draws. */
++static u32 s_sf_fdraw = 0;      /* draw index within the current frame */
++static int s_sf_force_attr = 0; /* DRAW_ATTRS: dump this draw's attributes in vp_attrs_dbg */
++/* ---- FACES_CTL=<file>: live diagnostic control (Salem, faces work 2026-11-26).
++ * Diagnostic only: nothing happens unless the env var is set. The file is read
++ * every 10 frames and then emptied (same handshake as PAD_FILE). Commands, one
++ * per line:
++ *   skip a-b[,c-d...]  skip those draw indices (diagnostic bisect; never a fix)
++ *   skip none          clear the skip list
++ *   list               list every draw of the next frame ([FCL] lines, stderr)
++ *   deep a-b           with list: also dump attributes, 4 fetched vertices,
++ *                      the VP HLSL and the non-zero VP constants of those draws */
++extern int rsx_vp_decompile(const uint8_t*, u32, char*, u32);
++static int  s_fc_on = -1;
++static char s_fc_path[512];
++static long s_fc_rr[16][2];
++static int  s_fc_nr = 0, s_fc_list_pending = 0, s_fc_listing = 0;
++static long s_fc_da = -1, s_fc_db = -1;
++static unsigned s_fc_frames = 0, s_fc_listed_frame = 0;
++
++static void faces_ctl_parse_ranges(const char* e)
++{
++    s_fc_nr = 0;
++    while (e && *e && s_fc_nr < 16) {
++        while (*e == ' ' || *e == ',') e++;
++        char* q; long a = strtol(e, &q, 0); long b = a;
++        if (q == e) break;
++        if (*q == '-') b = strtol(q + 1, &q, 0);
++        s_fc_rr[s_fc_nr][0] = a; s_fc_rr[s_fc_nr][1] = b; s_fc_nr++;
++        e = q;
++    }
++}
++
++static void faces_ctl_frame(void)
++{
++    if (s_fc_on < 0) {
++        const char* e = getenv("FACES_CTL");
++        s_fc_on = (e && *e) ? 1 : 0;
++        if (s_fc_on) { strncpy(s_fc_path, e, sizeof s_fc_path - 1); s_fc_path[sizeof s_fc_path - 1] = 0;
++                       fprintf(stderr, "[FCL] control file %s%c", s_fc_path, 10); }
++    }
++    if (!s_fc_on) return;
++    s_fc_frames++;
++    if (s_fc_listing) { s_fc_listing = 0; fprintf(stderr, "[FCL] ---- end of listed frame %u%c", s_fc_listed_frame, 10); fflush(stderr); }
++    if (s_fc_list_pending) { s_fc_list_pending = 0; s_fc_listing = 1; s_fc_listed_frame = s_fc_frames;
++                             fprintf(stderr, "[FCL] ---- listing frame %u%c", s_fc_frames, 10); }
++    if (s_fc_frames % 10) return;
++    FILE* f = fopen(s_fc_path, "rb");
++    if (!f) return;
++    char line[256]; int any = 0;
++    while (fgets(line, sizeof line, f)) {
++        if (!strncmp(line, "skip none", 9)) { s_fc_nr = 0; any = 1; fprintf(stderr, "[FCL] skip cleared%c", 10); }
++        else if (!strncmp(line, "skip ", 5)) { faces_ctl_parse_ranges(line + 5); any = 1;
++            fprintf(stderr, "[FCL] skip %d range(s):", s_fc_nr);
++            for (int i = 0; i < s_fc_nr; i++) fprintf(stderr, " %ld-%ld", s_fc_rr[i][0], s_fc_rr[i][1]);
++            fprintf(stderr, "%c", 10); }
++        else if (!strncmp(line, "list", 4)) { s_fc_list_pending = 1; any = 1; }
++        else if (!strncmp(line, "deep ", 5)) { char* q; s_fc_da = strtol(line + 5, &q, 0); s_fc_db = s_fc_da;
++            if (*q == '-') s_fc_db = strtol(q + 1, 0, 0); s_fc_list_pending = 1; any = 1; }
++    }
++    fclose(f);
++    if (any) { FILE* w = fopen(s_fc_path, "wb"); if (w) fclose(w); fflush(stderr); }
++}
++
++static void faces_ctl_deep(const rsx_state* st, u32 idx)
++{
++    fprintf(stderr, "[FCD] #%u divider_op=0x%08X%c", idx, st->frequency_divider_op, 10);
++    for (int i = 0; i < 16; i++) {
++        const rsx_vertex_attrib* a = &st->vertex_attribs[i];
++        if (!a->enabled) continue;
++        fprintf(stderr, "[FCD] #%u a%d fmt=0x%08X off=0x%08X stride=%u size=%u type=%u freq=%u :", idx, i,
++                a->format, a->offset, a->stride, a->size, a->type, a->frequency);
++        for (u32 v = 0; v < 4; v++) {
++            float o[4] = {0, 0, 0, 0};
++            rsx_fetch_attrib(st, i, v, o);
++            fprintf(stderr, " (%g %g %g %g)", o[0], o[1], o[2], o[3]);
++        }
++        fprintf(stderr, "%c", 10);
++    }
++    u32 vstart = st->transform_program_start * 16u;
++    if (vstart >= st->vp_ucode_bytes) vstart = 0;
++    const u8* vuc = st->vp_ucode + vstart;
++    u32 vlen = st->vp_ucode_bytes - vstart;
++    { extern u32 rsx_vp_program_size_instrs(const u8*, u32);
++      const u32 ins = rsx_vp_program_size_instrs(vuc, vlen); if (ins) vlen = ins * 16u; }
++    const u32 h = vp_hash_ucode(vuc, vlen);
++    char fn[64];
++    snprintf(fn, sizeof fn, "faces_vp_%08X.hlsl", h);
++    FILE* t = fopen(fn, "rb");
++    if (t) fclose(t);
++    else {
++        static char hl[262144];
++        const int ni = rsx_vp_decompile(vuc, vlen, hl, sizeof hl);
++        FILE* f = fopen(fn, "w");
++        if (f) {
++            fprintf(f, "/* vp hash 0x%08X start %u, %d instrs, raw ucode:\n", h, st->transform_program_start, ni);
++            for (u32 k = 0; k + 16 <= vlen; k += 16) {
++                fprintf(f, "  %3u:", k / 16);
++                for (u32 j = 0; j < 16; j++) fprintf(f, " %02X", vuc[k + j]);
++                fprintf(f, "\n");
++            }
++            fprintf(f, "*/\n%s\n", ni > 0 ? hl : "/* decompile failed */");
++            fclose(f);
++        }
++    }
++    snprintf(fn, sizeof fn, "faces_c_f%u_d%u.txt", s_fc_listed_frame, idx);
++    FILE* f = fopen(fn, "w");
++    if (f) {
++        fprintf(f, "# draw %u vp 0x%08X fp 0x%08X: non-zero vertex constants\n", idx, h, st->shader_program);
++        for (int r = 0; r < RSX_MAX_VERTEX_CONSTANTS; r++) {
++            const float* c = st->vertex_constants[r];
++            if (c[0] == 0.0f && c[1] == 0.0f && c[2] == 0.0f && c[3] == 0.0f) continue;
++            fprintf(f, "c%d %.7g %.7g %.7g %.7g\n", r, c[0], c[1], c[2], c[3]);
++        }
++        fclose(f);
++    }
++    fprintf(stderr, "[FCD] #%u vp=0x%08X files %s, faces_vp_%08X.hlsl%c", idx, h, fn, h, 10);
++}
++
++/* Returns 0 when the draw is to be skipped. */
++static int faces_ctl_draw(u32 idx, u32 primitive, u32 count, int indexed)
++{
++    if (s_fc_on <= 0) return 1;
++    const rsx_state* st = s_d3d.current_rsx_state;
++    if (s_fc_listing && st) {
++        u32 vstart = st->transform_program_start * 16u;
++        if (vstart >= st->vp_ucode_bytes) vstart = 0;
++        u32 vlen = st->vp_ucode_bytes - vstart;
++        { extern u32 rsx_vp_program_size_instrs(const u8*, u32);
++          const u32 ins = rsx_vp_program_size_instrs(st->vp_ucode + vstart, vlen); if (ins) vlen = ins * 16u; }
++        const u32 h = vp_hash_ucode(st->vp_ucode + vstart, vlen);
++        u32 amask = 0;
++        for (int i = 0; i < 16; i++) if (st->vertex_attribs[i].enabled) amask |= 1u << i;
++        fprintf(stderr, "[FCL] #%u %s prim=%u n=%u fp=0x%08X vp=0x%08X/%u rt=0x%08X z=0x%08X dt=%d df=0x%X dm=%d cull=%d bl=%d at=%d am=0x%04X",
++                idx, indexed ? "IDX" : "ARR", primitive, count, st->shader_program, h, st->transform_program_start,
++                st->surface_color_offset[0], st->surface_zeta_offset, st->depth_test_enable, st->depth_func,
++                st->depth_mask, st->cull_face_enable, st->blend_enable, st->alpha_test_enable, amask);
++        for (int u = 0; u < 8; u++) {
++            const rsx_texture_state* t = &st->textures[u];
++            if (!(t->control0 & 0x80000000u)) continue;
++            fprintf(stderr, " t%d=%08X/f%02X/%ux%u/r%08X", u, t->offset, (t->format >> 8) & 0xFF,
++                    (t->image_rect >> 16) & 0xFFFF, t->image_rect & 0xFFFF, t->control1);
++        }
++        fprintf(stderr, "%c", 10);
++        if (s_fc_da >= 0 && (long)idx >= s_fc_da && (long)idx <= s_fc_db) faces_ctl_deep(st, idx);
++    }
++    for (int i = 0; i < s_fc_nr; i++) if ((long)idx >= s_fc_rr[i][0] && (long)idx <= s_fc_rr[i][1]) return 0;
++    return 1;
++}
++/* ---- end FACES_CTL */
++static void sf_draw_gate_frame(void);
++static int s_sf_list_frames = 0; /* frames left to list (-1 = not started) */
++static int sf_draw_gate(u32 primitive, u32 count, int indexed)
++{
++    static int init = 0; static long rr[16][2]; static int nr = 0; static int list_at = -1;
++    static long aa = -1, ab = -1;
++    { extern unsigned cellGcm_flip_request_count(void); static unsigned last_fc = 0xFFFFFFFFu;
++      unsigned fc = cellGcm_flip_request_count(); if (fc != last_fc) { last_fc = fc; sf_draw_gate_frame(); } }
++    u32 idx = s_sf_fdraw++;
++    if (!init) { init = 1;
++        /* DRAW_RANGE=a-b[,c-d...] (up to 16 ranges); DRAW_ATTRS=a-b dumps the
++         * vertex attributes of those draws during the DRAW_LIST frames. */
++        const char* e = getenv("DRAW_RANGE");
++        while (e && *e && nr < 16) { char* q; long a = strtol(e, &q, 0); long b = a; if (q == e) break;
++            if (*q == '-') b = strtol(q + 1, &q, 0); rr[nr][0] = a; rr[nr][1] = b; nr++; e = (*q == ',') ? q + 1 : q; if (!*e || q == e) break; }
++        { const char* d = getenv("DRAW_ATTRS"); if (d) { char* q; aa = strtol(d, &q, 0); ab = aa; if (*q == '-') ab = strtol(q + 1, 0, 0); } }
++        const char* l = getenv("DRAW_LIST"); list_at = l ? atoi(l) : -1; s_sf_list_frames = l ? -1 : 0; }
++    if (list_at >= 0 && s_sf_list_frames > 0) {
++        const rsx_state* st = s_d3d.current_rsx_state;
++        if (st) printf("[DRAWLIST] #%u %s prim=%u n=%u fp=0x%08X vpstart=%u rt=0x%08X z=0x%08X(%d) vp=%ux%u+%u+%u clip=%.3f..%.3f dt=%d df=0x%X dm=%d cull=%d/0x%X ff=0x%X bl=%d at=%d cm=0x%X\n",
++                       idx, indexed ? "IDX" : "ARR", primitive, count, st->shader_program, st->transform_program_start,
++                       st->surface_color_offset[0], st->surface_zeta_offset, 0,
++                       st->viewport_w, st->viewport_h, st->viewport_x, st->viewport_y, st->clip_min, st->clip_max,
++                       st->depth_test_enable, st->depth_func, st->depth_mask, st->cull_face_enable, st->cull_face, st->front_face,
++                       st->blend_enable, st->alpha_test_enable, st->color_mask);
++    }
++    s_sf_force_attr = (aa >= 0 && s_sf_list_frames > 0 && (long)idx >= aa && (long)idx <= ab) ? (int)idx + 1 : 0;
++    if (!faces_ctl_draw(idx, primitive, count, indexed)) return 0;
++    for (int i = 0; i < nr; i++) if ((long)idx >= rr[i][0] && (long)idx <= rr[i][1]) return 0;
++    return 1;
++}
++static void sf_draw_gate_frame(void)
++{
++    faces_ctl_frame();
++    static int list_at = -2;
++    if (list_at == -2) { const char* l = getenv("DRAW_LIST"); list_at = l ? atoi(l) : -1; }
++    if (list_at >= 0) {
++        if (s_sf_list_frames > 0) { printf("[DRAWLIST] ---- frame end, %u draws\n", s_sf_fdraw); s_sf_list_frames--; if (!s_sf_list_frames) s_sf_list_frames = -2; fflush(stdout); }
++        else if (s_sf_list_frames == -1 && (int)(clock() / CLOCKS_PER_SEC) >= list_at) s_sf_list_frames = 2;
++    }
++    s_sf_fdraw = 0;
++}
++
+ static void d3d12_end_frame(void* ud)
+ {
+     (void)ud;
+@@ -6116,7 +6572,7 @@ static void d3d12_present(void* ud, u32 buffer_id)
+      * order, in one command list. Empty batches still present (boot/idle). */
+     int flip_has_display = (s_d3d.draw_count == 0);
+     for (u32 _i = 0; _i < s_d3d.draw_count && _i < MAX_DRAWS; _i++)
+-        if (!s_d3d.draws[_i].is_clear && s_d3d.draws[_i].rt_off == 0) {
++        if (!s_d3d.draws[_i].is_clear && s_d3d.draws[_i].rt_off == 0 && !s_d3d.draws[_i].no_color) {
+             flip_has_display = 1;
+             break;
+         }
+@@ -6178,7 +6634,11 @@ static void d3d12_clear(void* ud, u32 flags, u32 color, float depth, u8 stencil)
+      * its scene into the final surface and drawing the HUD over it, and
+      * clearing colour there wiped the scene -- the menu came out black. It is
+      * not a frame boundary either. */
+-    if (rt != 0 || !(flags & 0xF0u)) {
++    /* [sf] A clear while the colour target is NONE (a depth-only pass, e.g. Strikeforce's
++     * 1024x1024 shadow map at colour offset 0) touches no colour surface: it is never a
++     * display clear, so it must not be taken as a frame boundary. */
++    const int sf_clr_depth_only = s_d3d.current_rsx_state && s_d3d.current_rsx_state->color_target == 0;
++    if (rt != 0 || !(flags & 0xF0u) || sf_clr_depth_only) {
+         if (s_d3d.draw_count < MAX_DRAWS) {
+             D3D12DrawRecord* dr = &s_d3d.draws[s_d3d.draw_count++];
+             memset(dr, 0, sizeof(*dr));
+@@ -6206,7 +6666,7 @@ static void d3d12_clear(void* ud, u32 flags, u32 color, float depth, u8 stencil)
+      * until its composite draw arrives, or the screen strobes intermediates. */
+     int have_display_draws = 0;
+     for (u32 i = 0; i < s_d3d.draw_count && i < MAX_DRAWS; i++)
+-        if (!s_d3d.draws[i].is_clear && s_d3d.draws[i].rt_off == 0) {
++        if (!s_d3d.draws[i].is_clear && s_d3d.draws[i].rt_off == 0 && !s_d3d.draws[i].no_color) {
+             have_display_draws = 1;
+             break;
+         }
+@@ -6589,7 +7049,10 @@ void rsx_vtx_pos_dbg(const rsx_state* state, const float* v, u32 n)
+ 
+ static void vp_attrs_dbg(const rsx_state* state)
+ {
+-    if (!env_on("VP_ATTRS", &s_env_vp_attrs)) return;
++    const int forced = s_sf_force_attr; s_sf_force_attr = 0;
++    if (!forced && !env_on("VP_ATTRS", &s_env_vp_attrs)) return;
++    if (forced) { fprintf(stderr, "[VPATTR] === draw #%d fp=0x%X vpstart=%u prim=%u%c", forced - 1, state->shader_program, state->transform_program_start, state->primitive_type, 10);
++        goto print_attrs; }
+     /* VP_ATTRS_FP=<hex shader_program>: dump only the draws that use one
+      * fragment program. Without it the first six draws are whatever the frame
+      * happens to start with, which is never the mesh being investigated. */
+@@ -6608,6 +7071,7 @@ static void vp_attrs_dbg(const rsx_state* state)
+       if (ns >= 16) return;
+       seen[ns++] = mask; }
+     fprintf(stderr, "[VPATTR] --- fp=0x%X ---%c", state->shader_program, 10);
++print_attrs:
+     fprintf(stderr, "[VPATTR] divider_op=0x%08X\n", state->frequency_divider_op);
+     for (int i = 0; i < 16; i++) {
+         const rsx_vertex_attrib* a = &state->vertex_attribs[i];
+@@ -6794,27 +7258,66 @@ static u32 upload_tris_vp(const rsx_state* state, u32 first, u32 count)
+  * non-indexed 4-vertex strip (prim 6); without this it fell to the fixed-
+  * function fallback with is_vp=0 (no vertex-program transform -> the quad
+  * collapsed to a line) and textured=0 (the Y/U/V planes never sampled). */
++/* One TRIANGLE_STRIP/FAN stream may arrive as several DRAW_ARRAYS or
++ * DRAW_INDEX_ARRAY words (at most 256 each) inside one BEGIN/END. RSX
++ * assembles them as a single primitive, so the run state (the last two
++ * vertices, the fan pivot and the triangle parity) carries from one word to
++ * the next when the ranges are contiguous. Restarting per word dropped the
++ * two triangles at every boundary, leaving cracks across the terrain. */
++static struct { int valid; int indexed; u32 epoch, prim, next_first, n, a, b; } s_strip_run;
++static void strip_run_begin(const rsx_state* state, u32 prim, int indexed, u32 first)
++{
++    if (!(s_strip_run.valid && s_strip_run.indexed == indexed &&
++          s_strip_run.epoch == state->begin_epoch && s_strip_run.prim == prim &&
++          s_strip_run.next_first == first))
++        s_strip_run.n = 0;
++    s_strip_run.valid = 1; s_strip_run.indexed = indexed;
++    s_strip_run.epoch = state->begin_epoch; s_strip_run.prim = prim;
++}
++/* Feed one vertex index into the run; returns 1 and fills tri[] when it
++ * completes a triangle. Odd strip triangles swap two vertices, as before:
++ * guest culling is honoured, and without the swap every second triangle is
++ * back-facing (God of War HD's fullscreen 4-index quads lost a half). */
++static int strip_run_push(int fan, u32 ix, u32 tri[3])
++{
++    int out = 0;
++    const u32 n = s_strip_run.n;
++    if (n >= 2) {
++        if (fan) { tri[0] = s_strip_run.a; tri[1] = s_strip_run.b; tri[2] = ix; }
++        else if (((n - 2) & 1) == 0) { tri[0] = s_strip_run.a; tri[1] = s_strip_run.b; tri[2] = ix; }
++        else { tri[0] = s_strip_run.a; tri[1] = ix; tri[2] = s_strip_run.b; }
++        out = 1;
++    }
++    if (n == 0) s_strip_run.a = ix;
++    else if (n == 1) s_strip_run.b = ix;
++    else if (fan) s_strip_run.b = ix;
++    else { s_strip_run.a = s_strip_run.b; s_strip_run.b = ix; }
++    s_strip_run.n = n + 1;
++    return out;
++}
++
+ static u32 upload_strip_vp(const rsx_state* state, u32 first, u32 count, int fan)
+ {
+     extern uint8_t* vm_base;
+     if (!state || !vm_base || !s_d3d.vp_vb_mapped) return 0;
+     if (!state->vertex_attribs[0].enabled) return 0;
+-    if (count < 3) return 0;
+-    u32 tris = count - 2;
++    /* The stream continues across contiguous DRAW_ARRAYS words of one
++     * BEGIN/END (see strip_run_begin). */
++    const u32 prim = fan ? RSX_PRIMITIVE_TRIANGLE_FAN : RSX_PRIMITIVE_TRIANGLE_STRIP;
++    strip_run_begin(state, prim, 0, first);
++    s_strip_run.next_first = first + count;
+     u32 maxv = (MAX_VERTICES * VP_VERT_STRIDE - s_d3d.vp_vb_offset) / VP_VERT_STRIDE;
+-    if (tris * 3 > maxv) tris = maxv / 3;
+     VPSlot* out = (VPSlot*)((u8*)s_d3d.vp_vb_mapped
+         + (u64)s_d3d.vp_parity * MAX_VERTICES * VP_VERT_STRIDE + s_d3d.vp_vb_offset);
+     u32 o = 0;
+     vc_begin_draw();
+-    for (u32 t = 0; t < tris; t++) {
+-        u32 i0 = fan ? 0 : t;
+-        /* strip winding alternates per triangle to keep facing consistent */
+-        u32 i1 = t + 1, i2 = t + 2;
+-        if (!fan && (t & 1)) { u32 tmp = i1; i1 = i2; i2 = tmp; }
+-        read_vp_vertex_cached(state, first + i0, &out[o*16]); o++;
+-        read_vp_vertex_cached(state, first + i1, &out[o*16]); o++;
+-        read_vp_vertex_cached(state, first + i2, &out[o*16]); o++;
++    for (u32 k = 0; k < count; k++) {
++        u32 tri[3];
++        if (!strip_run_push(fan, first + k, tri)) continue;
++        if (o + 3 > maxv) break;
++        read_vp_vertex_cached(state, tri[0], &out[o*16]); o++;
++        read_vp_vertex_cached(state, tri[1], &out[o*16]); o++;
++        read_vp_vertex_cached(state, tri[2], &out[o*16]); o++;
+     }
+     s_d3d.vp_vb_offset += o * VP_VERT_STRIDE;
+     return o;
+@@ -7212,30 +7715,38 @@ static u32 upload_tris_vp_indexed(const rsx_state* state, u32 first, u32 count)
+ 
+ /* Indexed TRIANGLE_STRIP / TRIANGLE_FAN, expanded CPU-side into a triangle
+  * list (the whole VP path draws lists). DeferredShading's spline tube meshes
+- * -- the octopus tentacles -- are indexed strips. Odd strip triangles swap
+- * two vertices, as in upload_strip_vp: guest culling is honoured now, and
+- * without the swap every second triangle comes out back-facing (God of War
+- * HD's fullscreen 4-index quads lost their lower-right half). */
++ * -- the octopus tentacles -- are indexed strips. Primitive restart
++ * (SET_RESTART_INDEX_ENABLE/_INDEX) ends the run at the sentinel with no
++ * connecting triangle; RPCS3's rule applies: a 16-bit index buffer disables
++ * restart when the sentinel does not fit in 16 bits. Dynasty Warriors:
++ * Strikeforce draws its village and terrain as 0xFFFF-cut strips; reading the
++ * sentinel as vertex 65535 produced the giant garbage triangles. */
+ static u32 upload_strip_vp_indexed(const rsx_state* state, u32 first, u32 count, int fan)
+ {
+     extern uint8_t* vm_base;
+     if (!state || !vm_base || !s_d3d.vp_vb_mapped) return 0;
+     if (!state->vertex_attribs[0].enabled) return 0;
+-    if (count < 3) return 0;
+-    u32 tris = count - 2;
++    const u32 prim = fan ? RSX_PRIMITIVE_TRIANGLE_FAN : RSX_PRIMITIVE_TRIANGLE_STRIP;
++    strip_run_begin(state, prim, 1, first);
++    s_strip_run.next_first = first + count;
++    const int is_u32 = ((state->index_array_dma >> 4) & 0xF) != 1;
++    const int rs_on = state->restart_index_enable &&
++                      (is_u32 || state->restart_index <= 0xFFFFu);
++    const u32 rs_ix = state->restart_index;
+     u32 maxv = (MAX_VERTICES * VP_VERT_STRIDE - s_d3d.vp_vb_offset) / VP_VERT_STRIDE;
+-    if (tris * 3 > maxv) tris = maxv / 3;
+     VPSlot* out = (VPSlot*)((u8*)s_d3d.vp_vb_mapped
+         + (u64)s_d3d.vp_parity * MAX_VERTICES * VP_VERT_STRIDE + s_d3d.vp_vb_offset);
+     u32 o = 0;
+     vc_begin_draw();
+-    for (u32 t = 0; t < tris; t++) {
+-        u32 i0 = fan ? 0 : t;
+-        u32 i1 = t + 1, i2 = t + 2;
+-        if (!fan && (t & 1)) { u32 tmp = i1; i1 = i2; i2 = tmp; }
+-        read_vp_vertex_cached(state, read_guest_index(state, first + i0), &out[o*16]); o++;
+-        read_vp_vertex_cached(state, read_guest_index(state, first + i1), &out[o*16]); o++;
+-        read_vp_vertex_cached(state, read_guest_index(state, first + i2), &out[o*16]); o++;
++    for (u32 k = 0; k < count; k++) {
++        const u32 ix = read_guest_index(state, first + k);
++        if (rs_on && ix == rs_ix) { s_strip_run.n = 0; continue; }
++        u32 tri[3];
++        if (!strip_run_push(fan, ix, tri)) continue;
++        if (o + 3 > maxv) break;
++        read_vp_vertex_cached(state, tri[0], &out[o*16]); o++;
++        read_vp_vertex_cached(state, tri[1], &out[o*16]); o++;
++        read_vp_vertex_cached(state, tri[2], &out[o*16]); o++;
+     }
+     s_d3d.vp_vb_offset += o * VP_VERT_STRIDE;
+     return o;
+@@ -7272,6 +7783,34 @@ static u32 upload_quad_strip_vp_indexed(const rsx_state* state, u32 first, u32 c
+     return o;
+ }
+ 
++/* [sf] Vertex-buffer flush. The per-frame VP vertex buffer holds MAX_VERTICES; a frame
++ * that needs more (Strikeforce in-stage: a ~260k-vertex shadow pass plus the scene) used
++ * to have every later draw dropped (upload_empty): the rest of the scene, the bloom chain,
++ * the composite and the HUD. Instead, execute the batch recorded so far -- in order,
++ * without presenting -- and keep recording the same frame into the other buffer half.
++ * Render targets and depth surfaces live on the GPU and persist across the split. */
++static void sf_flush_if_full(u32 count)
++{
++    static int busy = 0;
++    if (busy || !s_d3d.initialized || s_d3d.draw_count == 0) return;
++    const unsigned long long need = (unsigned long long)count * 3u + 16u;
++    const unsigned long long used = s_d3d.vp_vb_offset / VP_VERT_STRIDE;
++    if (used + need <= MAX_VERTICES &&
++        (unsigned long long)s_d3d.vp_ib_offset + (unsigned long long)count * 3u <= VP_MAX_INDICES &&
++        s_d3d.draw_count < MAX_DRAWS - 1) return;
++    busy = 1;
++    { static int n = 0; if (PS3_LOG_FIRST(n, 4))
++        fprintf(stderr, "[SF-FLUSH] buffers full at %u draws (%llu verts, %u indices): executing the batch so far, frame continues%c",
++                s_d3d.draw_count, used, s_d3d.vp_ib_offset, 10); }
++    const int keep_present = s_present_this_frame;
++    s_present_this_frame = 0;
++    s_sf_flushing = 1;
++    render_frame();
++    s_sf_flushing = 0;
++    s_sf_flushed_frame = 1;
++    s_present_this_frame = keep_present;
++    busy = 0;
++}
+ static void d3d12_draw_arrays(void* ud, u32 primitive, u32 first, u32 count)
+ {
+     /* RSX_LIVE_FEED_DBG=1: pair with the [feed] method counts so "the FIFO
+@@ -7291,9 +7830,25 @@ static void d3d12_draw_arrays(void* ud, u32 primitive, u32 first, u32 count)
+                (unsigned long long)s_total, primitive, first, count);
+     }
+     s_total++;
++    if (!sf_draw_gate(primitive, count, 0)) return;
+ 
+     if (!s_d3d.pipeline_ready || !s_d3d.vb_mapped) D3D12_DROP(D3D12_DROP_NOT_READY);
+     if (count == 0 || count > MAX_VERTICES) D3D12_DROP(D3D12_DROP_BAD_COUNT);
++    sf_flush_if_full(count);
++    /* SF_ATTRSIG=1: each distinct (fp, primitive, attribute layout) once, with the
++     * first position fetched (diagnostic). */
++    { static int sg = -1; if (sg < 0) { const char* _e = getenv("SF_ATTRSIG"); sg = _e ? atoi(_e) : 0; }
++      const rsx_state* st = s_d3d.current_rsx_state;
++      if (sg && st && (int)(clock() / CLOCKS_PER_SEC) >= sg) { static u32 seen[256]; static int ns = 0;
++        u32 h = st->surface_color_offset[0] * 31u + primitive * 7919u + (count > 6 ? 1u : 0u);
++        for (int i = 0; i < 16; i++) if (st->vertex_attribs[i].enabled)
++            h = h * 131u + (u32)i * 7u + st->vertex_attribs[i].type * 17u + st->vertex_attribs[i].size * 3u + st->vertex_attribs[i].stride;
++        int f = 0; for (int i = 0; i < ns; i++) if (seen[i] == h) { f = 1; break; }
++        if (!f && ns < 256) { seen[ns++] = h;
++          char buf[600]; int o = snprintf(buf, sizeof buf, "[SFSIG] fp=0x%08X prim=%u first=%u count=%u rt=0x%X:", st->shader_program, primitive, first, count, st->surface_color_offset[0]);
++          for (int i = 0; i < 16 && o < 560; i++) { const rsx_vertex_attrib* a = &st->vertex_attribs[i];
++            if (a->enabled) o += snprintf(buf + o, sizeof buf - o, " a%d(t%u s%u st%u off%X)", i, a->type, a->size, a->stride, a->offset); }
++          fprintf(stderr, "%s%c", buf, 10); } } }
+     vs_arrays(s_d3d.current_rsx_state, primitive, count);
+ 
+     /* QUADS (prim 8) have no D3D12 topology; expand to a triangle list.
+@@ -7326,10 +7881,15 @@ static void d3d12_draw_arrays(void* ud, u32 primitive, u32 first, u32 count)
+                 dr->cmask = 0xF;
+                 if (s_d3d.current_rsx_state) {
+                     u32 _cm = s_d3d.current_rsx_state->color_mask;
++                    { static int _cl = -1; static u32 _sk[48]; static int _sn = 0; if (_cl < 0) _cl = getenv("SF_CMLOG") ? 1 : 0;
++                      if (_cl) { const rsx_state* _s = s_d3d.current_rsx_state; u32 _k = _cm ^ (_s->surface_color_offset[0] * 2654435761u) ^ (_s->color_target << 3);
++                        int _f = 0; for (int _i = 0; _i < _sn; _i++) if (_sk[_i] == _k) _f = 1;
++                        if (!_f && _sn < 48) { _sk[_sn++] = _k; fprintf(stderr, "[SFCM] cm=0x%08X surf0=0x%X tgt=0x%X%c", _cm, _s->surface_color_offset[0], _s->color_target, 10); } } }
+                     dr->cmask = ((_cm & 0x00010000) ? 1u : 0u)   /* R */
+                               | ((_cm & 0x00000100) ? 2u : 0u)   /* G */
+                               | ((_cm & 0x00000001) ? 4u : 0u)   /* B */
+                               | ((_cm & 0x01000000) ? 8u : 0u);  /* A */
++                    dr->cmask |= sf_mrt_cmask(s_d3d.current_rsx_state, dr->cmask);
+                 }
+                 dr->alpha_ctl = 0;
+                 if (s_d3d.current_rsx_state)
+@@ -7459,10 +8019,12 @@ static void d3d12_draw_arrays(void* ud, u32 primitive, u32 first, u32 count)
+             dr->cmask = 0xF;
+             if (s_d3d.current_rsx_state) {
+                 u32 _cm = s_d3d.current_rsx_state->color_mask;
++                { static int _cl = -1; static u32 _sk[64]; static int _sn = 0; if (_cl < 0) _cl = getenv("SF_CMLOG") ? 1 : 0; if (_cl) { const rsx_state* _s = s_d3d.current_rsx_state; u32 _k = _cm ^ (_s->surface_color_offset[0] * 2654435761u) ^ (_s->color_target << 3); static u32 _cnt[64]; int _f = -1; for (int _i = 0; _i < _sn; _i++) if (_sk[_i] == _k) _f = _i; if (_f >= 0 && ++_cnt[_f] == 200000u) fprintf(stderr, "[SFCMC] cm=0x%08X surf0=0x%X tgt=0x%X reached 200000%c", _cm, _s->surface_color_offset[0], _s->color_target, 10); if (_f < 0 && _sn < 64) { _sk[_sn++] = _k; fprintf(stderr, "[SFCM%d] cm=0x%08X surf0=0x%X tgt=0x%X fp=0x%X%c", 2, _cm, _s->surface_color_offset[0], _s->color_target, _s->shader_program, 10); } } }
+                 dr->cmask = ((_cm & 0x00010000) ? 1u : 0u)   /* R */
+                           | ((_cm & 0x00000100) ? 2u : 0u)   /* G */
+                           | ((_cm & 0x00000001) ? 4u : 0u)   /* B */
+                           | ((_cm & 0x01000000) ? 8u : 0u);  /* A */
++                        dr->cmask |= sf_mrt_cmask(s_d3d.current_rsx_state, dr->cmask);
+             }
+             dr->alpha_ctl = 0;
+             if (s_d3d.current_rsx_state)
+@@ -7556,9 +8118,24 @@ static void d3d12_draw_indexed(void* ud, u32 primitive, u32 first, u32 count)
+         log_count++;
+     }
+     s_d3d12_stats.calls++;
++    if (!sf_draw_gate(primitive, count, 1)) return;
+     if (!s_d3d.pipeline_ready) D3D12_DROP(D3D12_DROP_NOT_READY);
+     if (count == 0 || count > MAX_VERTICES) D3D12_DROP(D3D12_DROP_BAD_COUNT);
+     if (!s_d3d.vp_vb_mapped || !s_d3d.vp_root_sig) D3D12_DROP(D3D12_DROP_NO_VP_RESOURCES);
++    sf_flush_if_full(count);
++    { static int sg = -1; if (sg < 0) { const char* _e = getenv("SF_ATTRSIG"); sg = _e ? atoi(_e) : 0; }
++      const rsx_state* st = s_d3d.current_rsx_state;
++      if (sg && st && (int)(clock() / CLOCKS_PER_SEC) >= sg) { static u32 seen[256]; static int ns = 0;
++        u32 h = 0x9E37u + st->surface_color_offset[0] * 31u + primitive * 7919u + (count > 6 ? 1u : 0u) + st->index_array_dma * 13u;
++        for (int i = 0; i < 16; i++) if (st->vertex_attribs[i].enabled)
++            h = h * 131u + (u32)i * 7u + st->vertex_attribs[i].type * 17u + st->vertex_attribs[i].size * 3u + st->vertex_attribs[i].stride;
++        int f = 0; for (int i = 0; i < ns; i++) if (seen[i] == h) { f = 1; break; }
++        if (!f && ns < 256) { seen[ns++] = h;
++          u32 nres = 0, mx = 0; for (u32 k = 0; k < count; k++) { u32 ix = read_guest_index(st, first + k); if (ix == 0xFFFFu || ix == 0xFFFFFFFFu) nres++; else if (ix > mx) mx = ix; }
++          char buf[640]; int o = snprintf(buf, sizeof buf, "[SFSIGI] fp=0x%08X prim=%u first=%u count=%u rt=0x%X dma=0x%X ep=%u maxix=%u nres=%u:", st->shader_program, primitive, first, count, st->surface_color_offset[0], st->index_array_dma, st->begin_epoch, mx, nres);
++          for (int i = 0; i < 16 && o < 600; i++) { const rsx_vertex_attrib* a = &st->vertex_attribs[i];
++            if (a->enabled) o += snprintf(buf + o, sizeof buf - o, " a%d(t%u s%u st%u off%X)", i, a->type, a->size, a->stride, a->offset); }
++          fprintf(stderr, "%s%c", buf, 10); } } }
+ 
+     /* Expand through the VP path (indices resolved CPU-side): QUADS -> two
+      * triangles per quad, TRIANGLES straight through, STRIP/FAN -> triangle
+@@ -7635,10 +8212,12 @@ static void d3d12_draw_indexed(void* ud, u32 primitive, u32 first, u32 count)
+         dr->cmask = 0xF;
+         if (s_d3d.current_rsx_state) {
+             u32 _cm = s_d3d.current_rsx_state->color_mask;
++            { static int _cl = -1; static u32 _sk[64]; static int _sn = 0; if (_cl < 0) _cl = getenv("SF_CMLOG") ? 1 : 0; if (_cl) { const rsx_state* _s = s_d3d.current_rsx_state; u32 _k = _cm ^ (_s->surface_color_offset[0] * 2654435761u) ^ (_s->color_target << 3); static u32 _cnt[64]; int _f = -1; for (int _i = 0; _i < _sn; _i++) if (_sk[_i] == _k) _f = _i; if (_f >= 0 && ++_cnt[_f] == 200000u) fprintf(stderr, "[SFCMC] cm=0x%08X surf0=0x%X tgt=0x%X reached 200000%c", _cm, _s->surface_color_offset[0], _s->color_target, 10); if (_f < 0 && _sn < 64) { _sk[_sn++] = _k; fprintf(stderr, "[SFCM%d] cm=0x%08X surf0=0x%X tgt=0x%X fp=0x%X%c", 3, _cm, _s->surface_color_offset[0], _s->color_target, _s->shader_program, 10); } } }
+             dr->cmask = ((_cm & 0x00010000) ? 1u : 0u)   /* R */
+                       | ((_cm & 0x00000100) ? 2u : 0u)   /* G */
+                       | ((_cm & 0x00000001) ? 4u : 0u)   /* B */
+                       | ((_cm & 0x01000000) ? 8u : 0u);  /* A */
++                    dr->cmask |= sf_mrt_cmask(s_d3d.current_rsx_state, dr->cmask);
+         }
+         dr->alpha_ctl = 0;
+         if (s_d3d.current_rsx_state)
+@@ -7779,7 +8358,11 @@ static void d3d12_bind_texture(void* ud, u32 unit, const rsx_texture_state* tex)
+           * decodes: X16 (God of War: Ascension's 256x256 font atlas -- without
+           * it every glyph drew as a solid quad), Y16_X16, X32_FLOAT and
+           * Y16_X16_FLOAT (its post-process intermediates). */
+-         base_fmt == 0x94 || base_fmt == 0x95 || base_fmt == 0x9C || base_fmt == 0x9F)) {
++         base_fmt == 0x94 || base_fmt == 0x95 || base_fmt == 0x9C || base_fmt == 0x9F ||
++         /* DEPTH24_D8 / DEPTH16 (+_FLOAT): a shadow map. Not recorded, the unit
++          * got a NULL SRV and every shadow fetch read 0 -- the whole scene
++          * shaded as in shadow (dark faces, near-black buildings). */
++         (base_fmt >= 0x90 && base_fmt <= 0x93))) {
+         /* TEX_RESOLVE_AUTO=1: resolve through the page tables (local-page map
+          * then IO table) instead of trusting the format's location bits. A
+          * texture the guest built in main memory but tagged local resolves to
+@@ -8088,7 +8671,7 @@ void rsx_d3d12_backend_present(void)
+     static int s_seen_content = 0;
+     int has_display = (s_d3d.draw_count == 0 && !s_seen_content);
+     for (u32 _i = 0; _i < s_d3d.draw_count && _i < MAX_DRAWS; _i++)
+-        if (!s_d3d.draws[_i].is_clear && s_d3d.draws[_i].rt_off == 0) {
++        if (!s_d3d.draws[_i].is_clear && s_d3d.draws[_i].rt_off == 0 && !s_d3d.draws[_i].no_color) {
+             has_display = 1;
+             break;
+         }
+@@ -8096,6 +8679,9 @@ void rsx_d3d12_backend_present(void)
+     { static int gfb = -1;
+       if (gfb < 0) { const char* e = getenv("GCM_GUEST_FB"); gfb = e ? 1 : 0; }
+       if (gfb) has_display = 1; }
++    /* [sf] SF_COMPOSITE=<hex RT offset | 2>: GPU-copy that off_rt to the backbuffer each frame (diagnostic). */
++    { static const char* _sc = (const char*)1; if (_sc == (const char*)1) _sc = getenv("SF_COMPOSITE");
++      if (_sc) s_composite_src = (u32)strtoul(_sc, NULL, 16); }
+     if (s_composite_src) has_display = 1;
+     if (has_display && s_d3d.draw_count > 0) s_seen_content = 1;
+     /* The same accounting as d3d12_present: this ticker is the present many
+diff --git a/libs/video/rsx_fp_decompiler.c b/libs/video/rsx_fp_decompiler.c
+index c2c760e..829733a 100644
+--- a/libs/video/rsx_fp_decompiler.c
++++ b/libs/video/rsx_fp_decompiler.c
+@@ -1460,6 +1460,14 @@ int rsx_fp_decompile_ex(const u8* ucode, u32 max_bytes, u32 ctrl,
+         ucode, max_bytes, ctrl, tex_cube_mask, 0, 0, NULL, NULL, NULL, out, out_size, NULL);
+ }
+ 
++int rsx_fp_decompile_shadow_ex(const u8* ucode, u32 max_bytes, u32 ctrl,
++                               u32 tex_cube_mask, const rsx_fp_shadow_desc shadow[16],
++                               char* out, u32 out_size)
++{
++    return rsx_fp_decompile_internal(
++        ucode, max_bytes, ctrl, tex_cube_mask, 0, 0, shadow, NULL, NULL, out, out_size, NULL);
++}
++
+ int rsx_fp_decompile_buffered_ex(
+     const u8* ucode, u32 max_bytes, u32 ctrl, u32 tex_cube_mask,
+     char* out, u32 out_size, u32* out_constant_count)
+diff --git a/libs/video/rsx_fp_decompiler.h b/libs/video/rsx_fp_decompiler.h
+index b6bf070..8f79492 100644
+--- a/libs/video/rsx_fp_decompiler.h
++++ b/libs/video/rsx_fp_decompiler.h
+@@ -148,6 +148,11 @@ typedef struct rsx_fp_shadow_desc {
+ void rsx_fp_shadow_desc_from_texture(rsx_fp_shadow_desc* out, u32 format,
+     u32 dimension, u32 cube, u32 mips, u32 filter, u32 address, u32 control0);
+ u32 rsx_fp_texture_units(const u8* ucode, u32 max_bytes);
++/* rsx_fp_decompile_ex with depth-comparison units: inline constants stay
++ * literals (the legacy D3D12 path), shadow[] as for the buffered variant. */
++int rsx_fp_decompile_shadow_ex(const u8* ucode, u32 max_bytes, u32 ctrl,
++                               u32 tex_cube_mask, const rsx_fp_shadow_desc shadow[16],
++                               char* out, u32 out_size);
+ int rsx_fp_decompile_buffered_shadow_ex(
+     const u8* ucode, u32 max_bytes, u32 ctrl, u32 tex_cube_mask,
+     const rsx_fp_shadow_desc shadow[16],
+diff --git a/libs/video/rsx_vp_decompiler.c b/libs/video/rsx_vp_decompiler.c
+index 113553a..c9c0271 100644
+--- a/libs/video/rsx_vp_decompiler.c
++++ b/libs/video/rsx_vp_decompiler.c
+@@ -452,13 +452,17 @@ static int rsx_vp_decompile_impl(
+                     snprintf(rhs, sizeof rhs, "float4(0,0,0,0)");
+                 break;
+             }
+-            case 0x0D: /* ARL: address register load, rounds down */
++            case 0x0D: /* ARL: address register load, rounds down. The destination
++                        * address register is D0.dst_tmp (a0/a1); D0.addr_reg_sel
++                        * only selects the register an indexed constant READ uses.
++                        * Writing a<addr_sel> sent skinning shaders' a1 loads into a0,
++                        * so their bone-matrix reads used stale indices (faces). */
+                 if (vmx|vmy|vmz|vmw) {
+                     char m[6]; mask_str(vmx,vmy,vmz,vmw,m);
+                     char line[256];
+                     snprintf(line,sizeof line,
+                         "    { int4 _a = (int4)floor(%s); a%u.%s = _a.%s; }\n",
+-                        A, addr_sel, m, m);
++                        A, dst_tmp & 1u, m, m);
+                     emit(&b, line);
+                 }
+                 handled = 0;
+diff --git a/runtime/ppu/ppu_fs.cpp b/runtime/ppu/ppu_fs.cpp
+index 76fc197..c2feb59 100644
+--- a/runtime/ppu/ppu_fs.cpp
++++ b/runtime/ppu/ppu_fs.cpp
+@@ -1217,9 +1217,30 @@ static void fs_io_with_offset(ppu_context* ctx, int write)
+ static void cellFsReadWithOffset(ppu_context* ctx)  { fs_io_with_offset(ctx, 0); }
+ static void cellFsWriteWithOffset(ppu_context* ctx) { fs_io_with_offset(ctx, 1); }
+ 
++/* cellFsSetIoBuffer(fd, buffer_size_limit, page_type, container), NID
++ * 0x3140F6E1: give the file system an I/O buffer (carved from a memory
++ * container) for reads on an open file -- a throughput hint for streaming from
++ * disc; the data the title reads is the same with or without it. Files here are
++ * host files read through the C runtime, which buffers on its own, so no guest
++ * buffer is taken: the fd is checked exactly like every other fd call (EBADF
++ * for one that is not open) and the size is accepted. That is the whole
++ * contract, not a stand-in. Samurai Warriors 3 Z imports it (2026-12-02). */
++static void cellFsSetIoBuffer(ppu_context* ctx)
++{
++    const int fd = (int)(uint32_t)ctx->gpr[3];
++    if (!fd_file(fd)) { ctx->gpr[3] = (uint64_t)(int64_t)CELL_FS_EBADF; return; }
++    static int n = 0;
++    if (n++ < 4)
++        fprintf(stderr, "[fs] cellFsSetIoBuffer fd=%d limit=%llu page_type=%d container=0x%X -> host I/O "
++                "is buffered by the C runtime; no guest buffer taken\n", fd,
++                (unsigned long long)ctx->gpr[4], (int)(int32_t)ctx->gpr[5], (unsigned)(uint32_t)ctx->gpr[6]);
++    ctx->gpr[3] = CELL_OK;
++}
++
+ extern "C" void ppu_fs_register(void)
+ {
+     ps3_hle_register_ctx(ps3_compute_nid("cellFsOpen"),     "cellFsOpen",     cellFsOpen);
++    ps3_hle_register_ctx(ps3_compute_nid("cellFsSetIoBuffer"), "cellFsSetIoBuffer", cellFsSetIoBuffer);
+     /* Register by the literal import NID: LBP imports 0xB1840B53 for
+      * cellFsSdataOpen, which ps3_compute_nid("cellFsSdataOpen") does NOT match
+      * (the real exported symbol name differs from the friendly name). */
+diff --git a/runtime/ppu/ppu_hle.cpp b/runtime/ppu/ppu_hle.cpp
+index 14e411e..262efc4 100644
+--- a/runtime/ppu/ppu_hle.cpp
++++ b/runtime/ppu/ppu_hle.cpp
+@@ -46,7 +46,11 @@ extern "C" uint32_t ps3_hle_count(void) { return g_hle_inited ? g_hle_nids.count
+  * args beyond the generic ABI, set registers like r13, touch memory, etc.).
+  * Registered separately and dispatched before the generic table. */
+ typedef void (*hle_ctx_fn)(ppu_context*);
+-#define HLE_CTX_CAP 256
++/* 512 (was 256, 2026-12-02): runtime + project packs register well over a
++ * hundred ctx handlers, and a registration past the cap used to be dropped
++ * without a word -- its NID then fell to the generic table or the unresolved
++ * path. Over the cap is now reported (ps3_hle_register_ctx). */
++#define HLE_CTX_CAP 512
+ static struct { uint32_t nid; hle_ctx_fn fn; const char* name; } g_ctx[HLE_CTX_CAP];
+ static uint32_t g_ctx_count = 0;
+ 
+@@ -83,6 +87,9 @@ extern "C" void ps3_hle_register_ctx(uint32_t nid, const char* name, hle_ctx_fn
+         g_ctx[g_ctx_count].nid = nid; g_ctx[g_ctx_count].fn = fn;
+         g_ctx[g_ctx_count].name = name ? name : "?";   /* named in the milestone log */
+         g_ctx_count++;
++    } else {
++        fprintf(stderr, "[hle] ctx handler table FULL (%u): '%s' NID 0x%08X NOT registered\n",
++                (unsigned)HLE_CTX_CAP, name ? name : "?", nid);
+     }
+ }
+ 
+@@ -140,6 +147,8 @@ void vm_write64(uint64_t addr, uint64_t val);
+ /* Breadcrumb for the crash reporter: the last firmware import dispatched, so a
+  * host AV inside an HLE handler names the culprit NID/function. */
+ extern "C" uint32_t    g_last_hle_nid  = 0;
++/* Crash breadcrumb (T-13): the last 256 HLE imports (nid + guest lr). */
++extern "C" { uint32_t g_sf_hle_ring_nid[256]; uint32_t g_sf_hle_ring_lr[256]; volatile uint32_t g_sf_hle_ring_pos = 0; }
+ extern "C" const char* g_last_hle_name = "";
+ 
+ /* Which HLE each guest thread is currently INSIDE, indexed by ctx->thread_id.
+@@ -182,6 +191,8 @@ extern "C" void flow_spurs_kernel_spawn_postinit(void) __attribute__((weak));
+ extern "C" void flow_spurs_kernel_spawn_postinit(void) {}
+ #include "../platform/win32_backtrace.h"   /* RtlCaptureStackBackTrace / GetModuleHandleA on POSIX */
+ #include "ps3emu/log_first.h"
++#include <time.h>
++#include <stdlib.h>
+ 
+ /* An unresolved NID is a firmware import we never registered. Returning
+  * CELL_OK "so the game keeps going" is the single biggest source of
+@@ -210,6 +221,39 @@ extern "C" void flow_spurs_kernel_spawn_postinit(void) {}
+  *                        = fail: r3 = CELL_ERROR_ERROR, to find load-bearing
+  *                                imports (expect an early, clean shutdown).
+  */
++/* Always-on record of every unresolved NID actually called, with call counts:
++ * unresolved_nids.txt in the working directory (the run folder's cwd for
++ * sfauto, play_cwd for PLAY_Strikeforce.bat), rewritten at most every 5 s,
++ * at exit and from the crash filter. Logging only -- no behaviour change. */
++static uint32_t s_unres_seen[512];
++static uint32_t s_unres_hits[512];
++static uint32_t s_unres_n = 0;
++static const char* ps3_hle_unres_name(uint32_t nid)
++{
++    switch (nid) {   /* names verified by SHA-1 NID hash (sf-shared/tools/nid_verify.py) */
++    case 0x0D0C2F0Cu: return "cellSailDescriptorSetEs";
++    case 0x15FD6A2Au: return "cellSailDescriptorClose";
++    case 0xC044FAB1u: return "cellSailDescriptorOpen";
++    case 0xD1D55A90u: return "cellSailPlayerSetPaused";
++    case 0xDDEBD2A5u: return "cellSailAviMovieGetStreamByTypeAndIndex";
++    case 0x28B4E2C1u: return "cellPamfReaderSetStreamWithTypeAndIndex";
++    case 0x7EB8D6B5u: return "cellSailSoundAdapterGetFrame";
++    case 0xEEC22809u: return "cellSailSoundAdapterUpdateAvSync";
++    case 0xF25F197Du: return "cellSailSoundAdapterGetFormat";
++    case 0xA8AFA7D4u: return "sceNpBasicGetCustomInvitationEntryCount";
++    default: return "?";
++    }
++}
++extern "C" void ps3_hle_unresolved_flush(void)
++{
++    FILE* f = fopen("unresolved_nids.txt", "w");
++    if (!f) return;
++    fprintf(f, "# unresolved NIDs called (nid\tcalls\tname); time=%lld\n", (long long)time(NULL));
++    const uint32_t n = s_unres_n;
++    for (uint32_t i = 0; i < n; i++)
++        fprintf(f, "0x%08X\t%u\t%s\n", s_unres_seen[i], s_unres_hits[i], ps3_hle_unres_name(s_unres_seen[i]));
++    fclose(f);
++}
+ static void ps3_hle_unresolved(uint32_t nid, ppu_context* ctx)
+ {
+     enum { CELL_ERROR_ERROR = (int)0x8001003Fu };  /* generic CELL failure */
+@@ -221,14 +265,18 @@ static void ps3_hle_unresolved(uint32_t nid, ppu_context* ctx)
+     /* First-seen set: report each NID once, then count silently. Linear scan
+      * over a small array -- the count of DISTINCT unresolved NIDs a title hits
+      * is tens, not thousands (the log-flooders are all the SAME NID). */
+-    static uint32_t seen[512];
+-    static uint32_t hits[512];
+-    static uint32_t n_seen = 0;
++    uint32_t* const seen = s_unres_seen;
++    uint32_t* const hits = s_unres_hits;
++    uint32_t& n_seen = s_unres_n;
+     uint32_t i = 0;
+     for (; i < n_seen; i++) if (seen[i] == nid) break;
+     if (i == n_seen && n_seen < 512) { seen[n_seen] = nid; hits[n_seen] = 0; n_seen++; }
+     uint32_t count = (i < 512) ? ++hits[i] : 0;
+     (void)count;
++    { static long long s_last = 0; static int s_atexit = 0;
++      const long long now = (long long)time(NULL);
++      if (!s_atexit) { s_atexit = 1; atexit(ps3_hle_unresolved_flush); }
++      if (count == 1 || now - s_last >= 5) { s_last = now; ps3_hle_unresolved_flush(); } }
+     if (count == 1) {
+         fprintf(stderr, "[hle] UNRESOLVED NID 0x%08X -> faking %s "
+                         "(unregistered import%s)\n",
+@@ -396,6 +444,7 @@ extern "C" void ps3_hle_call(uint32_t nid, ppu_context* ctx)
+     /* Guest-PC breadcrumb for the sampling profiler (see lv2_syscall). */
+     ppu_prof_stamp(ctx, ppu_prof_resolve_host(__builtin_return_address(0)));
+     g_last_hle_nid = nid;
++    { uint32_t _p = g_sf_hle_ring_pos++ & 255u; g_sf_hle_ring_nid[_p] = nid; g_sf_hle_ring_lr[_p] = (uint32_t)ctx->lr; }
+     /* Stamp the NAME here too, not only where a handler is found below.
+      *
+      * These are read as a pair -- the watchdog prints "last HLE call = <nid>
+diff --git a/runtime/ppu/ppu_loader.cpp b/runtime/ppu/ppu_loader.cpp
+index 341b710..3fe54f2 100644
+--- a/runtime/ppu/ppu_loader.cpp
++++ b/runtime/ppu/ppu_loader.cpp
+@@ -3361,6 +3361,7 @@ extern "C" void ppu_unlifted_stub(uint64_t addr, ppu_context* ctx)
+ /* The real lv2 syscall table (runtime/syscalls/lv2_register.c). */
+ extern "C" int lv2_try_syscall(ppu_context* ctx);
+ extern "C" int64_t sys_mmapper_allocate_address(ppu_context* ctx);
++extern "C" int64_t sys_memory_get_user_memory_size(ppu_context* ctx);
+ extern "C" int64_t sys_mmapper_search_map_address(uint32_t start, uint32_t size, uint32_t* out);
+ 
+ /* lv2 syscall dispatch: r11 = syscall number, args in r3.. (PPC ABI).
+@@ -3463,10 +3464,11 @@ extern "C" void lv2_syscall(ppu_context* ctx)
+     switch (num) {
+     case 352: {   /* sys_memory_get_user_memory_size(sys_memory_info_t* info)
+                    * info = { u32 total_user_memory; u32 available_user_memory } */
+-        uint32_t info = (uint32_t)ctx->gpr[3];
+-        if (info) { vm_write32(info + 0, 0x10000000u);   /* 256 MB total */
+-                    vm_write32(info + 4, 0x0C000000u); } /* 192 MB available */
+-        ctx->gpr[3] = 0;
++        /* [sf-port] report what sys_memory.c tracks (213 MB total, available =
++         * total - allocated). The fixed 192 MB 'available' made Strikeforce ask
++         * for (192-6) MB after already holding 81 MB -> ENOMEM -> its main heap
++         * stayed empty -> every operator new returned NULL. */
++        ctx->gpr[3] = (uint64_t)sys_memory_get_user_memory_size(ctx);
+         return;
+     }
+     case 330: {   /* sys_mmapper_allocate_address(u64 size, u64 flags,
+diff --git a/runtime/spu/spu_channels.c b/runtime/spu/spu_channels.c
+index 623f285..df5cb9b 100644
+--- a/runtime/spu/spu_channels.c
++++ b/runtime/spu/spu_channels.c
+@@ -91,6 +91,10 @@ static uint64_t spu_host_ns(void)
+  * released. cellSpurs sets it so a PPU blocked in cellSpursEventFlagWait wakes
+  * when a task sets the flag, instead of on its next 2 ms poll. */
+ void (*g_spu_line_commit_hook)(uint32_t line) = 0;
++/* SPURS_CLOTHV2=1 (1775): log-only hooks set by port strikeforce_lfqueue.inc; NULL (no-op) otherwise. */
++void (*g_sf_clothv2_line_hook)(uint32_t line) = 0;
++void (*g_sf_clothv2_put_hook)(int image_id, uint32_t cmd, uint32_t lsa, uint32_t eah, uint32_t eal, uint32_t size, const uint8_t* ls) = 0;
++void (*g_sf_clothv2_wait_hook)(uint32_t ts, uint32_t tid, uint32_t wobj, const uint8_t* ls) = 0;
+ /* spu_workload.c: wakes tasks parked in WAIT_SIGNAL on that line's taskset. */
+ void spu_taskset_line_committed(uint32_t line);
+ /* SPU_LS_WATCH=0x1BE80[,0x927D80...]: watch up to 4 16-byte LS lines (reads
+@@ -619,6 +623,12 @@ static int spu_mfc_atomic(spu_context* ctx, uint32_t cmd)
+                       int v = e ? atoi(e) : 0; s_at = e ? (v > 1 ? v : 40) : 0; }
+       if (s_at) { static int _a=0; if (PS3_LOG_FIRST(_a, s_at))
+         fprintf(stderr, "[atom] cmd=0x%02X ea=0x%08X (img=%d)\n", cmd, ea, ctx->image_id); } }
++    /* [sf] SPU_ATOM_IMG=<image id>: log the first 80 atomics of that image (ea, pc, 0x40 bytes of the line). */
++    { static int s_ai = -2; if (s_ai == -2) { const char* e = getenv("SPU_ATOM_IMG"); s_ai = e ? atoi(e) : -1; }
++      if (s_ai >= 0 && ctx->image_id == s_ai && mfc_ea_range_committed(ea, 128)) { static volatile long _n = 0; if (_n++ < 80) {
++        const uint8_t* m = vm_base + ea; char b[512]; int p = 0;
++        for (int i = 0; i < 0x80; i += 4) p += snprintf(b + p, sizeof b - p, "%08X ", ((uint32_t)m[i]<<24)|((uint32_t)m[i+1]<<16)|((uint32_t)m[i+2]<<8)|m[i+3]);
++        fprintf(stderr, "[sf-aimg] img=%d cmd=0x%02X ea=0x%08X eal=0x%08X lsa=0x%05X pc=0x%05X lr=0x%05X RAM=%s\n", ctx->image_id, cmd, ea, ctx->mfc_eal, ctx->mfc_lsa, (uint32_t)ctx->pc & SPU_LS_MASK, ctx->gpr[0]._u32[0], b); fflush(stderr); } } }
+     /* cri task (img22) atomic on the taskset: dump the loaded bitset line so we can
+      * see if the task reads MY taskset (0x4005E000) with my READY bit, or elsewhere. */
+     { static int s_ct=-1; if(s_ct<0) s_ct=getenv("SPU_ATOMTRACE")?1:0;
+@@ -943,6 +953,7 @@ static int spu_mfc_atomic(spu_context* ctx, uint32_t cmd)
+         if (ctx->atomic_stat == 0) {
+             spu_taskset_line_committed(ea & ~127u);
+             if (g_spu_line_commit_hook) g_spu_line_commit_hook(ea & ~127u);
++            if (g_sf_clothv2_line_hook) g_sf_clothv2_line_hook(ea & ~127u);   /* SPURS_CLOTHV2 log-only */
+         }
+         return 1;
+ 
+@@ -963,6 +974,7 @@ static int spu_mfc_atomic(spu_context* ctx, uint32_t cmd)
+         spu_lockline_unlock();
+         spu_taskset_line_committed(ea & ~127u);
+         if (g_spu_line_commit_hook) g_spu_line_commit_hook(ea & ~127u);
++        if (g_sf_clothv2_line_hook) g_sf_clothv2_line_hook(ea & ~127u);   /* SPURS_CLOTHV2 log-only */
+         return 1;
+ 
+     default:
+@@ -987,6 +999,216 @@ static int channel_is_mfc(uint32_t ch)
+ /* ===========================================================================
+  * Channel write
+  * ===========================================================================*/
++/* SPU_PUTINPUTS=1 (log-only, no behaviour change): when mixer image
++ * 391227015 issues the 4KB PUT at pc 0x0A70C or 0x0A3A0, dump the LS
++ * descriptor words that form EA/size, the first 32 bytes at the PUT LSA,
++ * and the last GET/list-element that filled those LS ranges. */
++#define PUTINPUTS_MIXER_IMG  391227015
++#define PUTINPUTS_RNG_LO     0x2F280u
++#define PUTINPUTS_RNG_HI     0x2F430u
++#define PUTINPUTS_TAB_LO     0x3C9C0u
++#define PUTINPUTS_TAB_HI     0x3C9D0u
++#define PUTINPUTS_SLOTS      64
++
++typedef struct {
++    int      valid;
++    int      image_id;
++    uint32_t pc, cmd, lsa, size;
++    uint64_t ea;
++    uint32_t words[4];   /* first 16 bytes at the GET LSA, guest BE */
++} putinputs_last_get;
++
++typedef struct {
++    const spu_context* ctx;
++    putinputs_last_get rng;  /* last GET covering 0x2F280..0x2F430 */
++    putinputs_last_get tab;  /* last GET covering 0x3C9C0 */
++} putinputs_slot;
++
++static putinputs_slot s_putinputs_slots[PUTINPUTS_SLOTS];
++static atomic_int s_putinputs_lock;
++
++static int putinputs_on(void)
++{
++    static int s = -1;
++    if (s < 0) {
++        const char* e = getenv("SPU_PUTINPUTS");
++        s = (e && *e && *e != '0') ? 1 : 0;
++    }
++    return s;
++}
++
++static void putinputs_lock(void)
++{
++    int z = 0;
++    while (!atomic_compare_exchange_weak(&s_putinputs_lock, &z, 1))
++        z = 0;
++}
++
++static void putinputs_unlock(void)
++{
++    atomic_store(&s_putinputs_lock, 0);
++}
++
++static int putinputs_overlap(uint32_t a0, uint32_t a1, uint32_t b0, uint32_t b1)
++{
++    return a0 < b1 && b0 < a1;
++}
++
++static void putinputs_fill_words(const spu_context* ctx, uint32_t lsa, uint32_t* w, int n)
++{
++    int i;
++    for (i = 0; i < n; i++)
++        w[i] = spu_ls_read32(ctx, lsa + (uint32_t)i * 4u);
++}
++
++static void putinputs_dump_bytes(FILE* f, const spu_context* ctx, uint32_t lsa, int nbytes)
++{
++    int i;
++    for (i = 0; i < nbytes; i += 4) {
++        if (i) fputc(' ', f);
++        fprintf(f, "%08X", spu_ls_read32(ctx, lsa + (uint32_t)i));
++    }
++}
++
++static void putinputs_record_one(putinputs_last_get* rec, const spu_context* ctx,
++                                 uint32_t lsa, uint64_t ea, uint32_t size, uint32_t cmd)
++{
++    rec->valid = 1;
++    rec->image_id = ctx->image_id;
++    rec->pc = (uint32_t)ctx->pc & SPU_LS_MASK;
++    rec->cmd = cmd;
++    rec->lsa = lsa & SPU_LS_MASK;
++    rec->size = size;
++    rec->ea = ea;
++    putinputs_fill_words(ctx, rec->lsa, rec->words, 4);
++}
++
++/* After a completed GET (or list element), remember it if its LSA range
++ * covers the mixer-PUT descriptor words. */
++static void putinputs_note_get(spu_context* ctx, uint32_t lsa, uint64_t ea,
++                               uint32_t size, uint32_t cmd)
++{
++    uint32_t lo = lsa & SPU_LS_MASK;
++    uint32_t hi = lo + size;
++    int hit_rng = putinputs_overlap(lo, hi, PUTINPUTS_RNG_LO, PUTINPUTS_RNG_HI);
++    int hit_tab = putinputs_overlap(lo, hi, PUTINPUTS_TAB_LO, PUTINPUTS_TAB_HI);
++    putinputs_slot* sl;
++    int i, empty = -1;
++    if (!size || (!hit_rng && !hit_tab))
++        return;
++    putinputs_lock();
++    sl = 0;
++    for (i = 0; i < PUTINPUTS_SLOTS; i++) {
++        if (s_putinputs_slots[i].ctx == ctx) { sl = &s_putinputs_slots[i]; break; }
++        if (empty < 0 && s_putinputs_slots[i].ctx == 0) empty = i;
++    }
++    if (!sl) {
++        sl = &s_putinputs_slots[empty >= 0 ? empty : (PUTINPUTS_SLOTS - 1)];
++        sl->ctx = ctx;
++        sl->rng.valid = 0;
++        sl->tab.valid = 0;
++    }
++    if (hit_rng) putinputs_record_one(&sl->rng, ctx, lsa, ea, size, cmd);
++    if (hit_tab) putinputs_record_one(&sl->tab, ctx, lsa, ea, size, cmd);
++    putinputs_unlock();
++}
++
++/* Walk a just-completed list the same way mfc_run_list advances dest LSA. */
++static void putinputs_note_list(spu_context* ctx, uint32_t cmd)
++{
++    uint32_t list_lsa = ctx->mfc_eal & SPU_LS_MASK;
++    uint32_t dest_lsa = ctx->mfc_lsa;
++    uint32_t n, i, ea_hi;
++    uint32_t base_cmd = cmd & ~0x04u;
++    if (!mfc_is_get(base_cmd))
++        return;
++    n = ctx->mfc_size / 8u;
++    if (n > 2048u) n = 2048u;
++    ea_hi = ctx->mfc_eah;
++    for (i = 0; i < n; i++) {
++        uint32_t el = (list_lsa + i * 8u) & SPU_LS_MASK;
++        uint32_t size_and_flags = spu_ls_read32(ctx, el);
++        uint32_t eal = spu_ls_read32(ctx, el + 4);
++        uint32_t xfer_size = size_and_flags & 0x7FFFu;
++        uint64_t ea = ((uint64_t)ea_hi << 32) | eal;
++        if (xfer_size) {
++            uint32_t transfer_lsa = (dest_lsa & ~15u) | (eal & 15u);
++            putinputs_note_get(ctx, transfer_lsa, ea, xfer_size, base_cmd);
++            dest_lsa = (dest_lsa & ~15u) + ((xfer_size + 15u) & ~15u);
++        }
++        if ((size_and_flags >> 31) & 1)
++            break; /* remaining elements did not run; list is parked */
++    }
++}
++
++static void putinputs_print_last(const char* label, const putinputs_last_get* rec)
++{
++    if (!rec || !rec->valid) {
++        fprintf(stderr, "[putinputs] last_get %s: none\n", label);
++        return;
++    }
++    fprintf(stderr,
++            "[putinputs] last_get %s: img=%d pc=0x%05X cmd=0x%02X ea=0x%08X eah=0x%08X "
++            "lsa=0x%05X size=%u words=%08X %08X %08X %08X\n",
++            label, rec->image_id, rec->pc, rec->cmd & 0xFFu,
++            (uint32_t)rec->ea, (uint32_t)(rec->ea >> 32),
++            rec->lsa, rec->size,
++            rec->words[0], rec->words[1], rec->words[2], rec->words[3]);
++}
++
++static void putinputs_after_cmd(spu_context* ctx, uint32_t cmd)
++{
++    uint32_t pc, lsa, size;
++    uint64_t ea;
++    putinputs_slot local;
++    putinputs_slot* sl;
++    int i;
++    if (!putinputs_on())
++        return;
++    if (mfc_is_list(cmd))
++        putinputs_note_list(ctx, cmd);
++    else if (mfc_is_get(cmd))
++        putinputs_note_get(ctx, ctx->mfc_lsa,
++                           ((uint64_t)ctx->mfc_eah << 32) | ctx->mfc_eal,
++                           ctx->mfc_size, cmd);
++
++    if (ctx->image_id != PUTINPUTS_MIXER_IMG)
++        return;
++    pc = (uint32_t)ctx->pc & SPU_LS_MASK;
++    if (pc != 0x0A70Cu && pc != 0x0A3A0u)
++        return;
++
++    lsa = ctx->mfc_lsa;
++    size = ctx->mfc_size;
++    ea = ((uint64_t)ctx->mfc_eah << 32) | ctx->mfc_eal;
++    fprintf(stderr,
++            "[putinputs] img=%d pc=0x%05X cmd=0x%02X lsa=0x%05X ea=0x%08X eah=0x%08X size=%u\n",
++            ctx->image_id, pc, cmd & 0xFFu, lsa & SPU_LS_MASK,
++            (uint32_t)ea, ctx->mfc_eah, size);
++    fprintf(stderr, "[putinputs] LS[0x2F280] 16B=");
++    putinputs_dump_bytes(stderr, ctx, 0x2F280u, 16);
++    fprintf(stderr, "\n[putinputs] LS[0x2F310] 16B=");
++    putinputs_dump_bytes(stderr, ctx, 0x2F310u, 16);
++    fprintf(stderr, "\n[putinputs] LS[0x2F420] 16B=");
++    putinputs_dump_bytes(stderr, ctx, 0x2F420u, 16);
++    fprintf(stderr, "\n[putinputs] LS[0x3C9C0] 16B=");
++    putinputs_dump_bytes(stderr, ctx, 0x3C9C0u, 16);
++    fprintf(stderr, "\n[putinputs] LS[lsa=0x%05X] first32=", lsa & SPU_LS_MASK);
++    putinputs_dump_bytes(stderr, ctx, lsa, 32);
++    fputc('\n', stderr);
++
++    sl = 0;
++    putinputs_lock();
++    for (i = 0; i < PUTINPUTS_SLOTS; i++)
++        if (s_putinputs_slots[i].ctx == ctx) { sl = &s_putinputs_slots[i]; break; }
++    if (sl) local = *sl;
++    else { local.rng.valid = 0; local.tab.valid = 0; }
++    putinputs_unlock();
++    putinputs_print_last("0x2F280..0x2F430", &local.rng);
++    putinputs_print_last("0x3C9C0", &local.tab);
++    fflush(stderr);
++}
++
+ void spu_wrch(spu_context* ctx, uint32_t channel, u128 value)
+ {
+     /* SPU_CHHIST=1: which channels a job actually touches, and how often. A
+@@ -1021,6 +1243,10 @@ void spu_wrch(spu_context* ctx, uint32_t channel, u128 value)
+         if (channel == MFC_Cmd && spu_mfc_atomic(ctx, v))
+             return;
+         mfc_channel_write(mfc_for(ctx), ctx, channel, v);
++        if (channel == MFC_Cmd)
++            putinputs_after_cmd(ctx, v);
++        if (channel == MFC_Cmd && g_sf_clothv2_put_hook)   /* SPURS_CLOTHV2 log-only (after the synchronous DMA) */
++            g_sf_clothv2_put_hook(ctx->image_id, v, ctx->mfc_lsa, ctx->mfc_eah, ctx->mfc_eal, ctx->mfc_size, ctx->ls);
+         /* MFC tag-status-update EVENT producer (channel-stall milestone). Our
+          * DMA completes synchronously, so the instant the program arms tag
+          * notification (MFC_WrTagUpdate with a non-zero mode = any/all), the
+@@ -2437,6 +2663,7 @@ void spu_spurs_taskset_syscall(spu_context* ctx)   /* non-static: also called by
+               }
+           } }
+ 
++        if (g_sf_clothv2_wait_hook) g_sf_clothv2_wait_hook(ts, tid, wobj, ctx->ls);   /* SPURS_CLOTHV2 log-only */
+         if (ts) {
+             extern int spu_taskset_wait_signal(uint32_t, uint32_t);
+             /* Park = OS-level wait on this SPU's host thread. Under the lockstep
+diff --git a/runtime/spu/spu_interp.c b/runtime/spu/spu_interp.c
+index 1d37e05..1c52e85 100644
+--- a/runtime/spu/spu_interp.c
++++ b/runtime/spu/spu_interp.c
+@@ -338,6 +338,25 @@ static int spu_step(spu_context* ctx) {
+                 : (d.op==SPU_hgt||d.op==SPU_hgti)   ? ((int32_t)a > (int32_t)rhs)
+                 :                                     (a > rhs);      /* hlgt/hlgti */
+         if (hit) { extern void spu_trace_dump(uint32_t); spu_trace_dump(pc);
++                   /* SPU_CALLTRACE diagnostic (read-only): registers and the
++                    * LS block at r89 at the moment of a conditional halt. */
++                   if (getenv("SPU_CALLTRACE")) {
++                       uint32_t b89 = ctx->gpr[89]._u32[0] & SPU_LS_MASK;
++                       fprintf(stderr, "[SPU-HALT] img=%d pc=0x%05X r7=%08X r89=%08X r92=%08X r93=%08X %08X r100=%08X\n",
++                               ctx->image_id, pc, ctx->gpr[7]._u32[0], ctx->gpr[89]._u32[0],
++                               ctx->gpr[92]._u32[0], ctx->gpr[93]._u32[0], ctx->gpr[93]._u32[1],
++                               ctx->gpr[100]._u32[0]);
++                       for (uint32_t o = 0; o < 0x120; o += 32) {
++                           fprintf(stderr, "[SPU-HALT]  ls[0x%05X]:", (b89 + o) & SPU_LS_MASK);
++                           for (uint32_t k = 0; k < 32; k += 4) {
++                               uint32_t a0 = (b89 + o + k) & SPU_LS_MASK;
++                               fprintf(stderr, " %02X%02X%02X%02X", ctx->ls[a0], ctx->ls[(a0+1)&SPU_LS_MASK],
++                                       ctx->ls[(a0+2)&SPU_LS_MASK], ctx->ls[(a0+3)&SPU_LS_MASK]);
++                           }
++                           fprintf(stderr, "\n");
++                       }
++                       fflush(stderr);
++                   }
+                    ctx->pc = pc; ctx->stop_code = 0x1000; ctx->status = SPU_STATUS_STOPPED_BY_HALT; return 1; }
+         break; }
+     /* A word no table claims stops here, with the stopping pc at the word. So do
+@@ -479,8 +498,12 @@ uint32_t spu_interp_run_until(spu_context* ctx, uint32_t start_lsa, uint32_t sto
+         if (ctx->pc == 0xA70u) {
+             uint32_t sc = ((uint32_t)ctx->ls[0x27C4]<<24)|((uint32_t)ctx->ls[0x27C5]<<16)
+                         | ((uint32_t)ctx->ls[0x27C6]<<8) | ctx->ls[0x27C7];
+-            if (ctx->image_id == 22 || (ctx->policy_mode && sc == 0xA70u)) {
++            if (ctx->image_id == 22 || (ctx->policy_mode && sc == 0xA70u) ||
++                /* [sf] standalone task run whole by SPU_INTERP_MISS (img 9000+) */
++                (ctx->image_id >= 9000 && ctx->image_id < 9032 && sc == 0xA70u)) {
+                 extern void spu_spurs_taskset_syscall(spu_context*);
++                { static int _sl=-1; static volatile long _sn=0; if(_sl<0){const char*e=getenv("SF_INTERP_PCLOG");_sl=e?atoi(e):0;}
++                  if (_sl && ctx->image_id==_sl && _sn++ < 200) { fprintf(stderr,"[sf-isc] img=%d syscall r3=%08X r4=%08X %08X lr=0x%05X\n",ctx->image_id,ctx->gpr[3]._u32[0],ctx->gpr[4]._u32[0],ctx->gpr[4]._u32[1],ctx->gpr[0]._u32[0]); fflush(stderr);} }
+                 int _save = ctx->image_id; ctx->image_id = 22;
+                 spu_spurs_taskset_syscall(ctx);
+                 ctx->image_id = _save;
+@@ -495,6 +518,8 @@ uint32_t spu_interp_run_until(spu_context* ctx, uint32_t start_lsa, uint32_t sto
+         /* ponytail: pc-only match; a recursive call through the same site would stop early -- compare r1 too if one shows up. */
+         if (ctx->image_id >= 0 && ((stop_lsa && ctx->pc == stop_lsa) || spu_lifted_lookup(ctx, ctx->pc))) { g_spu_interp_steps = steps; g_spu_interp_last_pc = ctx->pc; return ctx->pc; }  /* rejoin fast path */
+         g_spu_interp_last_pc = ctx->pc;
++        { static int _pl=-1; if(_pl<0){const char*e=getenv("SF_INTERP_PCLOG");_pl=e?atoi(e):0;}
++          if (_pl && ctx->image_id==_pl) { static volatile long long _pn=0; long long _k=++_pn; if ((_k & 0xFFFFFF)==0 && _k < (1LL<<31)) { fprintf(stderr,"[sf-ipc] img=%d steps=%lld pc=0x%05X lr=0x%05X r3=%08X\n",ctx->image_id,_k,ctx->pc,ctx->gpr[0]._u32[0],ctx->gpr[3]._u32[0]); fflush(stderr);} } }
+         if (_g1>0) {
+             int inr = (ctx->pc >= 0x26E80u && ctx->pc < 0x26F14u);
+             if (inr) { _g1in = 1; }
+diff --git a/runtime/spu/spu_lifted_job.h b/runtime/spu/spu_lifted_job.h
+index 499f3a6..7bfac82 100644
+--- a/runtime/spu/spu_lifted_job.h
++++ b/runtime/spu/spu_lifted_job.h
+@@ -291,6 +291,16 @@ static inline int32_t spu_run_lifted_job_abi(spu_lifted_entry_fn entry,
+             ctx.gpr[4]._u32[3] = spurs_lo;     /* spurs lo = CellSpurs EA */
+         }
+     }
++    {   /* [sf] SF_R3LOG=1: one line per lifted task entry -- which r3 path and the 4 words */
++        const char* _r3l = getenv("SF_R3LOG");
++        if (_r3l && spurs_task_abi) {
++            const char* _path = r3_override ? "override" : (image_id == 22 ? "cri22" : (taskset_ctx ? "taskset_ctx" : "fallback"));
++            fprintf(stderr, "[sf-r3] image=%d path=%s args_ea=0x%08X r3=%08X %08X %08X %08X LS2780=%08X %08X %08X %08X\n",
++                    image_id, _path, args_ea, ctx.gpr[3]._u32[0], ctx.gpr[3]._u32[1], ctx.gpr[3]._u32[2], ctx.gpr[3]._u32[3],
++                    _LB(0x2780), _LB(0x2784), _LB(0x2788), _LB(0x278C));
++            fflush(stderr);
++        }
++    }
+     #undef _LB
+     if (taskset_ctx && getenv("SPURS_TASKSET_TRACE")) {
+         fprintf(stderr, "[taskset] run image=%d r3=%08X %08X %08X %08X "
+diff --git a/runtime/spu/spu_workload.c b/runtime/spu/spu_workload.c
+index d884d0e..7f321ae 100644
+--- a/runtime/spu/spu_workload.c
++++ b/runtime/spu/spu_workload.c
+@@ -1603,6 +1603,50 @@ int spu_taskset_wait_signal(uint32_t taskset_ea, uint32_t taskId)
+     return 0;
+ }
+ 
++/* [sf] SPU_INTERP_MISS=1: an async task whose image has no lift is not
++ * dropped but run whole through the SPU interpreter (spu_interp_run from the
++ * ELF entry). Strikeforce's stage loader dispatches such a task (size 117052)
++ * and waits on it forever on "Now Loading" otherwise. Slower than a lift, but
++ * real execution; a lift registered later takes precedence automatically. */
++#include "spu_interp.h"
++#define SF_IMISS_BASE 9000
++#define SF_IMISS_MAX  32
++static uint64_t s_imiss_fp[SF_IMISS_MAX];
++static uint32_t s_imiss_entry[SF_IMISS_MAX];
++static unsigned s_imiss_n;
++static void sf_interp_miss_entry(spu_context* ctx)
++{
++    const int k = ctx->image_id - SF_IMISS_BASE;
++    const uint32_t entry = (k >= 0 && k < SF_IMISS_MAX) ? s_imiss_entry[k] : 0;
++    uint32_t code = spu_interp_run(ctx, entry);
++    static int n = 0;
++    if (PS3_LOG_FIRST(n, 16))
++        fprintf(stderr, "[sf-spu] interpreted task img=%d entry=0x%05X stopped code=0x%X pc=0x%05X\n",
++                ctx->image_id, entry, code, ctx->pc);
++}
++static int sf_interp_miss_lookup(const uint8_t* image, uint32_t size, uint64_t fp,
++                                 spu_lifted_entry_fn* fn, int* image_id)
++{
++    if (!ps3_env_once("SPU_INTERP_MISS")) return 0;
++    if (size < 0x34 || image[0] != 0x7F || image[1] != 'E') return 0;
++    static volatile LONG lock;
++    while (InterlockedExchange(&lock, 1)) Sleep(0);
++    unsigned k = 0;
++    for (; k < s_imiss_n; k++) if (s_imiss_fp[k] == fp) break;
++    if (k == s_imiss_n && s_imiss_n < SF_IMISS_MAX) {
++        s_imiss_fp[k] = fp;
++        s_imiss_entry[k] = ((uint32_t)image[0x18] << 24) | ((uint32_t)image[0x19] << 16) |
++                           ((uint32_t)image[0x1A] << 8) | image[0x1B];
++        s_imiss_n++;
++        fprintf(stderr, "[sf-spu] SPU_INTERP_MISS: fp=0x%016llX size=%u entry=0x%05X -> interpreter (img=%d)\n",
++                (unsigned long long)fp, size, s_imiss_entry[k], SF_IMISS_BASE + (int)k);
++    }
++    InterlockedExchange(&lock, 0);
++    if (k >= SF_IMISS_MAX) return 0;
++    *fn = sf_interp_miss_entry; *image_id = SF_IMISS_BASE + (int)k;
++    return 1;
++}
++
+ int spu_workload_dispatch_async(const uint8_t* image, uint32_t image_size,
+                                 uint32_t args_ea)
+ {
+@@ -1613,6 +1657,13 @@ int spu_workload_dispatch_async(const uint8_t* image, uint32_t image_size,
+     int image_id = 0;
+     for (unsigned i = 0; i < s_registry_count; i++)
+         if (s_registry[i].fp == fp) { fn = s_registry[i].fn; image_id = s_registry[i].image_id; break; }
++    /* [sf] SPU_FORCE_INTERP_IMG=<id>[,<id>..]: A/B test -- ignore the lift of these
++     * image ids so the task runs whole through the interpreter (needs SPU_INTERP_MISS=1). */
++    if (fn) { const char* _fi = ps3_env_once("SPU_FORCE_INTERP_IMG");
++        for (const char* _p = _fi; _p && *_p; ) { char* _e; long _v = strtol(_p, &_e, 10);
++            if (_e == _p) break;
++            if (_v == image_id) { fprintf(stderr, "[sf-spu] SPU_FORCE_INTERP_IMG: image %d -> interpreter\n", image_id); fn = NULL; break; }
++            if (*_e != ',') break; _p = _e + 1; } }
+     if (!fn) {
+         /* SPU_DUMP_MISS also applies here. The sync path has written the
+          * unrecognised image out for a while and the async path did not, so a
+@@ -1635,10 +1686,12 @@ int spu_workload_dispatch_async(const uint8_t* image, uint32_t image_size,
+                       fprintf(stderr, "[spu_workload] wrote %s\n", _path); }
+               }
+           } }
++        if (!sf_interp_miss_lookup(image, image_size, fp, &fn, &image_id)) {
+         fprintf(stderr, "[spu_workload] async dispatch MISS fp=0x%016llX size=%u\n",
+                 (unsigned long long)fp, image_size);
+         spu_workload_report_miss("async task", fp, image_size, args_ea);
+         return 0;
++        }
+     }
+ 
+     spu_async_job* j = (spu_async_job*)malloc(sizeof(*j));
+diff --git a/third_party/at3_standalone/at3_bridge.cpp b/third_party/at3_standalone/at3_bridge.cpp
+index 519a0dd..9bd79ae 100644
+--- a/third_party/at3_standalone/at3_bridge.cpp
++++ b/third_party/at3_standalone/at3_bridge.cpp
+@@ -5,9 +5,10 @@
+ extern "C" void* at3p_open(int channels, int* block_align) { return atrac3p_alloc(channels, block_align); }
+ extern "C" void  at3p_close(void* dec) { atrac3p_free((ATRAC3PContext*)dec); }
+ extern "C" void  at3p_flush(void* dec) { atrac3p_flush_buffers((ATRAC3PContext*)dec); }
+-extern "C" int   at3p_decode(void* dec, float* left, float* right, int* samples,
++extern "C" int   at3p_decode(void* dec, float** planes, int* samples,
+                              const uint8_t* frame, int frame_bytes)
+ {
+-    float* out[2] = { left, right };
+-    return atrac3p_decode_frame((ATRAC3PContext*)dec, out, samples, frame, frame_bytes);
++    /* atrac3p_decode_frame is typed float*[2] but indexes all configured
++     * channels (up to 8). The [2] decays to float** so this is safe. */
++    return atrac3p_decode_frame((ATRAC3PContext*)dec, planes, samples, frame, frame_bytes);
+ }
+diff --git a/third_party/at3_standalone/at3_bridge.h b/third_party/at3_standalone/at3_bridge.h
+index fa1d8e3..babc046 100644
+--- a/third_party/at3_standalone/at3_bridge.h
++++ b/third_party/at3_standalone/at3_bridge.h
+@@ -10,7 +10,9 @@ void  at3p_close(void* dec);
+ void  at3p_flush(void* dec);
+ /* Decodes one frame into planar float (right unused for mono). Returns bytes
+  * consumed or < 0 on error; *samples gets the per-channel count. */
+-int   at3p_decode(void* dec, float* left, float* right, int* samples,
++/* planes[] must have as many entries as the stream's channel count (1..8).
++ * The decoder writes planar float, 2048 samples per channel. */
++int   at3p_decode(void* dec, float** planes, int* samples,
+                   const uint8_t* frame, int frame_bytes);
+ #ifdef __cplusplus
+ }
+diff --git a/third_party/at3_stub/at3_stub.c b/third_party/at3_stub/at3_stub.c
+index c05fb57..861e4e1 100644
+--- a/third_party/at3_stub/at3_stub.c
++++ b/third_party/at3_stub/at3_stub.c
+@@ -7,8 +7,8 @@
+ void* at3p_open(int channels, int* block_align) { (void)channels; (void)block_align; return NULL; }
+ void  at3p_close(void* dec) { (void)dec; }
+ void  at3p_flush(void* dec) { (void)dec; }
+-int   at3p_decode(void* dec, float* left, float* right, int* samples, const uint8_t* frame, int frame_bytes)
++int   at3p_decode(void* dec, float** planes, int* samples, const uint8_t* frame, int frame_bytes)
+ {
+-    (void)dec; (void)left; (void)right; (void)samples; (void)frame; (void)frame_bytes;
++    (void)dec; (void)planes; (void)samples; (void)frame; (void)frame_bytes;
+     return -1;
+ }
+diff --git a/tools/find_spu_functions.py b/tools/find_spu_functions.py
+index af16afd..7956775 100644
+--- a/tools/find_spu_functions.py
++++ b/tools/find_spu_functions.py
+@@ -334,7 +334,10 @@ def collect_jump_table_targets(insns, code, code_start, code_end,
+     terminates the table); bases yielding fewer than 2 entries are ignored.
+     """
+     del window                       # kept in the signature for compatibility
+-    valid_starts = {ins.addr for ins in insns}
++    # A VALID start decodes as an instruction: an undecodable word (`.word`,
++    # data in .text) is never a code address, so it neither seeds nor extends
++    # a table (2026-12-02, see decodes()).
++    valid_starts = {ins.addr for ins in insns if decodes(ins)}
+     targets = set()
+     seen_bases = set()
+     for ins in insns:
+@@ -406,7 +409,7 @@ def collect_ila_continuation_targets(insns, code_start, code_end):
+     scan above: a false positive only adds an entry point at a valid
+     instruction boundary; a false negative loses an entire code region.
+     """
+-    valid_starts = {ins.addr for ins in insns}
++    valid_starts = {ins.addr for ins in insns if decodes(ins)}
+     targets = set()
+     ilhu_val = {}                     # reg -> pending high halfword
+     for ins in insns:
+@@ -580,8 +583,25 @@ def is_return(ins):
+     return ops == ["$r0"]
+ 
+ 
++def decodes(ins):
++    """True when the word decodes as an SPU instruction.
++
++    `.word` is the disassembler's name for a word that is NO instruction: data
++    the linker put inside .text -- a job header ("BIN2", 0xA5A5A5A5 fill,
++    "JOBCRT Ver13"), strings ("_exit() is not implemented"), constant pools. On
++    hardware executing one stops the SPU, so no code path runs through it. The
++    seed collectors used to count every 4-aligned word as an "instruction
++    boundary"; an `ila` loading a STRING address then seeded a "function" at
++    the string and the lifter disassembled it as code (Samurai Warriors 3 Z,
++    SPU e5ce16a70a3d: 31 `.word` items, the whole program left unregistered).
++    """
++    return ins.mnemonic != ".word"
++
++
+ def find_end(start, insns_by_addr, sorted_starts, code_end):
+-    """Walk forward from `start` until a terminator or the next function."""
++    """Walk forward from `start` until a terminator, the next function, or the
++    first undecodable word (data: a function never runs into it, so its extent
++    ends before it; a seed that IS such a word yields no function)."""
+     # Index of next function start
+     i = 0
+     while i < len(sorted_starts) and sorted_starts[i] <= start:
+@@ -593,6 +613,8 @@ def find_end(start, insns_by_addr, sorted_starts, code_end):
+         ins = insns_by_addr.get(pc)
+         if ins is None:
+             break
++        if not decodes(ins):
++            return pc
+         if is_return(ins):
+             return pc + 4
+         if ins.mnemonic in _TERMINATORS_NO_FALLTHROUGH and not is_resuming_stop(ins):
+@@ -628,6 +650,10 @@ def detect_functions(buf, base_override=None, verbose=True, raw=False):
+     base = base_override if base_override is not None else text_va
+     insns = disassemble_spu(code, base_addr=base)
+     insns_by_addr = {ins.addr: ins for ins in insns}
++    # Words that decode as instructions: the only possible function entries
++    # for the heuristic seeds below (decodes()). The ELF entry and symbols
++    # stay authoritative.
++    code_by_addr = {a: i for a, i in insns_by_addr.items() if decodes(i)}
+     code_start = base
+     code_end   = base + len(code)
+ 
+@@ -645,21 +671,21 @@ def detect_functions(buf, base_override=None, verbose=True, raw=False):
+             if s["size"] > 0:
+                 sized_funcs.append((s["addr"], s["addr"] + s["size"]))
+     for t in collect_branch_targets(insns):
+-        if code_start <= t < code_end:
++        if code_start <= t < code_end and t in code_by_addr:
+             seed_starts.add(t)
+     # Link-register resume addresses (`il`/`ila $r0, <code>` + a plain branch to
+     # a stub that returns via `bi $r0`). Require the target to be 4-byte aligned
+     # AND to decode as an instruction, so a scratch use of $r0 that happens to
+     # hold a small constant cannot seed a bogus function.
+     fptr_targets = collect_function_pointer_tables(
+-        buf, elf["phs"], code_start, code_end, insns_by_addr)
++        buf, elf["phs"], code_start, code_end, code_by_addr)
+     for t in (collect_link_register_targets(insns)
+               | collect_computed_branch_targets(insns)
+               | collect_jump_table_targets(insns, code, code_start, code_end)
+               | collect_ila_continuation_targets(insns, code_start, code_end)
+               | collect_duff_targets(insns, code_start, code_end)
+               | fptr_targets):
+-        if code_start <= t < code_end and (t & 3) == 0 and t in insns_by_addr:
++        if code_start <= t < code_end and (t & 3) == 0 and t in code_by_addr:
+             seed_starts.add(t)
+     if fptr_targets and verbose:
+         print(f"  {len(fptr_targets)} data function-pointer-table target(s): "
+diff --git a/tools/ppu_lifter.py b/tools/ppu_lifter.py
+index 6a6d9d9..68d762a 100644
+--- a/tools/ppu_lifter.py
++++ b/tools/ppu_lifter.py
+@@ -4270,14 +4270,18 @@ class PPULifter:
+         """Write `text` to `path` only when the content differs, so an
+         unchanged file keeps its mtime and the build leaves its object alone.
+         Returns True when the file was written."""
++        # Explicit UTF-8 both ways (SAUD 2026-12-02): the default encoding follows the
++        # interpreter's mode (cp1252 locale vs UTF-8 mode), so a file written by one
++        # run raised UnicodeDecodeError on byte 0x97 (a cp1252 dash) in the next run and
++        # aborted the whole lift. A file that cannot be read back is simply rewritten.
+         try:
+-            with open(path, "r") as f:
++            with open(path, "r", encoding="utf-8") as f:
+                 if f.read() == text:
+                     return False
+-        except OSError:
++        except (OSError, UnicodeDecodeError):
+             pass
+         tmp = path + ".tmp"
+-        with open(tmp, "w") as f:
++        with open(tmp, "w", encoding="utf-8") as f:
+             f.write(text)
+         os.replace(tmp, path)
+         return True
+@@ -4790,12 +4794,36 @@ def discover_jump_tables(all_insns, read_u32, toc, text_lo, text_hi, func_starts
+             # value. Picking the nearest compare grabbed `cmpwi r7,1` (a case test)
+             # -> count=1 -> only the default case decoded. Over-counting is safe: the
+             # per-entry text-range validation below stops at the first bogus offset.
++            # The bounds check may test a zero-shift COPY or MASK of the raw index
++            # rather than the index register itself (SAUD 2026-12-02, Sengoku Musou 3 Z
++            # func_00322104: `rlwinm r0,r4,0,16,31; cmplwi cr7,r0,0x3B4; ...;
++            # rlwinm r9,r4,2,14,29; lwzx r0,r9,r11`). The compare on r0 never matched
++            # r4, the count fell back to 256, the 949-entry table was cut at 257 and
++            # case 654 (0x325964) became an unresolved indirect call that froze the
++            # battle load. A register whose nearest definition BEFORE the compare is
++            # mr/ext*/clrl*/andi./rlwinm-or-rldicl-with-shift-0 of the raw index
++            # carries the same bound.
++            def _idx_alias(seq, j, reg):
++                if not reg or reg == _raw_idx:
++                    return reg == _raw_idx
++                for w2 in reversed(seq[:j]):
++                    a2 = [x.strip() for x in w2.operands.split(',')]
++                    if not a2 or a2[0] != reg or w2.mnemonic.startswith(('st', 'cmp', 'b')):
++                        continue
++                    if len(a2) >= 2 and a2[1] == _raw_idx:
++                        if w2.mnemonic in ('mr', 'extsw', 'extsh', 'extsb', 'clrlwi', 'clrldi', 'andi.'):
++                            return True
++                        if w2.mnemonic in ('rlwinm', 'rldicl') and len(a2) >= 4 and a2[2] in ('0', '0x0'):
++                            return True
++                    return False            # nearest definition is something else
++                return False
+             count = None
+-            for w in reversed(win):
++            for _j in range(len(win) - 1, -1, -1):
++                w = win[_j]
+                 if w.mnemonic in ('cmplwi', 'cmpwi'):
+                     a = [x.strip() for x in w.operands.split(',')]
+                     _cmp_reg = a[1] if (a and a[0].startswith('cr')) else (a[0] if a else None)
+-                    if _cmp_reg == _raw_idx:
++                    if _cmp_reg == _raw_idx or _idx_alias(win, _j, _cmp_reg):
+                         try:
+                             _c = int(a[-1], 0)
+                         except ValueError:
+@@ -4808,11 +4836,12 @@ def discover_jump_tables(all_insns, read_u32, toc, text_lo, text_hi, func_starts
+             # before its bctr), and the 256 fallback then cut that 292-entry table:
+             # cases 256+ lifted to unresolved indirect calls.
+             if count is None:
+-                for w in reversed(win_cand):
++                for _j in range(len(win_cand) - 1, -1, -1):
++                    w = win_cand[_j]
+                     if w.mnemonic in ('cmplwi', 'cmpwi'):
+                         a = [x.strip() for x in w.operands.split(',')]
+                         _cmp_reg = a[1] if (a and a[0].startswith('cr')) else (a[0] if a else None)
+-                        if _cmp_reg == _raw_idx:
++                        if _cmp_reg == _raw_idx or _idx_alias(win_cand, _j, _cmp_reg):
+                             try:
+                                 _c = int(a[-1], 0)
+                             except ValueError:
+diff --git a/tools/spu_lifter.py b/tools/spu_lifter.py
+index 1602cc7..1dd66b7 100644
+--- a/tools/spu_lifter.py
++++ b/tools/spu_lifter.py
+@@ -605,6 +605,24 @@ class SPULifter:
+                 and end in getattr(self, "func_starts", set())):
+             func.body_lines.append(
+                 f"    {{ SPU_DIRECT(ctx, {self._pc(end)}, {self.prefix}spu_func_{end:08X}); }}")
++        elif (last_insn is not None
++                and last_insn.mnemonic not in _TERMINATORS
++                and end not in getattr(self, "func_starts", set())):
++            # Runs into DATA: the function ends right before an undecodable word,
++            # which is where find_spu_functions stops a function's extent
++            # (decodes(), 2026-12-02). Reaching it means executing data; on
++            # hardware the SPU stops on an invalid instruction, so stop the same
++            # way and say so -- instead of returning to the caller as if the code
++            # had finished. (Never reached by real code: no path runs into data.)
++            if getattr(self, "_by_addr_src", None) is not insns:
++                self._by_addr = {i.addr: i for i in insns}
++                self._by_addr_src = insns
++            nxt = self._by_addr.get(end)
++            if nxt is not None and nxt.mnemonic == ".word":
++                func.body_lines.append(
++                    f"    ctx->pc = {self._pc(end)}; fprintf(stderr, \"[spu] INVALID-OP .word (0x%08X) at LS 0x%05X "
++                    f"img=%d: ran into data, SPU stopped\\n\", 0x{nxt.raw:08X}u, (unsigned)ctx->pc, ctx->image_id); "
++                    f"ctx->status = SPU_STATUS_STOPPED_BY_HALT; spu_halt(ctx); return;")
+ 
+         # Infinite no-op self-loop (the SPU `br .` halt idiom): a function whose
+         # whole body is nops + an unconditional branch back into itself does
+diff --git a/tools/test_ppu_jumptables.py b/tools/test_ppu_jumptables.py
+index 64ed245..51032f9 100644
+--- a/tools/test_ppu_jumptables.py
++++ b/tools/test_ppu_jumptables.py
+@@ -356,6 +356,37 @@ def test_bound_compare_beyond_window():
+           [first + 4 * k for k in range(n)])
+ 
+ 
++def w_rlwinm(ra, rs, sh, mb, me):
++    return (21 << 26) | (rs << 21) | (ra << 16) | (sh << 11) | (mb << 6) | (me << 1)
++
++
++def test_bound_compare_on_masked_index():
++    """The bounds compare tests a zero-shift MASK of the index, not the index.
++
++        rlwinm r0, r3, 0, 16, 31    <- r0 = r3 & 0xFFFF
++        cmplwi cr7, r0, 299         <- the bound: 300 entries (on r0, not r3)
++        lwz    r11, 16(r2)          <- the table base
++        rlwinm r9, r3, 2, 14, 29    <- index * 4 from r3
++        lwzx r0,r9,r11; add r0,r0,r11; mtctr r0; bctr
++
++    Sengoku Musou 3 Z (BLJM60313) func_00322104, a 949-entry dispatcher:
++    `rlwinm r0,r4,0,16,31; cmplwi cr7,r0,0x3B4`. The compare register never
++    matched the raw index, the count fell back to 256 and case 654 (0x325964)
++    lifted to an unresolved indirect call that froze the battle load.
++    """
++    n, table = 300, 0x11000
++    first = table + 4 * n
++    mem = {TOC + 16: table}
++    for k in range(n):
++        mem[table + 4 * k] = first + 4 * k - table
++    words = [w_rlwinm(0, 3, 0, 16, 31), w_cmplwi(7, 0, n - 1), w_lwz(11, 2, 16),
++             w_rlwinm(9, 3, 2, 14, 29), w_lwzx(0, 9, 11), w_add(0, 0, 11),
++             w_mtctr(0), w_bctr()]
++    got = discover(words, mem)
++    check("bound compare on a masked copy of the index", got,
++          [first + 4 * k for k in range(n)])
++
++
+ def main() -> int:
+     test_encodings()
+     test_absolute_base_is_second_operand()
+@@ -370,6 +401,7 @@ def main() -> int:
+     test_const_base_needs_constant()
+     test_multi_toc_prefers_targets_near_the_dispatcher()
+     test_bound_compare_beyond_window()
++    test_bound_compare_on_masked_index()
+     test_spilled_base_reused_as_target()
+     if FAILS:
+         print(f"FAILED: {', '.join(FAILS)}")

@@ -1,0 +1,88 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -1042,10 +1042,19 @@
+         "  return float4(p * float2(2, -2) + float2(-1, 1), 0, 1); }\n";
+     static const char ps[] =
+         "Texture2D<float4> t : register(t0);\n"
+-        "cbuffer C : register(b0) { int4 k; };\n"   /* k = offset x, offset y, scale, 0 */
++        "cbuffer C : register(b0) { int4 k; };\n"   /* k = offset x, offset y, scale, filter (0 point, 1 bilinear [sf-1806b]) */
+         "float4 main(float4 pos : SV_Position) : SV_Target {\n"
+-        "  int2 q = (int2(pos.xy) - k.xy) / k.z;\n"
+-        "  return float4(t.Load(int3(q, 0)).rgb, 1); }\n";
++        "  if (k.w == 0) {\n"
++        "    int2 q = (int2(pos.xy) - k.xy) / k.z;\n"
++        "    return float4(t.Load(int3(q, 0)).rgb, 1); }\n"
++        "  uint tw, th; t.GetDimensions(tw, th);\n"
++        "  float2 f = (pos.xy - (float2)k.xy) / (float)k.z - 0.5;\n"
++        "  float2 b = floor(f); float2 a = f - b;\n"
++        "  int2 mx = int2((int)tw - 1, (int)th - 1);\n"
++        "  int2 p0 = clamp((int2)b, int2(0, 0), mx), p1 = clamp((int2)b + 1, int2(0, 0), mx);\n"
++        "  float3 c00 = t.Load(int3(p0.x, p0.y, 0)).rgb, c10 = t.Load(int3(p1.x, p0.y, 0)).rgb;\n"
++        "  float3 c01 = t.Load(int3(p0.x, p1.y, 0)).rgb, c11 = t.Load(int3(p1.x, p1.y, 0)).rgb;\n"
++        "  return float4(lerp(lerp(c00, c10, a.x), lerp(c01, c11, a.x), a.y), 1); }\n";
+     ID3DBlob *vb = NULL, *pb = NULL;
+     if (FAILED(D3DCompile(vs, sizeof vs - 1, "sf_hidpi_vs", NULL, NULL, "main", "vs_5_0", 0, 0, &vb, &err)) ||
+         FAILED(D3DCompile(ps, sizeof ps - 1, "sf_hidpi_ps", NULL, NULL, "main", "ps_5_0", 0, 0, &pb, &err))) {
+@@ -1113,7 +1122,10 @@
+     ID3D12DescriptorHeap* hp[1] = { s_hd.srv };
+     cl->lpVtbl->SetDescriptorHeaps(cl, 1, hp);
+     cl->lpVtbl->SetGraphicsRootSignature(cl, s_hd.rs);
+-    u32 k[4] = { s_hd.ox, s_hd.oy, s_hd.scale, 0 };
++    static int s_bil = -1;   /* [sf-1806b] SF1806_HIDPI_BILINEAR=1: opt-in bilinear; default point */
++    if (s_bil < 0) { const char* e = getenv("SF1806_HIDPI_BILINEAR"); s_bil = (e && e[0] == '1') ? 1 : 0;
++        fprintf(stderr, "[sf-1806b] HiDPI upscale filter: %s%c", s_bil ? "bilinear (SF1806_HIDPI_BILINEAR=1)" : "point (default)", 10); }
++    u32 k[4] = { s_hd.ox, s_hd.oy, s_hd.scale, (u32)s_bil };
+     cl->lpVtbl->SetGraphicsRoot32BitConstants(cl, 0, 4, k, 0);
+     D3D12_GPU_DESCRIPTOR_HANDLE gh;
+     s_hd.srv->lpVtbl->GetGPUDescriptorHandleForHeapStart(s_hd.srv, &gh);
+@@ -2633,6 +2645,34 @@
+  * RSX/GL enums: CULL_FACE FRONT=0x0404 BACK=0x0405 FRONT_AND_BACK=0x0408;
+  * FRONT_FACE CW=0x0900 CCW=0x0901. rsx_commands seeds cull_face/front_face with
+  * plain 1/0 before any register arrives, so treat those defaults as BACK/CW. */
++/* ============================================================== [sf-1806] */
++extern volatile unsigned g_sf1806_point_size, g_sf1806_point_params, g_sf1806_point_sprite;
++extern volatile unsigned g_sf1806_zcull_en, g_sf1806_zcull_ctl1, g_sf1806_zcull_toggles;
++static unsigned long long s_sf1806_pt_draws, s_sf1806_pt_unrep;
++static void sf1806_point_draw(u32 primitive, u32 count, int indexed)
++{
++    if (primitive != RSX_PRIMITIVE_POINTS) return;
++    s_sf1806_pt_draws++;
++    float sz; u32 raw = g_sf1806_point_size; memcpy(&sz, &raw, 4);
++    const int exact = (sz == 1.0f) && !(g_sf1806_point_sprite & 1u) && !g_sf1806_point_params;
++    static int n = 0;
++    if (!exact) s_sf1806_pt_unrep++;
++    if (n < 16 && (!exact || s_sf1806_pt_draws <= 2)) { n++;
++        fprintf(stderr, "[sf-1806] POINTS draw #%llu (%s, %u verts): size %g params %u sprite 0x%08X -> %s%c",
++                s_sf1806_pt_draws, indexed ? "indexed" : "arrays", count, (double)sz, g_sf1806_point_params, g_sf1806_point_sprite,
++                exact ? "exact (D3D12 1-pixel point, no sprite coords)"
++                      : "NOT representable: needs point-to-quad expansion, not built; drawn as 1-pixel points", 10); }
++}
++static void sf1806_report(void)
++{
++    static unsigned long long last; static int n = 0;
++    const unsigned long long now = GetTickCount64();
++    if (!last) last = now;
++    if (now - last < 30000ull || n >= 40) return;
++    last = now; n++;
++    fprintf(stderr, "[sf-1806] state: zcull_en %u ctl1 0x%08X toggles %u | point draws %llu unrepresentable %llu%c",
++            g_sf1806_zcull_en, g_sf1806_zcull_ctl1, g_sf1806_zcull_toggles, s_sf1806_pt_draws, s_sf1806_pt_unrep, 10);
++}
+ /* ============================================================== [sf-1805] */
+ extern volatile unsigned g_sf1805_ctxdma[5], g_sf1805_shade, g_sf1805_blend_mrt, g_sf1805_poly_mode[2];
+ static int sf1805_sw(const char* name, int* cache)
+@@ -9177,6 +9217,7 @@
+     }
+     s_total++;
+     s_dg_call_prim = primitive; s_dg_call_first = first; s_dg_call_count = count; s_dg_call_indexed = 0; s_dg_call_flushed = 0;   /* [sf-diag1796] */
++    sf1806_point_draw(primitive, count, 0); sf1806_report();
+     if (!sf_draw_gate(primitive, count, 0)) return;
+ 
+     if (!s_d3d.pipeline_ready || !s_d3d.vb_mapped) D3D12_DROP(D3D12_DROP_NOT_READY);
+@@ -9468,6 +9509,7 @@
+     }
+     s_d3d12_stats.calls++;
+     s_dg_call_prim = primitive; s_dg_call_first = first; s_dg_call_count = count; s_dg_call_indexed = 1; s_dg_call_flushed = 0;   /* [sf-diag1796] */
++    sf1806_point_draw(primitive, count, 1); sf1806_report();
+     if (!sf_draw_gate(primitive, count, 1)) return;
+     if (!s_d3d.pipeline_ready) D3D12_DROP(D3D12_DROP_NOT_READY);
+     if (count == 0 || count > MAX_VERTICES) D3D12_DROP(D3D12_DROP_BAD_COUNT);

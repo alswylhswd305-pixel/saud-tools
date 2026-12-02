@@ -1,0 +1,97 @@
+{
+	"name": "codesteps",
+	"displayName": "CodeSteps",
+	"description": "Write simple English steps, see the Python code with a reason for every line, and run it. No AI needed.",
+	"version": "0.2.0",
+	"publisher": "saud",
+	"license": "MIT",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"categories": [
+		"Education",
+		"Programming Languages"
+	],
+	"main": "./src/extension.js",
+	"activationEvents": [],
+	"contributes": {
+		"languages": [
+			{
+				"id": "codesteps",
+				"aliases": [
+					"CodeSteps"
+				],
+				"extensions": [
+					".steps"
+				],
+				"configuration": "./language-configuration.json"
+			}
+		],
+		"grammars": [
+			{
+				"language": "codesteps",
+				"scopeName": "source.codesteps",
+				"path": "./syntaxes/codesteps.tmLanguage.json"
+			}
+		],
+		"commands": [
+			{
+				"command": "codesteps.showPython",
+				"title": "CodeSteps: Show Python",
+				"icon": "$(open-preview)"
+			},
+			{
+				"command": "codesteps.run",
+				"title": "CodeSteps: Run",
+				"icon": "$(play)"
+			},
+			{
+				"command": "codesteps.savePython",
+				"title": "CodeSteps: Save as Python file"
+			},
+			{
+				"command": "codesteps.showAllSteps",
+				"title": "CodeSteps: Show all steps"
+			}
+		],
+		"menus": {
+			"editor/title": [
+				{
+					"command": "codesteps.showPython",
+					"when": "editorLangId == codesteps",
+					"group": "navigation"
+				},
+				{
+					"command": "codesteps.run",
+					"when": "editorLangId == codesteps",
+					"group": "navigation"
+				}
+			]
+		},
+		"keybindings": [
+			{
+				"command": "codesteps.run",
+				"key": "f5",
+				"when": "editorLangId == codesteps"
+			}
+		],
+		"configuration": {
+			"title": "CodeSteps",
+			"properties": {
+				"codesteps.pythonPath": {
+					"type": "string",
+					"default": "",
+					"description": "Python command to run the code (empty = python on Windows, python3 elsewhere)."
+				}
+			}
+		}
+	},
+	"scripts": {
+		"test": "node --test test/translator.test.js"
+	},
+	"__metadata": {
+		"installedTimestamp": 1794851008112,
+		"targetPlatform": "undefined",
+		"size": 30838
+	}
+}

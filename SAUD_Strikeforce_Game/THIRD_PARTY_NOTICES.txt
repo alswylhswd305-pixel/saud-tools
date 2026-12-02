@@ -1,0 +1,16 @@
+THIRD-PARTY NOTICES -- Dynasty Warriors: Strikeforce PC port (SAUD engine)
+
+1. at3.dll -- ATRAC3 / ATRAC3+ audio decoder
+   Licence: GNU Lesser General Public License, version 2.1 or (at your option) any later version.
+   Full text: licenses/at3_COPYING.LGPLv2.1.txt
+   Origin: FFmpeg ATRAC3/ATRAC3+ decoders, extracted by the PPSSPP project (ext/at3_standalone, commit ebc151f8),
+   vendored unmodified by ps3recomp; copyright the FFmpeg and PPSSPP contributors (see the headers of each source file).
+   Complete corresponding source, the export list and build instructions: at3_dll_source.zip (next to this file).
+   You may modify at3.dll and replace it with your own build that keeps the four exports listed in BUILD.txt.
+   The game loads at3.dll dynamically; no LGPL code is contained in MyGameRecomp.exe.
+   Required licence term (LGPL-2.1 section 6): the licence terms of this product permit modification of at3.dll for your
+   own use and reverse engineering for debugging such modifications.
+
+2. SDL3.dll -- Simple DirectMedia Layer 3.4.20, zlib licence. licenses/SDL3_LICENSE.txt
+
+3. ps3recomp runtime (MIT, Ned Heller / sp00nznet and contributors) -- licenses/ps3recomp_LICENSE_MIT.txt

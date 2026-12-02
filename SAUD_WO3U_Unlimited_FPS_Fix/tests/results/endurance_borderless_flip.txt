@@ -1,0 +1,250 @@
+endurance_borderless_flip: 10.0 min, 121 stats windows
+fps per 5 s window: min 37.28  median 59.97  max 60.23
+windows below 59.5 fps: 6 (loading/area transitions count here)
+worst single frame 395.4 ms; windows with a frame > 50 ms: 23
+game CPU % of one core: median 32
+pacing windows even: 0 / 121
+game still running: True
+
+09:57:01.806 stats: native present 37.28 fps | frame 26.82 ms (sd 8.21, max 40.72) | sync 0/74/113 | game CPU 37% of one core | limiter waits 187 (861.9 ms/s) | display 144.1 Hz
+09:57:06.811 stats: native present 59.95 fps | frame 16.68 ms (sd 1.19, max 22.72) | sync 0/300/0 | game CPU 54% of one core | limiter waits 300 (800.7 ms/s) | display 144.1 Hz
+09:57:11.813 stats: native present 59.99 fps | frame 16.67 ms (sd 0.79, max 22.69) | sync 0/300/0 | game CPU 42% of one core | limiter waits 300 (800.0 ms/s) | display 144.1 Hz
+09:57:16.813 stats: native present 59.99 fps | frame 16.67 ms (sd 0.63, max 20.01) | sync 0/300/0 | game CPU 47% of one core | limiter waits 300 (812.8 ms/s) | display 144.1 Hz
+09:57:21.830 stats: native present 60.01 fps | frame 16.66 ms (sd 0.59, max 20.42) | sync 0/301/0 | game CPU 53% of one core | limiter waits 301 (806.0 ms/s) | display 144.1 Hz
+09:57:26.830 stats: native present 59.99 fps | frame 16.67 ms (sd 0.61, max 19.43) | sync 0/300/0 | game CPU 55% of one core | limiter waits 300 (799.4 ms/s) | display 144.1 Hz
+09:57:31.845 stats: native present 60.02 fps | frame 16.66 ms (sd 0.74, max 22.62) | sync 0/301/0 | game CPU 50% of one core | limiter waits 301 (818.0 ms/s) | display 144.1 Hz
+09:57:36.845 stats: native present 59.98 fps | frame 16.67 ms (sd 0.59, max 19.83) | sync 0/300/0 | game CPU 50% of one core | limiter waits 300 (813.3 ms/s) | display 144.1 Hz
+09:57:41.850 stats: native present 59.96 fps | frame 16.68 ms (sd 0.98, max 21.58) | sync 0/300/0 | game CPU 49% of one core | limiter waits 300 (792.7 ms/s) | display 144.1 Hz
+09:57:46.850 stats: native present 59.99 fps | frame 16.67 ms (sd 1.54, max 29.95) | sync 0/300/0 | game CPU 52% of one core | limiter waits 299 (793.8 ms/s) | display 144.1 Hz
+09:57:51.866 stats: native present 60.01 fps | frame 16.66 ms (sd 1.03, max 19.44) | sync 0/301/0 | game CPU 53% of one core | limiter waits 301 (795.2 ms/s) | display 144.1 Hz
+09:57:56.867 stats: native present 60.00 fps | frame 16.67 ms (sd 0.97, max 19.64) | sync 0/300/0 | game CPU 35% of one core | limiter waits 300 (820.5 ms/s) | display 144.1 Hz
+09:58:01.878 stats: native present 59.88 fps | frame 16.70 ms (sd 0.79, max 20.58) | sync 0/300/0 | game CPU 36% of one core | limiter waits 300 (828.9 ms/s) | display 144.1 Hz
+09:58:06.877 stats: native present 60.00 fps | frame 16.67 ms (sd 0.76, max 18.76) | sync 0/300/0 | game CPU 33% of one core | limiter waits 300 (850.1 ms/s) | display 144.1 Hz
+09:58:11.894 stats: native present 60.00 fps | frame 16.67 ms (sd 0.71, max 18.34) | sync 0/301/0 | game CPU 34% of one core | limiter waits 301 (852.5 ms/s) | display 144.1 Hz
+09:58:16.897 stats: native present 59.95 fps | frame 16.68 ms (sd 0.30, max 19.42) | sync 0/300/0 | game CPU 25% of one core | limiter waits 300 (867.3 ms/s) | display 144.1 Hz
+09:58:21.915 stats: native present 60.00 fps | frame 16.67 ms (sd 0.20, max 17.61) | sync 0/301/0 | game CPU 30% of one core | limiter waits 301 (867.4 ms/s) | display 144.1 Hz
+09:58:26.922 stats: native present 59.93 fps | frame 16.69 ms (sd 0.50, max 20.97) | sync 0/300/0 | game CPU 35% of one core | limiter waits 300 (842.0 ms/s) | display 144.1 Hz
+09:58:31.920 stats: native present 60.00 fps | frame 16.67 ms (sd 0.36, max 18.05) | sync 0/300/0 | game CPU 35% of one core | limiter waits 300 (848.4 ms/s) | display 144.1 Hz
+09:58:36.920 stats: native present 60.00 fps | frame 16.67 ms (sd 0.49, max 18.09) | sync 0/300/0 | game CPU 47% of one core | limiter waits 300 (821.7 ms/s) | display 144.1 Hz
+09:58:41.921 stats: native present 59.98 fps | frame 16.67 ms (sd 0.58, max 19.81) | sync 0/300/0 | game CPU 44% of one core | limiter waits 300 (822.5 ms/s) | display 144.1 Hz
+09:58:46.939 stats: native present 60.00 fps | frame 16.67 ms (sd 0.58, max 19.50) | sync 0/301/0 | game CPU 38% of one core | limiter waits 301 (836.7 ms/s) | display 144.1 Hz
+09:58:51.939 stats: native present 59.99 fps | frame 16.67 ms (sd 0.72, max 19.83) | sync 0/300/0 | game CPU 40% of one core | limiter waits 300 (821.0 ms/s) | display 144.1 Hz
+09:58:56.942 stats: native present 59.98 fps | frame 16.67 ms (sd 0.77, max 19.99) | sync 0/300/0 | game CPU 47% of one core | limiter waits 300 (814.2 ms/s) | display 144.1 Hz
+09:59:01.956 stats: native present 60.01 fps | frame 16.66 ms (sd 0.73, max 20.04) | sync 0/301/0 | game CPU 37% of one core | limiter waits 301 (817.3 ms/s) | display 144.1 Hz
+09:59:06.959 stats: native present 59.98 fps | frame 16.67 ms (sd 0.54, max 18.80) | sync 0/300/0 | game CPU 41% of one core | limiter waits 300 (830.0 ms/s) | display 144.1 Hz
+09:59:11.964 stats: native present 59.90 fps | frame 16.69 ms (sd 1.59, max 36.87) | sync 0/300/0 | game CPU 35% of one core | limiter waits 299 (811.6 ms/s) | display 144.1 Hz
+09:59:16.969 stats: native present 59.96 fps | frame 16.68 ms (sd 1.31, max 21.22) | sync 0/300/0 | game CPU 48% of one core | limiter waits 300 (799.8 ms/s) | display 144.1 Hz
+09:59:21.974 stats: native present 59.95 fps | frame 16.68 ms (sd 0.49, max 19.36) | sync 0/300/0 | game CPU 39% of one core | limiter waits 300 (826.4 ms/s) | display 144.1 Hz
+09:59:26.979 stats: native present 59.92 fps | frame 16.69 ms (sd 0.47, max 19.54) | sync 0/300/0 | game CPU 30% of one core | limiter waits 300 (852.8 ms/s) | display 144.1 Hz
+09:59:31.980 stats: native present 60.00 fps | frame 16.67 ms (sd 0.59, max 18.23) | sync 0/300/0 | game CPU 44% of one core | limiter waits 300 (814.3 ms/s) | display 144.1 Hz
+09:59:36.996 stats: native present 60.00 fps | frame 16.67 ms (sd 0.82, max 22.71) | sync 0/301/0 | game CPU 57% of one core | limiter waits 301 (807.4 ms/s) | display 144.1 Hz
+09:59:42.013 stats: native present 60.00 fps | frame 16.67 ms (sd 0.67, max 21.86) | sync 0/301/0 | game CPU 41% of one core | limiter waits 301 (823.8 ms/s) | display 144.1 Hz
+09:59:47.028 stats: native present 59.84 fps | frame 16.71 ms (sd 0.57, max 20.95) | sync 0/300/0 | game CPU 40% of one core | limiter waits 300 (834.2 ms/s) | display 144.1 Hz
+09:59:52.029 stats: native present 59.99 fps | frame 16.67 ms (sd 0.50, max 18.19) | sync 0/300/0 | game CPU 41% of one core | limiter waits 300 (815.5 ms/s) | display 144.1 Hz
+09:59:57.035 stats: native present 55.12 fps | frame 18.14 ms (sd 22.94, max 395.42) | sync 0/276/0 | game CPU 33% of one core | limiter waits 267 (730.6 ms/s) | display 144.1 Hz
+10:00:02.047 stats: native present 59.66 fps | frame 16.76 ms (sd 2.50, max 54.36) | sync 0/299/0 | game CPU 26% of one core | limiter waits 298 (872.6 ms/s) | display 144.1 Hz
+10:00:07.062 stats: native present 58.82 fps | frame 17.00 ms (sd 5.36, max 72.85) | sync 0/295/0 | game CPU 32% of one core | limiter waits 287 (837.3 ms/s) | display 144.1 Hz
+10:00:12.067 stats: native present 59.94 fps | frame 16.68 ms (sd 0.72, max 23.67) | sync 0/300/0 | game CPU 30% of one core | limiter waits 300 (881.5 ms/s) | display 144.1 Hz
+10:00:17.073 stats: native present 59.94 fps | frame 16.68 ms (sd 0.57, max 21.43) | sync 0/300/0 | game CPU 22% of one core | limiter waits 300 (875.1 ms/s) | display 144.1 Hz
+10:00:22.074 stats: native present 59.98 fps | frame 16.67 ms (sd 0.32, max 17.86) | sync 0/300/0 | game CPU 28% of one core | limiter waits 300 (859.6 ms/s) | display 144.1 Hz
+10:00:27.085 stats: native present 59.67 fps | frame 16.76 ms (sd 3.75, max 53.77) | sync 0/299/0 | game CPU 29% of one core | limiter waits 291 (844.9 ms/s) | display 144.1 Hz
+10:00:32.089 stats: native present 59.95 fps | frame 16.68 ms (sd 0.44, max 20.35) | sync 0/300/0 | game CPU 36% of one core | limiter waits 300 (867.6 ms/s) | display 144.1 Hz
+10:00:37.089 stats: native present 59.99 fps | frame 16.67 ms (sd 0.80, max 25.05) | sync 0/300/0 | game CPU 29% of one core | limiter waits 300 (863.2 ms/s) | display 144.1 Hz
+10:00:42.101 stats: native present 59.66 fps | frame 16.76 ms (sd 2.95, max 57.97) | sync 0/299/0 | game CPU 32% of one core | limiter waits 295 (843.0 ms/s) | display 144.1 Hz
+10:00:47.115 stats: native present 59.84 fps | frame 16.71 ms (sd 2.64, max 44.49) | sync 0/300/0 | game CPU 41% of one core | limiter waits 296 (859.8 ms/s) | display 144.1 Hz
+10:00:52.127 stats: native present 59.86 fps | frame 16.70 ms (sd 1.63, max 38.88) | sync 0/300/0 | game CPU 30% of one core | limiter waits 299 (865.6 ms/s) | display 144.1 Hz
+10:00:57.132 stats: native present 59.94 fps | frame 16.68 ms (sd 0.57, max 21.80) | sync 0/300/0 | game CPU 28% of one core | limiter waits 300 (870.0 ms/s) | display 144.1 Hz
+10:01:02.131 stats: native present 59.80 fps | frame 16.72 ms (sd 2.51, max 50.13) | sync 0/299/0 | game CPU 33% of one core | limiter waits 295 (868.3 ms/s) | display 144.1 Hz
+10:01:07.135 stats: native present 60.16 fps | frame 16.62 ms (sd 2.65, max 44.23) | sync 0/301/0 | game CPU 29% of one core | limiter waits 296 (870.3 ms/s) | display 144.1 Hz
+10:01:12.140 stats: native present 59.94 fps | frame 16.68 ms (sd 0.55, max 21.36) | sync 0/300/0 | game CPU 30% of one core | limiter waits 300 (869.2 ms/s) | display 144.1 Hz
+10:01:17.142 stats: native present 59.99 fps | frame 16.67 ms (sd 0.31, max 18.25) | sync 0/300/0 | game CPU 25% of one core | limiter waits 300 (866.5 ms/s) | display 144.1 Hz
+10:01:22.148 stats: native present 59.71 fps | frame 16.75 ms (sd 2.66, max 51.35) | sync 0/299/0 | game CPU 29% of one core | limiter waits 295 (861.2 ms/s) | display 144.1 Hz
+10:01:27.163 stats: native present 60.03 fps | frame 16.66 ms (sd 2.54, max 43.36) | sync 0/301/0 | game CPU 26% of one core | limiter waits 297 (868.0 ms/s) | display 144.1 Hz
+10:01:32.163 stats: native present 59.99 fps | frame 16.67 ms (sd 0.34, max 18.02) | sync 0/300/0 | game CPU 26% of one core | limiter waits 300 (868.7 ms/s) | display 144.1 Hz
+10:01:37.164 stats: native present 59.99 fps | frame 16.67 ms (sd 0.46, max 20.46) | sync 0/300/0 | game CPU 28% of one core | limiter waits 300 (864.3 ms/s) | display 144.1 Hz
+10:01:42.169 stats: native present 59.74 fps | frame 16.74 ms (sd 3.71, max 54.73) | sync 0/299/0 | game CPU 36% of one core | limiter waits 291 (845.7 ms/s) | display 144.1 Hz
+10:01:47.173 stats: native present 59.95 fps | frame 16.68 ms (sd 0.51, max 20.61) | sync 0/300/0 | game CPU 28% of one core | limiter waits 300 (877.1 ms/s) | display 144.1 Hz
+10:01:52.178 stats: native present 59.95 fps | frame 16.68 ms (sd 0.83, max 25.29) | sync 0/300/0 | game CPU 35% of one core | limiter waits 300 (866.6 ms/s) | display 144.1 Hz
+10:01:57.179 stats: native present 59.98 fps | frame 16.67 ms (sd 0.83, max 25.66) | sync 0/300/0 | game CPU 27% of one core | limiter waits 300 (862.9 ms/s) | display 144.1 Hz
+10:02:02.181 stats: native present 59.78 fps | frame 16.73 ms (sd 3.62, max 49.13) | sync 0/299/0 | game CPU 29% of one core | limiter waits 291 (848.3 ms/s) | display 144.1 Hz
+10:02:07.182 stats: native present 59.98 fps | frame 16.67 ms (sd 0.58, max 22.37) | sync 0/300/0 | game CPU 36% of one core | limiter waits 300 (868.0 ms/s) | display 144.1 Hz
+10:02:12.185 stats: native present 59.96 fps | frame 16.68 ms (sd 0.39, max 21.03) | sync 0/300/0 | game CPU 34% of one core | limiter waits 300 (873.4 ms/s) | display 144.1 Hz
+10:02:17.187 stats: native present 59.58 fps | frame 16.78 ms (sd 2.77, max 52.68) | sync 0/298/0 | game CPU 22% of one core | limiter waits 294 (863.4 ms/s) | display 144.1 Hz
+10:02:22.197 stats: native present 60.08 fps | frame 16.64 ms (sd 2.44, max 45.08) | sync 0/301/0 | game CPU 29% of one core | limiter waits 297 (866.7 ms/s) | display 144.1 Hz
+10:02:27.200 stats: native present 59.96 fps | frame 16.68 ms (sd 0.78, max 25.01) | sync 0/300/0 | game CPU 31% of one core | limiter waits 300 (873.1 ms/s) | display 144.1 Hz
+10:02:32.202 stats: native present 59.98 fps | frame 16.67 ms (sd 1.04, max 28.64) | sync 0/300/0 | game CPU 31% of one core | limiter waits 300 (876.8 ms/s) | display 144.1 Hz
+10:02:37.207 stats: native present 59.75 fps | frame 16.74 ms (sd 2.61, max 50.83) | sync 0/299/0 | game CPU 32% of one core | limiter waits 295 (864.3 ms/s) | display 144.1 Hz
+10:02:42.215 stats: native present 60.10 fps | frame 16.64 ms (sd 2.33, max 43.96) | sync 0/301/0 | game CPU 18% of one core | limiter waits 297 (895.1 ms/s) | display 144.1 Hz
+10:02:47.219 stats: native present 59.95 fps | frame 16.68 ms (sd 0.31, max 19.43) | sync 0/300/0 | game CPU 18% of one core | limiter waits 300 (905.9 ms/s) | display 144.1 Hz
+10:02:52.224 stats: native present 59.74 fps | frame 16.74 ms (sd 0.55, max 21.53) | sync 0/299/0 | game CPU 17% of one core | limiter waits 299 (894.3 ms/s) | display 144.1 Hz
+10:02:57.231 stats: native present 59.32 fps | frame 16.86 ms (sd 2.89, max 51.24) | sync 0/297/0 | game CPU 17% of one core | limiter waits 293 (880.1 ms/s) | display 144.1 Hz
+10:03:02.238 stats: native present 60.11 fps | frame 16.64 ms (sd 2.35, max 44.01) | sync 0/301/0 | game CPU 22% of one core | limiter waits 297 (883.5 ms/s) | display 144.1 Hz
+10:03:07.241 stats: native present 59.97 fps | frame 16.68 ms (sd 0.37, max 18.62) | sync 0/300/0 | game CPU 29% of one core | limiter waits 300 (875.8 ms/s) | display 144.1 Hz
+10:03:12.241 stats: native present 60.00 fps | frame 16.67 ms (sd 0.30, max 17.75) | sync 0/300/0 | game CPU 23% of one core | limiter waits 300 (874.4 ms/s) | display 144.1 Hz
+10:03:17.257 stats: native present 59.42 fps | frame 16.83 ms (sd 4.02, max 53.96) | sync 0/298/0 | game CPU 27% of one core | limiter waits 290 (846.0 ms/s) | display 144.1 Hz
+10:03:22.257 stats: native present 60.00 fps | frame 16.67 ms (sd 0.61, max 22.62) | sync 0/300/0 | game CPU 34% of one core | limiter waits 300 (870.3 ms/s) | display 144.1 Hz
+10:03:27.257 stats: native present 59.99 fps | frame 16.67 ms (sd 0.35, max 18.64) | sync 0/300/0 | game CPU 32% of one core | limiter waits 300 (869.1 ms/s) | display 144.1 Hz
+10:03:32.275 stats: native present 60.00 fps | frame 16.67 ms (sd 0.68, max 23.89) | sync 0/301/0 | game CPU 26% of one core | limiter waits 301 (872.5 ms/s) | display 144.1 Hz
+10:03:37.274 stats: native present 59.78 fps | frame 16.73 ms (sd 3.56, max 51.80) | sync 0/299/0 | game CPU 39% of one core | limiter waits 291 (854.3 ms/s) | display 144.1 Hz
+10:03:42.291 stats: native present 60.00 fps | frame 16.67 ms (sd 0.33, max 18.45) | sync 0/301/0 | game CPU 34% of one core | limiter waits 301 (876.8 ms/s) | display 144.1 Hz
+10:03:47.298 stats: native present 59.93 fps | frame 16.69 ms (sd 0.52, max 20.66) | sync 0/300/0 | game CPU 32% of one core | limiter waits 300 (868.6 ms/s) | display 144.1 Hz
+10:03:52.302 stats: native present 59.75 fps | frame 16.74 ms (sd 2.55, max 50.69) | sync 0/299/0 | game CPU 29% of one core | limiter waits 295 (862.4 ms/s) | display 144.1 Hz
+10:03:57.306 stats: native present 59.96 fps | frame 16.68 ms (sd 2.91, max 44.31) | sync 0/300/0 | game CPU 27% of one core | limiter waits 295 (868.9 ms/s) | display 144.1 Hz
+10:04:02.311 stats: native present 59.94 fps | frame 16.68 ms (sd 0.47, max 20.37) | sync 0/300/0 | game CPU 24% of one core | limiter waits 300 (876.8 ms/s) | display 144.1 Hz
+10:04:07.312 stats: native present 60.00 fps | frame 16.67 ms (sd 0.27, max 17.83) | sync 0/300/0 | game CPU 26% of one core | limiter waits 300 (864.0 ms/s) | display 144.1 Hz
+10:04:12.315 stats: native present 59.57 fps | frame 16.79 ms (sd 2.89, max 49.44) | sync 0/298/0 | game CPU 26% of one core | limiter waits 294 (861.2 ms/s) | display 144.1 Hz
+10:04:17.322 stats: native present 59.92 fps | frame 16.69 ms (sd 2.64, max 44.90) | sync 0/300/0 | game CPU 28% of one core | limiter waits 296 (869.5 ms/s) | display 144.1 Hz
+10:04:22.338 stats: native present 60.00 fps | frame 16.67 ms (sd 0.31, max 18.25) | sync 0/301/0 | game CPU 29% of one core | limiter waits 301 (867.1 ms/s) | display 144.1 Hz
+10:04:27.341 stats: native present 59.97 fps | frame 16.67 ms (sd 0.57, max 22.36) | sync 0/300/0 | game CPU 32% of one core | limiter waits 300 (855.9 ms/s) | display 144.1 Hz
+10:04:32.354 stats: native present 59.63 fps | frame 16.77 ms (sd 2.70, max 50.04) | sync 0/299/0 | game CPU 30% of one core | limiter waits 295 (858.5 ms/s) | display 144.1 Hz
+10:04:37.356 stats: native present 60.00 fps | frame 16.67 ms (sd 2.55, max 42.25) | sync 0/300/0 | game CPU 33% of one core | limiter waits 296 (874.1 ms/s) | display 144.1 Hz
+10:04:42.356 stats: native present 59.99 fps | frame 16.67 ms (sd 0.53, max 21.33) | sync 0/300/0 | game CPU 27% of one core | limiter waits 300 (869.2 ms/s) | display 144.1 Hz
+10:04:47.356 stats: native present 59.99 fps | frame 16.67 ms (sd 0.58, max 22.23) | sync 0/300/0 | game CPU 32% of one core | limiter waits 300 (872.3 ms/s) | display 144.1 Hz
+10:04:52.360 stats: native present 59.94 fps | frame 16.68 ms (sd 3.66, max 59.01) | sync 0/300/0 | game CPU 34% of one core | limiter waits 292 (851.3 ms/s) | display 144.1 Hz
+10:04:57.362 stats: native present 59.99 fps | frame 16.67 ms (sd 0.65, max 23.43) | sync 0/300/0 | game CPU 29% of one core | limiter waits 300 (876.4 ms/s) | display 144.1 Hz
+10:05:02.365 stats: native present 59.97 fps | frame 16.68 ms (sd 0.34, max 18.14) | sync 0/300/0 | game CPU 22% of one core | limiter waits 300 (882.6 ms/s) | display 144.1 Hz
+10:05:07.366 stats: native present 59.99 fps | frame 16.67 ms (sd 0.32, max 17.80) | sync 0/300/0 | game CPU 28% of one core | limiter waits 300 (882.2 ms/s) | display 144.1 Hz
+10:05:12.381 stats: native present 59.62 fps | frame 16.77 ms (sd 3.84, max 50.61) | sync 0/299/0 | game CPU 32% of one core | limiter waits 291 (849.2 ms/s) | display 144.1 Hz
+10:05:17.390 stats: native present 59.91 fps | frame 16.69 ms (sd 0.43, max 20.23) | sync 0/300/0 | game CPU 23% of one core | limiter waits 300 (884.8 ms/s) | display 144.1 Hz
+10:05:22.389 stats: native present 59.99 fps | frame 16.67 ms (sd 0.30, max 18.27) | sync 0/300/0 | game CPU 30% of one core | limiter waits 300 (877.5 ms/s) | display 144.1 Hz
+10:05:27.402 stats: native present 59.65 fps | frame 16.76 ms (sd 2.86, max 51.21) | sync 0/299/0 | game CPU 34% of one core | limiter waits 295 (861.4 ms/s) | display 144.1 Hz
+10:05:32.407 stats: native present 59.94 fps | frame 16.68 ms (sd 2.63, max 43.78) | sync 0/300/0 | game CPU 25% of one core | limiter waits 296 (865.8 ms/s) | display 144.1 Hz
+10:05:37.407 stats: native present 60.00 fps | frame 16.67 ms (sd 0.50, max 21.43) | sync 0/300/0 | game CPU 28% of one core | limiter waits 300 (880.4 ms/s) | display 144.1 Hz
+10:05:42.407 stats: native present 60.00 fps | frame 16.67 ms (sd 0.50, max 21.39) | sync 0/300/0 | game CPU 26% of one core | limiter waits 300 (879.0 ms/s) | display 144.1 Hz
+10:05:47.422 stats: native present 59.82 fps | frame 16.72 ms (sd 2.54, max 51.46) | sync 0/300/0 | game CPU 32% of one core | limiter waits 296 (861.2 ms/s) | display 144.1 Hz
+10:05:52.428 stats: native present 60.13 fps | frame 16.63 ms (sd 2.30, max 43.46) | sync 0/301/0 | game CPU 33% of one core | limiter waits 297 (871.1 ms/s) | display 144.1 Hz
+10:05:57.445 stats: native present 60.00 fps | frame 16.67 ms (sd 0.26, max 17.48) | sync 0/301/0 | game CPU 30% of one core | limiter waits 301 (866.2 ms/s) | display 144.1 Hz
+10:06:02.447 stats: native present 59.97 fps | frame 16.67 ms (sd 0.32, max 19.13) | sync 0/300/0 | game CPU 24% of one core | limiter waits 300 (872.5 ms/s) | display 144.1 Hz
+10:06:07.462 stats: native present 59.61 fps | frame 16.78 ms (sd 2.93, max 55.27) | sync 0/299/0 | game CPU 31% of one core | limiter waits 295 (864.3 ms/s) | display 144.1 Hz
+10:06:12.479 stats: native present 60.00 fps | frame 16.67 ms (sd 2.53, max 46.32) | sync 0/301/0 | game CPU 38% of one core | limiter waits 297 (861.1 ms/s) | display 144.1 Hz
+10:06:17.482 stats: native present 59.96 fps | frame 16.68 ms (sd 0.64, max 22.17) | sync 0/300/0 | game CPU 28% of one core | limiter waits 300 (870.0 ms/s) | display 144.1 Hz
+10:06:22.486 stats: native present 59.96 fps | frame 16.68 ms (sd 1.43, max 34.45) | sync 0/300/0 | game CPU 35% of one core | limiter waits 299 (867.6 ms/s) | display 144.1 Hz
+10:06:27.498 stats: native present 59.64 fps | frame 16.77 ms (sd 3.78, max 56.11) | sync 0/299/0 | game CPU 32% of one core | limiter waits 291 (845.2 ms/s) | display 144.1 Hz
+10:06:32.498 stats: native present 60.00 fps | frame 16.67 ms (sd 0.69, max 23.59) | sync 0/300/0 | game CPU 30% of one core | limiter waits 300 (869.9 ms/s) | display 144.1 Hz
+10:06:37.499 stats: native present 60.00 fps | frame 16.67 ms (sd 0.83, max 24.81) | sync 0/300/0 | game CPU 27% of one core | limiter waits 300 (870.0 ms/s) | display 144.1 Hz
+10:06:42.526 stats: native present 59.46 fps | frame 16.82 ms (sd 2.74, max 55.86) | sync 0/299/0 | game CPU 32% of one core | limiter waits 296 (858.0 ms/s) | display 144.1 Hz
+10:06:47.542 stats: native present 60.23 fps | frame 16.60 ms (sd 2.87, max 43.04) | sync 0/302/0 | game CPU 32% of one core | limiter waits 296 (864.9 ms/s) | display 144.1 Hz
+10:06:52.548 stats: native present 59.92 fps | frame 16.69 ms (sd 0.62, max 22.84) | sync 0/300/0 | game CPU 34% of one core | limiter waits 300 (873.8 ms/s) | display 144.1 Hz
+10:06:57.548 stats: native present 60.00 fps | frame 16.67 ms (sd 0.49, max 20.06) | sync 0/300/0 | game CPU 30% of one core | limiter waits 300 (875.3 ms/s) | display 144.1 Hz
+10:07:02.564 stats: native present 59.62 fps | frame 16.77 ms (sd 3.01, max 52.16) | sync 0/299/0 | game CPU 34% of one core | limiter waits 295 (854.7 ms/s) | display 144.1 Hz
+09:57:01.806   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:40 3:30 4:25 5+:91  -> uneven
+09:57:06.813   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:175 3:123 4:0 5+:0  -> uneven
+09:57:11.813   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:121 4:0 5+:0  -> uneven
+09:57:16.813   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+09:57:21.830   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:121 4:0 5+:0  -> uneven
+09:57:26.830   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+09:57:31.845   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:177 3:121 4:1 5+:0  -> uneven
+09:57:36.845   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+09:57:41.850   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:120 4:1 5+:0  -> uneven
+09:57:46.850   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:178 3:119 4:0 5+:1  -> uneven
+09:57:51.866   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:121 4:0 5+:0  -> uneven
+09:57:56.867   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+09:58:01.878   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:178 3:122 4:0 5+:0  -> uneven
+09:58:06.877   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+09:58:11.894   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:121 4:0 5+:0  -> uneven
+09:58:16.897   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+09:58:21.915   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:122 4:0 5+:0  -> uneven
+09:58:26.922   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+09:58:31.920   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+09:58:36.920   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+09:58:41.921   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+09:58:46.939   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:121 4:0 5+:0  -> uneven
+09:58:51.939   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+09:58:56.942   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:175 3:123 4:0 5+:0  -> uneven
+09:59:01.956   on-screen pacing (refreshes each game frame stayed on screen): 1:3 2:175 3:123 4:0 5+:0  -> uneven
+09:59:06.959   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:175 3:123 4:0 5+:0  -> uneven
+09:59:11.964   on-screen pacing (refreshes each game frame stayed on screen): 1:3 2:176 3:120 4:0 5+:1  -> uneven
+09:59:16.969   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+09:59:21.974   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+09:59:26.979   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+09:59:31.980   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:121 4:0 5+:0  -> uneven
+09:59:36.999   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:176 3:123 4:0 5+:0  -> uneven
+09:59:42.013   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:122 4:0 5+:0  -> uneven
+09:59:47.028   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:178 3:122 4:0 5+:0  -> uneven
+09:59:52.029   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+09:59:57.035   on-screen pacing (refreshes each game frame stayed on screen): 1:3 2:164 3:106 4:1 5+:2  -> uneven
+10:00:02.047   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:176 3:120 4:0 5+:1  -> uneven
+10:00:07.062   on-screen pacing (refreshes each game frame stayed on screen): 1:7 2:168 3:116 4:0 5+:4  -> uneven
+10:00:12.067   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:00:17.073   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:177 3:122 4:0 5+:0  -> uneven
+10:00:22.074   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+10:00:27.085   on-screen pacing (refreshes each game frame stayed on screen): 1:7 2:172 3:116 4:1 5+:3  -> uneven
+10:00:32.089   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:00:37.089   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:176 3:122 4:0 5+:0  -> uneven
+10:00:42.101   on-screen pacing (refreshes each game frame stayed on screen): 1:6 2:170 3:121 4:1 5+:1  -> uneven
+10:00:47.116   on-screen pacing (refreshes each game frame stayed on screen): 1:4 2:174 3:120 4:1 5+:1  -> uneven
+10:00:52.127   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:177 3:120 4:0 5+:1  -> uneven
+10:00:57.132   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:01:02.131   on-screen pacing (refreshes each game frame stayed on screen): 1:3 2:176 3:118 4:1 5+:1  -> uneven
+10:01:07.135   on-screen pacing (refreshes each game frame stayed on screen): 1:6 2:175 3:118 4:0 5+:2  -> uneven
+10:01:12.140   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:01:17.142   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:01:22.148   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:177 3:118 4:1 5+:1  -> uneven
+10:01:27.163   on-screen pacing (refreshes each game frame stayed on screen): 1:3 2:179 3:117 4:1 5+:1  -> uneven
+10:01:32.163   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:01:37.164   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+10:01:42.169   on-screen pacing (refreshes each game frame stayed on screen): 1:8 2:170 3:117 4:2 5+:2  -> uneven
+10:01:47.173   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:01:52.179   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:120 4:1 5+:0  -> uneven
+10:01:57.179   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:179 3:119 4:1 5+:0  -> uneven
+10:02:02.181   on-screen pacing (refreshes each game frame stayed on screen): 1:6 2:173 3:117 4:0 5+:3  -> uneven
+10:02:07.182   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:121 4:0 5+:0  -> uneven
+10:02:12.185   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:02:17.187   on-screen pacing (refreshes each game frame stayed on screen): 1:5 2:170 3:121 4:1 5+:1  -> uneven
+10:02:22.197   on-screen pacing (refreshes each game frame stayed on screen): 1:5 2:175 3:120 4:0 5+:1  -> uneven
+10:02:27.200   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:120 4:1 5+:0  -> uneven
+10:02:32.202   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:120 4:1 5+:0  -> uneven
+10:02:37.207   on-screen pacing (refreshes each game frame stayed on screen): 1:3 2:177 3:117 4:0 5+:2  -> uneven
+10:02:42.215   on-screen pacing (refreshes each game frame stayed on screen): 1:4 2:176 3:120 4:0 5+:1  -> uneven
+10:02:47.219   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:02:52.224   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:178 3:120 4:1 5+:0  -> uneven
+10:02:57.231   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:171 3:122 4:0 5+:2  -> uneven
+10:03:02.238   on-screen pacing (refreshes each game frame stayed on screen): 1:5 2:175 3:120 4:0 5+:1  -> uneven
+10:03:07.241   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:03:12.241   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+10:03:17.257   on-screen pacing (refreshes each game frame stayed on screen): 1:8 2:169 3:116 4:1 5+:4  -> uneven
+10:03:22.257   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:177 3:122 4:0 5+:0  -> uneven
+10:03:27.257   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+10:03:32.275   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:122 4:0 5+:0  -> uneven
+10:03:37.274   on-screen pacing (refreshes each game frame stayed on screen): 1:7 2:173 3:116 4:1 5+:2  -> uneven
+10:03:42.291   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:121 4:0 5+:0  -> uneven
+10:03:47.298   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:177 3:122 4:0 5+:0  -> uneven
+10:03:52.302   on-screen pacing (refreshes each game frame stayed on screen): 1:3 2:175 3:119 4:1 5+:1  -> uneven
+10:03:57.306   on-screen pacing (refreshes each game frame stayed on screen): 1:4 2:177 3:116 4:1 5+:2  -> uneven
+10:04:02.311   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:04:07.312   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:176 3:122 4:0 5+:0  -> uneven
+10:04:12.315   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:175 3:119 4:0 5+:2  -> uneven
+10:04:17.322   on-screen pacing (refreshes each game frame stayed on screen): 1:5 2:175 3:117 4:2 5+:1  -> uneven
+10:04:22.338   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:121 4:0 5+:0  -> uneven
+10:04:27.341   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+10:04:32.354   on-screen pacing (refreshes each game frame stayed on screen): 1:3 2:174 3:120 4:0 5+:2  -> uneven
+10:04:37.356   on-screen pacing (refreshes each game frame stayed on screen): 1:4 2:176 3:118 4:1 5+:1  -> uneven
+10:04:42.356   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+10:04:47.356   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:04:52.360   on-screen pacing (refreshes each game frame stayed on screen): 1:5 2:178 3:115 4:0 5+:2  -> uneven
+10:04:57.362   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:120 4:1 5+:0  -> uneven
+10:05:02.365   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:05:07.366   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+10:05:12.381   on-screen pacing (refreshes each game frame stayed on screen): 1:8 2:171 3:115 4:2 5+:3  -> uneven
+10:05:17.390   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:178 3:122 4:0 5+:0  -> uneven
+10:05:22.389   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+10:05:27.402   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:177 3:118 4:0 5+:2  -> uneven
+10:05:32.407   on-screen pacing (refreshes each game frame stayed on screen): 1:4 2:175 3:119 4:1 5+:1  -> uneven
+10:05:37.407   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:05:42.407   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:121 4:0 5+:0  -> uneven
+10:05:47.422   on-screen pacing (refreshes each game frame stayed on screen): 1:3 2:178 3:116 4:2 5+:1  -> uneven
+10:05:52.428   on-screen pacing (refreshes each game frame stayed on screen): 1:5 2:176 3:119 4:0 5+:1  -> uneven
+10:05:57.445   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:121 4:0 5+:0  -> uneven
+10:06:02.447   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:06:07.462   on-screen pacing (refreshes each game frame stayed on screen): 1:3 2:175 3:119 4:1 5+:1  -> uneven
+10:06:12.479   on-screen pacing (refreshes each game frame stayed on screen): 1:4 2:177 3:118 4:1 5+:1  -> uneven
+10:06:17.482   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:177 3:122 4:0 5+:0  -> uneven
+10:06:22.486   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:180 3:118 4:0 5+:1  -> uneven
+10:06:27.498   on-screen pacing (refreshes each game frame stayed on screen): 1:7 2:172 3:116 4:2 5+:2  -> uneven
+10:06:32.498   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:177 3:122 4:0 5+:0  -> uneven
+10:06:37.499   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:179 3:119 4:1 5+:0  -> uneven
+10:06:42.526   on-screen pacing (refreshes each game frame stayed on screen): 1:1 2:178 3:120 4:0 5+:0  -> uneven
+10:06:47.542   on-screen pacing (refreshes each game frame stayed on screen): 1:6 2:175 3:117 4:1 5+:3  -> uneven
+10:06:52.548   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:179 3:121 4:0 5+:0  -> uneven
+10:06:57.548   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:180 3:120 4:0 5+:0  -> uneven
+10:07:02.564   on-screen pacing (refreshes each game frame stayed on screen): 1:4 2:174 3:118 4:1 5+:2  -> uneven

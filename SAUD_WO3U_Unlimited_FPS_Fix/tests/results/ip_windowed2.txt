@@ -1,0 +1,14 @@
+11:03:45.381 MARK  PACE_START
+11:03:47.412 stats: native present 30.01 fps | frame 33.32 ms (sd 0.86, max 35.66) | sync 0/0/151 | game CPU 36% of one core | limiter waits 151 (833.4 ms/s) | display 144.1 Hz
+11:03:52.413 stats: native present 55.79 fps | frame 17.92 ms (sd 4.44, max 34.66) | sync 0/259/20 | game CPU 57% of one core | limiter waits 279 (742.3 ms/s) | display 144.1 Hz
+11:03:57.412 stats: native present 60.00 fps | frame 16.67 ms (sd 0.61, max 20.90) | sync 0/300/0 | game CPU 51% of one core | limiter waits 300 (762.1 ms/s) | display 144.1 Hz
+11:03:57.412   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:1 3:0 4:0 5+:0  -> even
+11:03:57.412   present-to-display latency avg 12.8 ms (729 frames)
+11:04:02.429 stats: native present 60.01 fps | frame 16.66 ms (sd 0.43, max 18.02) | sync 0/301/0 | game CPU 48% of one core | limiter waits 301 (744.5 ms/s) | display 144.1 Hz
+11:04:07.430 stats: native present 60.00 fps | frame 16.67 ms (sd 1.14, max 29.08) | sync 0/300/0 | game CPU 55% of one core | limiter waits 299 (718.0 ms/s) | display 144.1 Hz
+11:04:07.430   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:0 3:1 4:0 5+:0  -> even
+11:04:07.430   present-to-display latency avg 12.1 ms (599 frames)
+11:04:12.431 stats: native present 59.98 fps | frame 16.67 ms (sd 0.46, max 17.91) | sync 0/300/0 | game CPU 46% of one core | limiter waits 300 (769.7 ms/s) | display 144.1 Hz
+11:04:17.447 stats: native present 60.01 fps | frame 16.66 ms (sd 0.40, max 17.76) | sync 0/301/0 | game CPU 53% of one core | limiter waits 301 (707.7 ms/s) | display 144.1 Hz
+11:04:17.459 MARK  PACE_END
+screen (desktop duplication, distinct images): {"seconds": 25.00, "screen": "3840x2160@144050/1000", "updates_per_s": 114.16, "distinct_per_s": 114.12, "timeouts": 0, "gap_ms_hist": {"<6": 4, "6-10": 2202, "10-14": 264, "14-20": 308, "20-25": 46, "25-40": 28, "40-70": 0, ">70": 0}}

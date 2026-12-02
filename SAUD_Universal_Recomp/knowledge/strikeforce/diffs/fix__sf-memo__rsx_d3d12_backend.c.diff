@@ -1,0 +1,196 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -2838,6 +2838,18 @@
+     if (vstart >= st->vp_ucode_bytes) vstart = 0;
+     const u8* vuc = st->vp_ucode + vstart;
+     u32 vlen = st->vp_ucode_bytes - vstart;
++    /* [sf-memo] Same program as the previous draw? Exact check: identical program bytes (memcmp over the previous
++     * program's length), same store position and size, same branch-bit register and same attribute key -- then the
++     * program size, hash, branch key and cache slot are all the same as last time, so reuse the slot instead of
++     * rescanning and re-hashing ~1 KB of microcode on every draw (measured: vp_get_vs_impl 9.3 % of the render thread
++     * in crowded battles). SF_MEMO_OFF=1 = old behaviour. */
++    static int memo_on = -1; if (memo_on < 0) { const char* e = getenv("SF_MEMO_OFF"); memo_on = (e && atoi(e)) ? 0 : 1; }
++    static u8  m_code[8192]; static u32 m_len, m_bytes, m_start, m_bbreg, m_mk, m_hash; static int m_idx = -1;
++    const u32 mk_now = memo_on ? sf1803_vs_key(st) : 0;
++    if (memo_on && m_idx >= 0 && m_idx < s_d3d.vp_vs_n && s_d3d.vp_vs[m_idx].hash == m_hash &&
++        m_bytes == st->vp_ucode_bytes && m_start == vstart && m_bbreg == st->transform_branch_bits && m_mk == mk_now &&
++        m_len <= vlen && memcmp(vuc, m_code, m_len) == 0)
++        return m_idx;
+     /* Hash the program's own bytes, up to its end bit, not everything behind it in the store (as the Metal
+      * backend does). A title that keeps several programs resident and uploads another one behind the program it
+      * draws with changed that hash on every upload, so nearly every draw missed the cache and ran D3DCompile. */
+@@ -2853,8 +2865,12 @@
+         for (int k = 0; k < 4; k++) { hash ^= (vp_bb >> (8 * k)) & 0xFFu; hash *= 16777619u; }
+         if (!hash) hash = 1u;
+     }
++#define SF_MEMO_SET(idx_) do { if (memo_on && vlen <= sizeof m_code) { memcpy(m_code, vuc, vlen); m_len = vlen; \
++        m_bytes = st->vp_ucode_bytes; m_start = vstart; m_bbreg = st->transform_branch_bits; m_mk = mk_now; \
++        m_hash = hash; m_idx = (idx_); } else m_idx = -1; } while (0)
+     for (int i = 0; i < s_d3d.vp_vs_n; i++)
+-        if (s_d3d.vp_vs[i].hash == hash) return i;
++        if (s_d3d.vp_vs[i].hash == hash) { SF_MEMO_SET(i); return i; }
++    m_idx = -1;   /* a new program: the memo is set again once it is in the cache (next draw finds it above) */
+ 
+     static char hlsl[262144];
+     { extern void rsx_vp_set_branch_bits(u32); rsx_vp_set_branch_bits(vp_bb); }
+@@ -3511,6 +3527,13 @@
+      * constant buffer the compiled shader is invariant under constant changes,
+      * so hashing them made the pipeline key move every draw. */
+     u32 uhash;
++    /* [sf-memo] Same fragment-program bytes as the previous draw (exact memcmp over the previous program's size)?
++     * Then rsx_fp_program_size and rsx_fp_code_hash give the same results; reuse the hash (measured: both 7-8 % of
++     * the render thread in crowded battles). The bytes include the inline constants, so a constant change simply
++     * misses the memo and hashes normally. SF_MEMO_OFF=1 = old behaviour. */
++    static int fmemo_on = -1; if (fmemo_on < 0) { const char* e = getenv("SF_MEMO_OFF"); fmemo_on = (e && atoi(e)) ? 0 : 1; }
++    static u8 fm_code[4096]; static u32 fm_len = 0, fm_hash = 0;
++    if (fmemo_on && fm_len && memcmp(vm_base + off, fm_code, fm_len) == 0) { uhash = fm_hash; goto sf_fp_hashed; }
+     {
+         u32 usz = rsx_fp_program_size(vm_base + off, 4096);
+         if (usz == 0) usz = 64;
+@@ -3525,7 +3548,26 @@
+         } else {
+             uhash = rsx_fp_code_hash(vm_base + off, 4096);
+         }
+-    }
++        /* [sf-memo] remember this program's bytes (only when its real end was found and the code-only hash is in
++         * use; with FP_CONSTBUF=0 the hash depends on the same bytes anyway) */
++        /* Extent = exactly the bytes rsx_fp_code_hash reads (same walk: 16-byte instructions, an inline constant
++         * after a non-branch instruction with a CONST operand, stop after FP_END), plus every constant slot it
++         * skipped -- i.e. all bytes up to where that walk stops. Equal bytes over this extent => equal hash. */
++        { extern u32 rsx_fp_read_word(const u8*);
++          const u8* u = vm_base + off; u32 e = 0; int ended = 0;
++          while (e + 16 <= 4096) {
++              const u32 w0 = rsx_fp_read_word(u + e), w1 = rsx_fp_read_word(u + e + 4), w2 = rsx_fp_read_word(u + e + 8),
++                        w3 = rsx_fp_read_word(u + e + 12);
++              e += 16;
++              const int k = !(w2 & (1u << 31)) && ((w1 & 3u) == 2u || (w2 & 3u) == 2u || (w3 & 3u) == 2u);
++              if (k) e += 16;
++              if (w0 & 1u) { ended = 1; break; }
++          }
++          if (e > 4096) e = 4096;
++          if (fmemo_on && !consts_inline && ended && e <= sizeof fm_code) { memcpy(fm_code, u, e); fm_len = e; fm_hash = uhash; }
++          else fm_len = 0; }
++    }
++sf_fp_hashed:
+ 
+     s_perf_pso_calls++;
+     /* Keyed on the code, not on where it lives. The compiled shader reads its
+@@ -8815,6 +8857,84 @@
+     if (s_sf1810_force) out16[1].v[0] = 1.0f;   /* [sf-1810scoped] default OFF; decided once per draw in sf_draw_gate */
+ }
+ 
++/* [sf-vfetch] Per-draw vertex fetch plan (SF_VFETCH_OFF=1 = read_vp_vertex for every vertex).
++ * read_vp_vertex calls rsx_fetch_attrib for all 16 slots of every vertex: each call re-resolves the array's guest
++ * address and re-dispatches on its format, and the 10-14 disabled slots just copy the constant register. Measured
++ * 2026-11-29 in crowded battles: rsx_fetch_attrib = 29 % of the render thread. The plan does that work once per draw:
++ * a 16-slot template holds what every disabled slot reads (vertex_data4f, plus the [sf-1810scoped] weight), and each
++ * enabled array gets its host base pointer and format. Per vertex: copy the template, then decode only the enabled
++ * arrays with exactly rsx_fetch_attrib's rules. Used only when every enabled array is in LOCAL memory (a linear
++ * mapping: cellGcmResolveLocated(1, off) = localAddress + off) with a plain (non-instanced) frequency, and no vertex
++ * debug switch (VTX_POS / VTX_STATS) is on; anything else keeps read_vp_vertex. */
++typedef struct { const u8* base; u32 stride, n, type; int slot; } VFAttr;
++static struct { int ok; int ne; VFAttr a[16]; VPSlot tmpl[16]; } s_vf;
++static int vf_on(void)
++{
++    static int v = -1;
++    if (v < 0) { const char* e = getenv("SF_VFETCH_OFF"); v = (e && atoi(e)) ? 0 : 1;
++                 if (getenv("VTX_POS") || getenv("VTX_STATS")) v = 0;
++                 fprintf(stderr, "[sf-vfetch] per-draw vertex fetch plan %s%c", v ? "ON" : "OFF", 10); }
++    return v;
++}
++static int vf_plan(const rsx_state* st)
++{
++    extern uint8_t* vm_base;
++    extern u32 cellGcmResolveLocated(int local, u32 offset);
++    s_vf.ok = 0;
++    if (!vf_on() || !st || !vm_base) return 0;
++    int ne = 0;
++    for (int i = 0; i < 16; i++) {
++        s_vf.tmpl[i].v[0] = st->vertex_data4f[i][0]; s_vf.tmpl[i].v[1] = st->vertex_data4f[i][1];
++        s_vf.tmpl[i].v[2] = st->vertex_data4f[i][2]; s_vf.tmpl[i].v[3] = st->vertex_data4f[i][3];
++        const rsx_vertex_attrib* a = &st->vertex_attribs[i];
++        if (!a->enabled || a->stride == 0) continue;                       /* constant slot (same test as rsx_fetch_attrib) */
++        if (a->offset & 0x80000000u) return 0;                             /* MAIN memory: IO-mapped pages, keep the old path */
++        { const u32 fq = a->frequency, md = (st->frequency_divider_op >> i) & 1u;   /* = rsx_vertex_freq_plain() */
++          if (!(fq == 0 || (fq == 1 && !md))) return 0; }
++        VFAttr* f = &s_vf.a[ne++];
++        f->base = vm_base + cellGcmResolveLocated(1, a->offset & 0x7FFFFFFFu);
++        f->stride = a->stride; f->type = a->type; f->slot = i;
++        u32 n = a->size ? a->size : 4; if (n > 4) n = 4; f->n = n;
++    }
++    if (s_sf1810_force) s_vf.tmpl[1].v[0] = 1.0f;                          /* rule only fires with attribute 1 disabled */
++    s_vf.ne = ne; s_vf.ok = 1;
++    return 1;
++}
++static inline float vf_bef(const u8* p) { u32 w; memcpy(&w, p, 4);
++    w = ((w >> 24) & 0xFFu) | ((w >> 8) & 0xFF00u) | ((w << 8) & 0xFF0000u) | ((w << 24) & 0xFF000000u);
++    float f; memcpy(&f, &w, 4); return f; }
++static inline float vf_half(const u8* p) { const u16 h = (u16)((p[0] << 8) | p[1]);
++    const u32 sgn = (h >> 15) & 1u, ex = (h >> 10) & 0x1Fu, man = h & 0x3FFu; u32 f;
++    if (ex == 0) f = sgn << 31; else if (ex == 31) f = (sgn << 31) | 0x7F800000u | (man << 13);
++    else f = (sgn << 31) | ((ex - 15u + 127u) << 23) | (man << 13);
++    float o; memcpy(&o, &f, 4); return o; }
++static void vf_read(u32 vi, VPSlot* out16)
++{
++    memcpy(out16, s_vf.tmpl, sizeof s_vf.tmpl);
++    for (int k = 0; k < s_vf.ne; k++) {
++        const VFAttr* f = &s_vf.a[k];
++        const u8* p = f->base + (size_t)vi * f->stride;
++        float* out = out16[f->slot].v; u32 n = f->n;
++        switch (f->type) {
++        case 2: for (u32 c = 0; c < n; c++) out[c] = vf_bef(p + c * 4); break;
++        case 3: for (u32 c = 0; c < n; c++) out[c] = vf_half(p + c * 2); break;
++        case 4: for (u32 c = 0; c < n; c++) out[c] = p[c] / 255.0f; break;
++        case 1: for (u32 c = 0; c < n; c++) { s16 s = (s16)((p[c*2] << 8) | p[c*2+1]); out[c] = (float)s / 32767.0f; } break;
++        case 5: for (u32 c = 0; c < n; c++) out[c] = (float)(s16)((p[c*2] << 8) | p[c*2+1]); break;
++        case 6: { const u32 w = ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | p[3];
++                  s32 x = (s32)(w & 0x7FF);          if (x & 0x400) x -= 0x800;
++                  s32 y = (s32)((w >> 11) & 0x7FF); if (y & 0x400) y -= 0x800;
++                  s32 z = (s32)((w >> 22) & 0x3FF); if (z & 0x200) z -= 0x400;
++                  out[0] = (float)x / 1023.0f; out[1] = (float)y / 1023.0f; out[2] = (float)z / 511.0f; out[3] = 1.0f; n = 4; } break;
++        case 7: for (u32 c = 0; c < n; c++) out[c] = (float)p[c]; break;
++        default: for (u32 c = 0; c < n; c++) out[c] = vf_bef(p + c * 4); break;
++        }
++        if (n < 4) out[3] = 1.0f;
++        if (n < 3) out[2] = 0.0f;
++        if (n < 2) out[1] = 0.0f;
++    }
++}
++
+ /* Per-draw vertex cache for the paths that expand one guest vertex into
+  * several output vertices: indexed lists (shared vertices), strips and fans
+  * (each vertex in up to three triangles) and indexed quads. Fetching all 16
+@@ -9301,6 +9421,7 @@
+     const int local = ((state->index_array_dma & 0xF) == 0);
+     const u8* ip = vm_base + cellGcmResolveLocated(local, state->index_array_offset);
+     const int sixteen = (((state->index_array_dma >> 4) & 0xF) == 1);
++    const int vfast = vf_plan(state);   /* [sf-vfetch] */
+     u32 n = s_ix_nverts;
+     for (u32 k = 0; k < count; k++) {
+         const u32 kk = first + k;
+@@ -9317,7 +9438,7 @@
+         if (s_ix_stamp[ix] != s_ix_gen) {
+             s_ix_stamp[ix] = s_ix_gen;
+             s_ix_slot[ix] = n;
+-            read_vp_vertex(state, ix, &vb[(u64)(s_ix_vbase + n) * 16]);
++            if (vfast) vf_read(ix, &vb[(u64)(s_ix_vbase + n) * 16]); else read_vp_vertex(state, ix, &vb[(u64)(s_ix_vbase + n) * 16]);   /* [sf-vfetch] */
+             n++;
+         }
+         ib[k] = s_ix_slot[ix];
+@@ -9620,6 +9741,7 @@
+     const u32 vbase = s_d3d.vp_vb_offset / VP_VERT_STRIDE;
+     VPSlot* vb = (VPSlot*)((u8*)s_d3d.vp_vb_mapped + (u64)s_d3d.vp_parity * MAX_VERTICES * VP_VERT_STRIDE);
+     u32* ib = (u32*)s_d3d.vp_ib_mapped + (u64)s_d3d.vp_parity * VP_MAX_INDICES + s_d3d.vp_ib_offset;
++    const int vfast = vf_plan(state);   /* [sf-vfetch] */
+     u32 n = 0, o = 0;
+     for (u32 k = 0; k < count; k++) {
+         const u32 ix = read_guest_index(state, first + k);
+@@ -9635,7 +9757,7 @@
+             }
+             if (s_ix_stamp[g] != s_ix_gen) {
+                 s_ix_stamp[g] = s_ix_gen; s_ix_slot[g] = n;
+-                read_vp_vertex(state, g, &vb[(u64)(vbase + n) * 16]);
++                if (vfast) vf_read(g, &vb[(u64)(vbase + n) * 16]); else read_vp_vertex(state, g, &vb[(u64)(vbase + n) * 16]);   /* [sf-vfetch] */
+                 n++;
+             }
+             ib[o++] = s_ix_slot[g];

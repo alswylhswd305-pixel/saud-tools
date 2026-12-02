@@ -1,0 +1,34 @@
+{
+  "frames": 1,
+  "findings": [
+    {
+      "frame": "village-1",
+      "index": 1,
+      "code": "PRESENT_AFTER_DEPTH_CLEAR_SUSPECT"
+    },
+    {
+      "frame": "village-1",
+      "index": 2,
+      "code": "DRAW_AFTER_PRESENT",
+      "pass_id": "shadow"
+    },
+    {
+      "frame": "village-1",
+      "index": 2,
+      "code": "ZERO_DEPTH_SENTINEL_SUSPECT"
+    },
+    {
+      "frame": "village-1",
+      "index": 3,
+      "code": "DRAW_DROP",
+      "reason": "upload_empty"
+    }
+  ],
+  "event_counts": {
+    "clear": 1,
+    "present": 1,
+    "draw": 1,
+    "drop": 1,
+    "end": 1
+  }
+}

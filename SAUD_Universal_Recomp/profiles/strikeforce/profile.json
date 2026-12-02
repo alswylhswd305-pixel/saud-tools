@@ -1,0 +1,30 @@
+{
+  "title": "Dynasty Warriors: Strikeforce",
+  "title_id": "BLUS30471",
+  "arch": ["PPU", "SPU", "RSX", "HLE"],
+  "toolchain": ["ps3recomp-spu_lifter", "ps3recomp-d3d12-backend", "ps3recomp-cellPad"],
+  "runtime": "ps3recomp v0.20.0-2-ge85647a + SAUD patches",
+  "root": "C:/Users/souds/Documents/Codex/ps3recomp-v020-test",
+  "elf": "C:/Users/souds/Documents/Codex/2026-10-28/task/strikeforce_elf_probe/EBOOT.elf",
+  "exe_dir": "sfauto/exe_copies",
+  "stable_build": "native_n22",
+  "play_logs": "play_logs",
+  "fix_dirs": "sfauto/fix*",
+  "journals": ["sfauto/ENGINEERING_JOURNAL.md", "sfauto/tools/out/STABILIZATION_20261128.md", "DEFINITIVE_EDITION.md", "sfauto/tools/SAUD_TOOLS.md"],
+  "upstream_src": "ps3recomp",
+  "ps3recomp_tools": "C:/Users/souds/Documents/Codex/ps3recomp-v020-test/ps3recomp/tools",
+  "spu_elf_dir": "C:/Users/souds/Documents/Codex/ps3recomp-v020-test/port/spu",
+  "clang_cl": "C:/Users/souds/Documents/Codex/2026-10-28/task/llvm_portable/unpacked/clang+llvm-23.1.4-x86_64-pc-windows-msvc/bin/clang-cl.exe",
+  "spu_cflags_source": "port/bld/build.ninja, rule for CMakeFiles/MyGameRecomp.dir/spu/<id>/spu_recomp.c.obj",
+  "spu_cflags": ["/DWIN32", "/D_WINDOWS", "/O2", "/Ob2", "/DNDEBUG", "/std:c17", "-fno-strict-aliasing", "-fwrapv", "-msse4.1", "-O2", "-DSPU_USE_DISPATCH_MT"],
+  "spu_includes": [
+    "C:/Users/souds/Documents/Codex/ps3recomp-v020-test/ps3recomp/runtime/spu",
+    "C:/Users/souds/Documents/Codex/ps3recomp-v020-test/ps3recomp/include",
+    "C:/Users/souds/Documents/Codex/ps3recomp-v020-test/ps3recomp/runtime/ppu",
+    "C:/Users/souds/Documents/Codex/ps3recomp-v020-test/ps3recomp/runtime/memory",
+    "C:/Users/souds/Documents/Codex/ps3recomp-v020-test/ps3recomp/runtime/syscalls",
+    "C:/Users/souds/Documents/Codex/ps3recomp-v020-test/ps3recomp/runtime/platform",
+    "C:/Users/souds/Documents/Codex/ps3recomp-v020-test/port/recompiled",
+    "C:/Users/souds/Documents/Codex/ps3recomp-v020-test/port"
+  ]
+}

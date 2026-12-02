@@ -1,0 +1,64 @@
+{
+ "0x004A21D0": [
+  "sfauto/ENGINEERING_JOURNAL.md:54: all save/load module 0x4A21D0..0x4A2F90.",
+  "sfauto/tools/out/STABILIZATION_20261128.md:504: the list builder via the code that reads slot+0x7270 (save module 0x4A21D0 family) instead of more trial saves.",
+  "sfauto/tools/SAUD_TOOLS.md:18: | 11 Developer Mode (memory layer) | `sf_devmem.py` (read-only snapshot / find / diff of the running game's guest memory), `sf_devmap_analyze.py`, `fixT1_watch/src/sf_watch.cpp` + `sf_watch_report.py` (guard-page field t"
+ ],
+ "0x004A2F90": [
+  "sfauto/ENGINEERING_JOURNAL.md:54: all save/load module 0x4A21D0..0x4A2F90.",
+  "sfauto/tools/SAUD_TOOLS.md:18: | 11 Developer Mode (memory layer) | `sf_devmem.py` (read-only snapshot / find / diff of the running game's guest memory), `sf_devmap_analyze.py`, `fixT1_watch/src/sf_watch.cpp` + `sf_watch_report.py` (guard-page field t"
+ ],
+ "0x006A6788": [
+  "sfauto/ENGINEERING_JOURNAL.md:60: - Retail PS3 saves are PFD-encrypted; secure file id `83b683748348815b8358206f6d656761` (EBOOT 0x6A6788, = RPCS3 log)."
+ ],
+ "0x007F25D8": [
+  "sfauto/tools/out/STABILIZATION_20261128.md:487: - Game data files (EBOOT file table 0x7F25D8, cache file NNNN = table index): 0011 QuestInfoData.bin = 302 records x 28 B"
+ ],
+ "0x00817E20": [
+  "sfauto/ENGINEERING_JOURNAL.md:53: (battle_bench/20261129-040018_devmap1, sf_devmap_analyze). One TOC pointer (r2+0x5DB8, TOC 0x817E20); 8 functions load it,",
+  "sfauto/tools/out/STATIC_COVERAGE_20261129.md:12: | roots: OPD function descriptors (code, TOC 0x817E20) + ELF entry | 6,044 | 6,044 | **0** | every function pointer the game can call indirectly |"
+ ],
+ "0x00821F40": [
+  "sfauto/tools/out/STABILIZATION_20261128.md:499: - Tried and REJECTED: writing the quest id into the 3 candidate cells (0x00821F40 scene block, 0x17023D14 list widget,",
+  "sfauto/tools/out/STABILIZATION_20261128.md:567: 0x00821F40. Pilot: quest 0 \"Yellow Turban Menace\" (selected 0, new stage at (8400,2901,8000), 59.9 fps, 0 interpreter)"
+ ],
+ "0x008327E8": [
+  "sfauto/tools/out/STABILIZATION_20261128.md:485: - Quest names: EBOOT table 0x8327E8 = 145 named quests (0-47 story, 48 Training, 49-84 requests, 85-126 duels,"
+ ],
+ "0x0085DE08": [
+  "sfauto/tools/out/STABILIZATION_20261128.md:507: code: func_0026CEC8 / func_0026E1A8 progression module, 150-step loops, set = byte +0x33 of 0x0085DE08)."
+ ],
+ "0x0085F900": [
+  "sfauto/tools/out/STABILIZATION_20261128.md:506: reach the game; the live progression is the BSS copy at 0x0085F900 + set*0x708 (TOC r2-0x1688, Shu = 0x00860710;"
+ ],
+ "0x00860710": [
+  "sfauto/tools/out/STABILIZATION_20261128.md:506: reach the game; the live progression is the BSS copy at 0x0085F900 + set*0x708 (TOC r2-0x1688, Shu = 0x00860710;"
+ ],
+ "0x008D3800": [
+  "sfauto/ENGINEERING_JOURNAL.md:55: - PLAYER POSITION = big-endian float x,y,z at guest **0x008D3800** (static ELF data; copies 0x8D3860/38B0/38F0).",
+  "sfauto/ENGINEERING_JOURNAL.md:103: the village (--until-anchor 1508:10), closed-loop walk (sf_devwalk, position 0x8D3800) to the Noticeboard",
+  "sfauto/tools/out/STABILIZATION_20261128.md:357: - Player position found: BE float x,y,z at guest 0x008D3800 (sf_posfind.py on 5 snapshots, posfind2). Spawn",
+  "sfauto/tools/SAUD_TOOLS.md:19: | 11b Developer Mode (position + closed-loop walk, 2026-11-29) | `sf_posfind.py` (finds an entity's x,y,z float triple from snapshots taken still/moving; generic), `sf_devwalk.py` (pos / walk X Z / press / stick / shot o"
+ ],
+ "0x008D3860": [
+  "sfauto/ENGINEERING_JOURNAL.md:55: - PLAYER POSITION = big-endian float x,y,z at guest **0x008D3800** (static ELF data; copies 0x8D3860/38B0/38F0)."
+ ],
+ "0x00D69008": [
+  "sfauto/ENGINEERING_JOURNAL.md:51: only the save/load module and its own variables 0xD69008-0xD69038 point there, sf_explorer 2026-11-29: the LIVE game"
+ ],
+ "0x00D69038": [
+  "sfauto/ENGINEERING_JOURNAL.md:50: - The SAVE IMAGE BUFFER is at guest **0x00D69038**, 295,012 bytes = APP.BIN byte for byte (it is the save module's buffer;",
+  "sfauto/ENGINEERING_JOURNAL.md:51: only the save/load module and its own variables 0xD69008-0xD69038 point there, sf_explorer 2026-11-29: the LIVE game",
+  "sfauto/tools/out/STABILIZATION_20261128.md:496: progressed copy is the save image buffer (0xD69038 + 0x7270 = 0xD702A8).",
+  "sfauto/tools/SAUD_TOOLS.md:18: | 11 Developer Mode (memory layer) | `sf_devmem.py` (read-only snapshot / find / diff of the running game's guest memory), `sf_devmap_analyze.py`, `fixT1_watch/src/sf_watch.cpp` + `sf_watch_report.py` (guard-page field t"
+ ],
+ "0x00D702A8": [
+  "sfauto/tools/out/STABILIZATION_20261128.md:496: progressed copy is the save image buffer (0xD69038 + 0x7270 = 0xD702A8)."
+ ],
+ "0x00DB5F40": [
+  "sfauto/tools/out/STABILIZATION_20261128.md:330: buffer handoff). The limiter (counter 0x00DB5F40) still waits ~8 ms/frame at 22 fps: its counter cannot be advancing"
+ ],
+ "0x17023D14": [
+  "sfauto/tools/out/STABILIZATION_20261128.md:499: - Tried and REJECTED: writing the quest id into the 3 candidate cells (0x00821F40 scene block, 0x17023D14 list widget,"
+ ]
+}

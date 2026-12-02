@@ -1,0 +1,169 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -174,6 +174,7 @@
+     float cmin, cmax;
+     u32   winofs, shwin, texcc2d;
+     u32   fpk1803;      /* extra FP pipeline key: texcc 2D bits + WPOS window convention */
++    u8    sh_bound[16], sh_src[16];   /* [sf-1807trace] log-only: what the SRV loop bound per unit (0 null,1 tex,2 depth,3 stale / 0 null,1 upload,2 offrt,3 screen,4 subvp,5 dscolor,6 dsr24) */
+ } D3D12DrawRecord;
+ /* An indexed run (upload_tris_vp_ix) may take the next batch; cleared with the records. */
+ static int s_ix_run_valid;
+@@ -4797,9 +4798,94 @@
+ unsigned long long sf_dg_frame(void) { return s_dg_frame_id; }
+ int sf_dg_armno(void) { return s_dg_arm; }
+ 
++/* ===================== [sf-1807trace] SHADOW_TRACE v1 (log-only, SF_SHADOW_TRACE=1) =====================
++ * Spec: sf-shared/sftool/modules/shadow/FORMAT.md. No draw, binding, state, barrier or PSO is changed:
++ * only reads of the draw record plus the two log-only arrays sh_bound/sh_src written beside srv_write.
++ * Deviation from the spec: the per-frame summary is emitted at the FIRST batch of the next frame
++ * (this function runs at batch begin, before that batch's draws execute; emitting at s_dg_frame_id++
++ * would miss the last batch of the frame). */
++static struct {
++    int on, inited; int cap_hit; unsigned long long max_units, units_total; int f_lo, f_hi, all;
++    unsigned long long frame; int have_frame;
++    unsigned batches, draws, traced_draws, units, shadow_fp_draws, smask_draws, ctrl0_off_bound, depth_bound, hazard;
++    unsigned b_null, b_tex, b_depth, b_stale;
++} s_sht;
++static int sf_shtrace_on(void)
++{
++    if (!s_sht.inited) {
++        s_sht.inited = 1;
++        const char* e = getenv("SF_SHADOW_TRACE"); s_sht.on = (e && *e && *e != '0');
++        e = getenv("SF_SHADOW_TRACE_MAX"); s_sht.max_units = e ? strtoull(e, 0, 10) : 20000ull; if (!s_sht.max_units) s_sht.max_units = 20000ull;
++        s_sht.f_lo = 0; s_sht.f_hi = 0x7FFFFFFF;
++        e = getenv("SF_SHADOW_TRACE_FRAMES");
++        if (e && *e) { int a = 0, b = 0; if (sscanf(e, "%d-%d", &a, &b) == 2) { s_sht.f_lo = a; s_sht.f_hi = b; } }
++        e = getenv("SF_SHADOW_TRACE_ALL"); s_sht.all = (e && *e && *e != '0');
++    }
++    return s_sht.on;
++}
++static void sf_shtrace_flush_frame(void)
++{
++    if (!s_sht.have_frame) return;
++    unsigned dss = 0; for (int i = 0; i < MAX_OFF_DS; i++) if (s_d3d.off_ds[i].res) dss++;
++    fprintf(stderr, "SHADOW_TRACE_FRAME v1 frame=%llu batches=%u draws=%u traced_draws=%u units=%u shadow_fp_draws=%u smask_draws=%u ctrl0_off_bound=%u depth_bound=%u hazard=%u bound_null=%u bound_tex=%u bound_depth=%u bound_stale=%u ds_surfaces=%u unit_lines_total=%llu cap_hit=%d%c",
++            s_sht.frame, s_sht.batches, s_sht.draws, s_sht.traced_draws, s_sht.units, s_sht.shadow_fp_draws, s_sht.smask_draws, s_sht.ctrl0_off_bound,
++            s_sht.depth_bound, s_sht.hazard, s_sht.b_null, s_sht.b_tex, s_sht.b_depth, s_sht.b_stale, dss, s_sht.units_total, s_sht.cap_hit, 10);
++    s_sht.have_frame = 0; s_sht.batches = s_sht.draws = s_sht.traced_draws = s_sht.units = s_sht.shadow_fp_draws = s_sht.smask_draws = 0;
++    s_sht.ctrl0_off_bound = s_sht.depth_bound = s_sht.hazard = s_sht.b_null = s_sht.b_tex = s_sht.b_depth = s_sht.b_stale = 0;
++}
++/* called at the top of sf_dg_batch_begin (frame id not yet advanced) */
++static void sf_shtrace_batch_begin(unsigned long long frame, u32 draw_count)
++{
++    if (!sf_shtrace_on()) return;
++    if (s_sht.have_frame && s_sht.frame != frame) sf_shtrace_flush_frame();
++    s_sht.frame = frame; s_sht.have_frame = 1; s_sht.batches++; s_sht.draws += draw_count;
++}
++static void sf_shtrace_draw(const D3D12DrawRecord* dr, u32 d, int cur_z)
++{
++    if (!dr->is_vp || dr->is_clear) return;
++    if ((int)s_dg_cur_frame < s_sht.f_lo || (int)s_dg_cur_frame > s_sht.f_hi) return;
++    static const char* bn[] = { "null", "tex", "depth", "stale" };
++    static const char* sn[] = { "null", "upload", "offrt", "screen", "subvp", "dscolor", "dsr24" };
++    const int shfp = (dr->fp_addr == 0x0E9FFB81u || dr->fp_addr == 0x0E9FF981u);
++    int any = 0;
++    for (int u = 0; u < 16; u++) {
++        if (!dr->tex[u].set) continue;
++        const u32 fmt = dr->tex[u].fmt, base = fmt & 0x9Fu;
++        const int dfmt = (base >= 0x90u && base <= 0x93u);
++        const int ds = off_ds_find(dr->tex[u].raw);
++        const int inmask = (dr->shadow_mask & (1u << u)) != 0;
++        if (!(dfmt || ds >= 0 || inmask || shfp || s_sht.all)) continue;
++        int b = dr->sh_bound[u], s = dr->sh_src[u]; if (b < 0 || b > 3) b = 0; if (s < 0 || s > 6) s = 0;
++        if (s == 5 && ds >= 0 && (ds == cur_z || s_d3d.off_ds[ds].conv_gen != s_d3d.off_ds[ds].gen)) b = 3;   /* stale */
++        const int en = (dr->tex[u].ctrl0 & 0x80000000u) != 0;
++        const int depth_bound = (ds >= 0 && ds == cur_z) || (dr->has_zeta && dr->zeta_off != 0 && dr->tex[u].raw == dr->zeta_off);
++        const int hazard = ((b == 2) || (s == 6)) && depth_bound;
++        rsx_fp_shadow_desc dd;
++        rsx_fp_shadow_desc_from_texture(&dd, fmt, 2u, (u32)dr->tex[u].cube, dr->tex[u].mips, dr->tex[u].filter, dr->tex[u].addr, dr->tex[u].ctrl0);
++        const char* cmp = dd.enabled == 1 ? "yes" : dd.enabled == 2 ? "unsup" : "no";
++        any = 1;
++        s_sht.units++; s_sht.units_total++;
++        if (b == 0) s_sht.b_null++; else if (b == 1) s_sht.b_tex++; else if (b == 2) s_sht.b_depth++; else s_sht.b_stale++;
++        if (depth_bound) s_sht.depth_bound++;
++        if (hazard) s_sht.hazard++;
++        if (!en && b != 0) s_sht.ctrl0_off_bound++;
++        if (s_sht.units_total > s_sht.max_units) { s_sht.cap_hit = 1; continue; }
++        char vph[16];
++        if (dr->vs_idx >= 0 && dr->vs_idx < s_d3d.vp_vs_n) snprintf(vph, sizeof vph, "0x%08X", (unsigned)s_d3d.vp_vs[dr->vs_idx].hash); else snprintf(vph, sizeof vph, "-");
++        fprintf(stderr, "SHADOW_TRACE v1 frame=%llu batch=%d draw=%u fp=0x%X vp=%s unit=%d ctrl0=0x%08X en=%d fmt=0x%02X dims=%ux%u mips=%u cube=%d zfunc=%u cmp=%s raw=0x%X off=0x%X loc=- ds_found=%d depth_bound=%d rt=0x%X rtfmt=0x%02X zeta=0x%X zfmt=- dfunc=%u cmin=%.4f cmax=%.4f smask=0x%X bound=%s src=%s hazard=%d%c",
++                s_dg_cur_frame, s_dg_cur_bif, d, dr->fp_addr, vph, u, dr->tex[u].ctrl0, en, fmt & 0xFFu, dr->tex[u].w, dr->tex[u].h, dr->tex[u].mips,
++                dr->tex[u].cube ? 1 : 0, (dr->tex[u].addr >> 28) & 15u, cmp, dr->tex[u].raw, dr->tex[u].off, ds >= 0 ? 1 : 0, depth_bound ? 1 : 0,
++                dr->rt_off, dr->rt_fmt & 0xFFu, dr->has_zeta ? dr->zeta_off : 0u, (unsigned)((dr->zs_key >> 2) & 7u),
++                (double)dr->cmin, (double)dr->cmax, dr->shadow_mask, bn[b], sn[s], hazard ? 1 : 0, 10);
++    }
++    if (any) { s_sht.traced_draws++; if (shfp) s_sht.shadow_fp_draws++; if (dr->shadow_mask) s_sht.smask_draws++; }
++}
++/* ===================== end [sf-1807trace] SHADOW_TRACE ===================== */
++
+ /* render_frame entry: one call per executed batch. */
+ static void sf_dg_batch_begin(int flushing)
+ {
++    sf_shtrace_batch_begin(s_dg_frame_id, s_d3d.draw_count);   /* [sf-1807trace] log-only */
+     s_dg_batch_id++;
+     s_dg_cur_frame = s_dg_frame_id; s_dg_cur_bif = s_dg_bif; s_dg_cur_first = s_dg_frame_first_batch;
+     const int split = flushing || s_dg_bif > 0;
+@@ -6318,6 +6404,7 @@
+         for (int _u = 0; _u < DRAW_SRV_STRIDE; _u++) {
+             u32 wslot = DRAW_SRV_BASE + _d * DRAW_SRV_STRIDE + (u32)_u;
+             dr->tex_rt[_u] = -1;
++            dr->sh_bound[_u] = 0; dr->sh_src[_u] = 0;   /* [sf-1807trace] log-only */
+             /* A depth surface read as a texture: its colour copy (made in the
+              * RT pre-pass), refreshed from the depth buffer just before this
+              * draw (ds_convert). */
+@@ -6329,6 +6416,7 @@
+                  * colour copy stays for depth read as colour (0x85/0xA5...). */
+                 if (ds >= 0 && _u < 16 && (dr->shadow_mask & (1u << _u))) {
+                     dr->tex_ds[_u] = ds;
++                    dr->sh_bound[_u] = 2; dr->sh_src[_u] = 6;   /* [sf-1807trace] */
+                     srv_write(wslot, s_d3d.off_ds[ds].res, DXGI_FORMAT_R24_UNORM_X8_TYPELESS,
+                               D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
+                     continue;
+@@ -6336,6 +6424,7 @@
+                 if (crt >= 0) {
+                     dr->tex_rt[_u] = crt;
+                     dr->tex_ds[_u] = ds;
++                    dr->sh_bound[_u] = 1; dr->sh_src[_u] = 5;   /* [sf-1807trace] */
+                     srv_write(wslot, s_d3d.off_rt[crt].res, (DXGI_FORMAT)s_d3d.off_rt[crt].dxgi,
+                               D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
+                     continue;
+@@ -6355,6 +6444,7 @@
+                         fprintf(stderr, "[SCREENTEX] bound frame copy at unit %d for"
+                                         " fp=0x%X (%ux%u)%c", _u, dr->fp_addr,
+                                 dr->tex[_u].w, dr->tex[_u].h, 10); }
++                    dr->sh_bound[_u] = 1; dr->sh_src[_u] = 3;   /* [sf-1807trace] */
+                     srv_write(wslot, s_screen_copy, DXGI_FORMAT_R8G8B8A8_UNORM,
+                               D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
+                     continue;
+@@ -6376,6 +6466,7 @@
+                         { static int _n = 0; if (getenv("SUBVP_DBG") && PS3_LOG_FIRST(_n, 8))
+                             fprintf(stderr, "[SUBVP] unit %d fp=0x%X <- captured %ux%u%c",
+                                     _u, dr->fp_addr, dr->tex[_u].w, dr->tex[_u].h, 10); }
++                        dr->sh_bound[_u] = 1; dr->sh_src[_u] = 4;   /* [sf-1807trace] */
+                         srv_write(wslot, s_subvp[hit].res, DXGI_FORMAT_R8G8B8A8_UNORM,
+                                   D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
+                         continue;
+@@ -6386,6 +6477,7 @@
+                 int rt = off_rt_find(dr->tex[_u].raw);
+                 if (rt >= 0) {
+                     dr->tex_rt[_u] = rt;
++                    dr->sh_bound[_u] = 1; dr->sh_src[_u] = 2;   /* [sf-1807trace] */
+                     srv_write(wslot, s_d3d.off_rt[rt].res, (DXGI_FORMAT)s_d3d.off_rt[rt].dxgi,
+                               D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
+                     continue;
+@@ -6412,6 +6504,7 @@
+                         /* The upload's own format: an X16 font atlas bound
+                          * as R8 over an R16 resource sampled nothing. */
+                         DXGI_FORMAT sf = vp_tex_dxgi(dr->tex[_u].fmt);
++                        dr->sh_bound[_u] = 1; dr->sh_src[_u] = 1;   /* [sf-1807trace] */
+                         srv_write_ex(wslot, s_d3d.vp_tex[ts].res, sf,
+                                   (_bf == 0x81) ? 0x1000
+                                                 : rsx_remap_to_d3d(dr->tex[_u].ctrl1, _bf),
+@@ -6980,6 +7073,7 @@
+                     off_ds_transition(ds, (D3D12_RESOURCE_STATES)(D3D12_RESOURCE_STATE_DEPTH_READ |
+                                           D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE));
+                 }
++                if (sf_shtrace_on()) sf_shtrace_draw(dr, d, cur_z);   /* [sf-1807trace] log-only */
+                 D3D12_GPU_DESCRIPTOR_HANDLE gh = gh_base;
+                 gh.ptr += (u64)(DRAW_SRV_BASE + d * DRAW_SRV_STRIDE) * s_d3d.srv_inc;
+                 s_d3d.cmd_list->lpVtbl->SetGraphicsRootDescriptorTable(s_d3d.cmd_list, 1, gh);

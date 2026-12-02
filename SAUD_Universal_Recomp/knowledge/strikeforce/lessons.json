@@ -1,0 +1,36 @@
+{
+ "facts": [
+  "PROGRESSION (2026-11-29, STABILIZATION s.41): StorySet*.bin (cache 0014-0018) 150 x 12 B steps, [7]=available [8]=cleared; each save slot keeps a copy at slot+0x6460 (Gi), 0x6B68 (Go), 0x7270 (Shoku), 0x7978 (Common), 0x8080 (Multi). QuestInfoData.bin (0011) 302 x 28 B. Operator slot 0 = Shu campaign chapter 1. Tools: sf_progress.py (report/unlock), sf_savegen.py, sf_quests.py (--npc board|gate, --save-dir), sf_missionsel.py, sf_village_npcs.py.",
+  "The SAVE IMAGE BUFFER is at guest **0x00D69038**, 295,012 bytes = APP.BIN byte for byte (it is the save module's buffer; only the save/load module and its own variables 0xD69008-0xD69038 point there, sf_explorer 2026-11-29: the LIVE game state is elsewhere, so writing this buffer does not change a running game) (battle_bench/20261129-040018_devmap1, sf_devmap_analyze). One TOC pointer (r2+0x5DB8, TOC 0x817E20); 8 functions load it, all save/load module 0x4A21D0..0x4A2F90.",
+  "PLAYER POSITION = big-endian float x,y,z at guest **0x008D3800** (static ELF data; copies 0x8D3860/38B0/38F0). Village spawn (9500, 4950, 16700); y = height (~4930 on the ground); found by sf_posfind.py from 5 snapshots (battle_bench/20261129-075800_posfind2). Used by sf_devwalk.py for closed-loop walking (open-loop replay drifted to the Gatekeeper instead of the Noticeboard, so automated runs never reached a battle).",
+  "Save APP.BIN as written by the port: plain, no checksum (two saves differ only at 0x2B/0x30).",
+  "Retail PS3 saves are PFD-encrypted; secure file id `83b683748348815b8358206f6d656761` (EBOOT 0x6A6788, = RPCS3 log). RPCS3 here cannot import them (game: \"Save data corrupted\", stat callback -3). Decryption not done (no spec access).",
+  "No developer/debug menu in the retail EBOOT (54,744 strings scanned). Quest name table ~240 entries at 0x6247xx-0x6254xx.",
+  "Game reads the pad ~28 times/s (30 Hz logic) while presenting ~58 fps (sync replay stats).",
+  "Crowd SPU cost: one SPU thread at 100% CPU, only ~11% native (58% interpreter, 30% lookup) in G7 crowd profiles (sf_native_coverage.py). Cause: run-time loaded code of SPU image 391227015: M1 (LS 0x2F900, 0x3000, from heap) and M2 (LS 0x32A00, 0x7E80 in two GETs, from heap). Not in the EBOOT. Captured in native_capture/20261129-044829.",
+  "Lifted M1 (85 functions) / M2 (190): 0 unsupported; offline test sf_spu_equiv: 8,117 instructions, 194,808 trials, 0 mismatches vs our interpreter.",
+  "Each converted module alone runs fine; both together stall after the title (native_n2b bisect)."
+ ],
+ "failed": [
+  "Walking replays: early failures were TOOL bugs, now fixed (wrong clock; 2-poll holds lost the stick every other poll because cellPad drops the stick on a hold's last poll). Residual open-loop drift handled by nudge + confirm-sequence retries.",
+  "Guard-page tracer from boot (trace_t1: edge pages shared with hot data; trace_t2: still stalls with 0 hits). Arm it only after the save has loaded if retried.",
+  "RPCS3 to import encrypted retail saves: not supported by this RPCS3 build.",
+  "Multithreaded vertex conversion (native_n6, [sf-mtvtx]): only -7 % per draw in the village; conversion is no longer the main per-draw cost. Profile the crowd render thread first (STABILIZATION s.27).",
+  "Fetching psdevwiki: bot check; archive.org fetch refused by policy."
+ ],
+ "open": [
+  "1. (FIXED 05:36) M1+M2 stall = G9 negative cache inside resident code spans; fix [sf-n3] in native_n3. Measure crowd fps with native_n3.",
+  "2. Crowd fps (22 on G8b) -> target 60: SPU interpreter (above) and RSX vertex/submit cost.",
+  "3. Direct mission access (Developer Mode): need the quest-start function (field map + tracer armed after load).",
+  "4. Loading stall ~350 ms after assets 0001-0031; movie-start stall ~350 ms; first-run shader freeze ~4.5 s.",
+  "5. (fixed, see 1)",
+  "6. Game speed vs frame rate (P3) unmeasured; later stages untested; Windows behaviours (Alt+Tab, sleep) untested."
+ ],
+ "pitfalls": [
+  "Git Bash (MSYS) rewrites arguments that start with '/' into Windows paths: `--env FS_STACK=/BLUS30471/` arrived as `C:/Program Files/Git/BLUS30471/`. Use `MSYS_NO_PATHCONV=1` or values without a leading slash.",
+  "Writing .bat/.py files through nested shell + Python string escapes corrupts backslashes / CR-LF: write helper scripts with the editor tool (files) instead, use chr(92) for '', keep each file's own line endings.",
+  "The frame log's wall_ms is LOCAL TIME OF DAY in ms (GetLocalTime), not GetTickCount64.",
+  "PAD_FILE (cellPad test input): a hold's LAST poll used to drop the stick (fixed in native_n3b, [sf-n3b]).",
+  "Edit tool refuses files not read in the session: read first (a failed edit + a following build step = wrong output folder)."
+ ]
+}

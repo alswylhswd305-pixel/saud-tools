@@ -1,0 +1,68 @@
+endurance_stock_borderless: 5.0 min, 60 stats windows
+fps per 5 s window: min 34.60  median 60.00  max 60.25
+windows below 59.5 fps: 2 (loading/area transitions count here)
+worst single frame 253.1 ms; windows with a frame > 50 ms: 2
+game CPU % of one core: median 112
+pacing windows even: 0 / 0
+game still running: True
+
+10:08:57.325 stats: native present 34.60 fps | frame 28.90 ms (sd 7.38, max 35.40) | sync 0/47/126 | game CPU 114% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:02.327 stats: native present 60.00 fps | frame 16.67 ms (sd 0.25, max 17.73) | sync 0/300/0 | game CPU 118% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:07.344 stats: native present 60.00 fps | frame 16.67 ms (sd 0.25, max 17.59) | sync 0/301/0 | game CPU 118% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:12.357 stats: native present 60.00 fps | frame 16.67 ms (sd 0.34, max 20.09) | sync 0/301/0 | game CPU 119% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:17.360 stats: native present 60.00 fps | frame 16.67 ms (sd 1.02, max 28.85) | sync 0/300/0 | game CPU 120% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:22.360 stats: native present 60.00 fps | frame 16.67 ms (sd 0.26, max 17.78) | sync 0/300/0 | game CPU 116% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:27.377 stats: native present 60.00 fps | frame 16.67 ms (sd 0.22, max 17.57) | sync 0/301/0 | game CPU 114% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:32.377 stats: native present 60.00 fps | frame 16.67 ms (sd 1.02, max 28.74) | sync 0/300/0 | game CPU 106% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:37.378 stats: native present 59.99 fps | frame 16.67 ms (sd 0.33, max 19.90) | sync 0/300/0 | game CPU 115% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:42.394 stats: native present 60.00 fps | frame 16.67 ms (sd 0.23, max 17.70) | sync 0/301/0 | game CPU 119% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:47.394 stats: native present 60.00 fps | frame 16.67 ms (sd 0.23, max 17.44) | sync 0/300/0 | game CPU 119% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:52.410 stats: native present 60.00 fps | frame 16.67 ms (sd 0.23, max 17.66) | sync 0/301/0 | game CPU 116% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:09:57.411 stats: native present 60.00 fps | frame 16.67 ms (sd 0.23, max 17.51) | sync 0/300/0 | game CPU 117% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:02.411 stats: native present 60.00 fps | frame 16.67 ms (sd 0.23, max 17.38) | sync 0/300/0 | game CPU 116% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:07.411 stats: native present 59.99 fps | frame 16.67 ms (sd 0.25, max 17.51) | sync 0/300/0 | game CPU 120% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:12.428 stats: native present 60.01 fps | frame 16.66 ms (sd 0.24, max 17.61) | sync 0/301/0 | game CPU 113% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:17.445 stats: native present 60.00 fps | frame 16.67 ms (sd 0.19, max 17.41) | sync 0/301/0 | game CPU 106% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:22.443 stats: native present 60.00 fps | frame 16.67 ms (sd 1.07, max 29.25) | sync 0/300/0 | game CPU 112% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:27.444 stats: native present 59.99 fps | frame 16.67 ms (sd 0.22, max 17.56) | sync 0/300/0 | game CPU 116% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:32.460 stats: native present 60.00 fps | frame 16.67 ms (sd 0.20, max 17.44) | sync 0/301/0 | game CPU 109% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:37.461 stats: native present 60.00 fps | frame 16.67 ms (sd 0.21, max 17.34) | sync 0/300/0 | game CPU 106% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:42.462 stats: native present 60.00 fps | frame 16.67 ms (sd 0.22, max 17.45) | sync 0/300/0 | game CPU 112% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:47.462 stats: native present 60.00 fps | frame 16.67 ms (sd 0.24, max 17.49) | sync 0/300/0 | game CPU 112% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:52.462 stats: native present 60.00 fps | frame 16.67 ms (sd 0.21, max 17.59) | sync 0/300/0 | game CPU 121% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:10:57.478 stats: native present 60.00 fps | frame 16.67 ms (sd 0.24, max 17.51) | sync 0/301/0 | game CPU 122% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:02.480 stats: native present 59.99 fps | frame 16.67 ms (sd 0.25, max 17.48) | sync 0/300/0 | game CPU 121% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:07.480 stats: native present 60.00 fps | frame 16.67 ms (sd 0.51, max 21.50) | sync 0/300/0 | game CPU 113% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:12.492 stats: native present 60.00 fps | frame 16.67 ms (sd 0.29, max 18.78) | sync 0/301/0 | game CPU 113% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:17.496 stats: native present 60.00 fps | frame 16.67 ms (sd 0.25, max 17.53) | sync 0/300/0 | game CPU 114% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:22.513 stats: native present 60.00 fps | frame 16.67 ms (sd 0.28, max 17.71) | sync 0/301/0 | game CPU 117% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:27.528 stats: native present 60.00 fps | frame 16.67 ms (sd 0.27, max 17.74) | sync 0/301/0 | game CPU 113% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:32.526 stats: native present 59.99 fps | frame 16.67 ms (sd 0.27, max 17.44) | sync 0/300/0 | game CPU 113% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:37.546 stats: native present 60.00 fps | frame 16.67 ms (sd 1.29, max 32.35) | sync 0/301/0 | game CPU 113% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:42.547 stats: native present 60.00 fps | frame 16.67 ms (sd 0.22, max 17.56) | sync 0/300/0 | game CPU 106% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:47.546 stats: native present 59.99 fps | frame 16.67 ms (sd 0.24, max 17.41) | sync 0/300/0 | game CPU 117% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:52.547 stats: native present 60.00 fps | frame 16.67 ms (sd 0.25, max 17.55) | sync 0/300/0 | game CPU 126% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:11:57.549 stats: native present 56.98 fps | frame 17.55 ms (sd 14.84, max 253.13) | sync 0/285/0 | game CPU 113% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:02.564 stats: native present 59.62 fps | frame 16.77 ms (sd 3.90, max 63.92) | sync 0/299/0 | game CPU 109% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:07.565 stats: native present 60.00 fps | frame 16.67 ms (sd 0.08, max 16.96) | sync 0/300/0 | game CPU 105% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:12.561 stats: native present 60.00 fps | frame 16.67 ms (sd 0.09, max 17.20) | sync 0/300/0 | game CPU 103% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:17.580 stats: native present 60.01 fps | frame 16.66 ms (sd 2.04, max 43.42) | sync 0/301/0 | game CPU 104% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:22.582 stats: native present 60.17 fps | frame 16.62 ms (sd 2.32, max 44.80) | sync 0/301/0 | game CPU 111% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:27.583 stats: native present 59.99 fps | frame 16.67 ms (sd 0.07, max 16.91) | sync 0/300/0 | game CPU 107% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:32.583 stats: native present 60.00 fps | frame 16.67 ms (sd 0.08, max 17.07) | sync 0/300/0 | game CPU 106% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:37.593 stats: native present 60.07 fps | frame 16.65 ms (sd 2.04, max 43.48) | sync 0/301/0 | game CPU 100% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:42.601 stats: native present 60.12 fps | frame 16.63 ms (sd 2.30, max 43.01) | sync 0/301/0 | game CPU 107% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:47.601 stats: native present 60.00 fps | frame 16.67 ms (sd 0.14, max 18.13) | sync 0/300/0 | game CPU 109% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:52.601 stats: native present 60.00 fps | frame 16.67 ms (sd 0.06, max 16.88) | sync 0/300/0 | game CPU 111% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:12:57.607 stats: native present 60.09 fps | frame 16.64 ms (sd 3.28, max 44.18) | sync 0/301/0 | game CPU 112% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:13:02.610 stats: native present 60.00 fps | frame 16.67 ms (sd 0.93, max 27.99) | sync 0/300/0 | game CPU 108% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:13:07.611 stats: native present 60.00 fps | frame 16.67 ms (sd 0.09, max 17.40) | sync 0/300/0 | game CPU 109% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:13:12.615 stats: native present 59.94 fps | frame 16.68 ms (sd 2.12, max 43.33) | sync 0/300/0 | game CPU 106% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:13:17.627 stats: native present 60.24 fps | frame 16.60 ms (sd 2.28, max 44.61) | sync 0/302/0 | game CPU 105% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:13:22.625 stats: native present 60.00 fps | frame 16.67 ms (sd 0.08, max 17.11) | sync 0/300/0 | game CPU 104% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:13:27.629 stats: native present 60.00 fps | frame 16.67 ms (sd 0.18, max 18.60) | sync 0/300/0 | game CPU 106% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:13:32.644 stats: native present 60.03 fps | frame 16.66 ms (sd 2.02, max 42.55) | sync 0/301/0 | game CPU 105% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:13:37.649 stats: native present 60.12 fps | frame 16.63 ms (sd 2.48, max 42.56) | sync 0/301/0 | game CPU 106% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:13:42.649 stats: native present 60.00 fps | frame 16.67 ms (sd 0.08, max 16.93) | sync 0/300/0 | game CPU 106% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:13:47.650 stats: native present 60.00 fps | frame 16.67 ms (sd 0.08, max 17.04) | sync 0/300/0 | game CPU 102% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz
+10:13:52.663 stats: native present 60.25 fps | frame 16.60 ms (sd 3.01, max 43.22) | sync 0/302/0 | game CPU 107% of one core | limiter waits 0 (0.0 ms/s) | display 144.1 Hz

@@ -1,0 +1,39 @@
+# saud-tools
+
+Private backup of the tools, scripts and documentation written by Saud Alsuwailih.
+
+This repository contains **source code, scripts and documentation only**. It deliberately contains
+no game data (no PKG, RAP, EDAT, SPRX, SELF, ELF, EBOOT, ISO or firmware files), no compiled
+binaries (no EXE, DLL, OBJ or LIB files), no personal saves, no local databases and no secrets.
+You need your own legally dumped games and your own tool installs to use these tools.
+
+## Contents
+
+| Folder | What it is |
+|---|---|
+| `SAUD_Universal_Recomp/` | The universal PS3 auto-converter built on ps3recomp: pipeline (`saud/`), HLE pack, game profiles, runtime layer sources, system UI, knowledge base, docs and tests. Per-game working folders (for example `NPUA80480/`) are excluded. |
+| `sfauto-tools/` | Strikeforce automation, diagnostics, coverage, frame-monitor and recovery tools (including `saud_recovery/`). |
+| `SAUD_Strikeforce_Game/` | Launcher and helper scripts for the Strikeforce native build (scripts only). |
+| `ps3recomp-v020-test-launchers/` | Root `PLAY_*.bat`, `SAUD_RECORDER*.bat`, build and capture `.ps1` scripts and notes from the ps3recomp v0.20 test workspace. |
+| `strikeforce-recomp-repo/` | The Strikeforce on ps3recomp method: overrides, patches, docs and tools. |
+| `nid-autolink/` | NID auto-link helper: maps the system functions a game imports to ps3recomp implementations and generates logging stubs. |
+| `patches/ps3recomp_saud.patch` | Saud's local modifications to ps3recomp as one patch (see Attribution). |
+| `SAUD_WO3U_Unlimited_FPS_Fix/` | Unlimited FPS fix for Warriors Orochi 3 Ultimate: `src/`, `tools/`, `tests/`, `research/`. |
+| `SAUD_S10/` | SAUD S10 local multi-agent assistant (agents, core, tools, tests, installer). |
+| `SAUD_Recomp_Doctor/` | Small recompilation health-check helper. |
+| `vscode-extensions/` | VS Code extensions: `saud.aldad` (Aldad language support), `saud.codesteps`, `saud.python-arabic`. |
+| `aldad/` | Local Aldad programs and pages (Aldad is an Arabic-keyword programming language, so these files contain Arabic by design). |
+| `VoiceLab/` | Voice generation and QA scripts only (no models, environments or audio). |
+
+## Attribution
+
+* `patches/ps3recomp_saud.patch` is a diff against [sp00nznet/ps3recomp](https://github.com/sp00nznet/ps3recomp)
+  (MIT License, copyright its authors). The base commit is recorded in the patch header.
+  Apply it inside a checkout of that commit with `git apply patches/ps3recomp_saud.patch`.
+* Diff files under `SAUD_Universal_Recomp/knowledge/strikeforce/diffs/` are also diffs of ps3recomp sources.
+* Game names are used only to identify compatibility targets. All game content belongs to its owners.
+
+## License
+
+Copyright (c) 2026 Saud Alsuwailih. All rights reserved unless a sub-folder states its own license
+(for example `strikeforce-recomp-repo/LICENSE`).

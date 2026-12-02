@@ -1,0 +1,292 @@
+--- a/cellAudio.c
++++ b/cellAudio.c
+@@ -639,6 +639,206 @@
+ }
+ 
+ #ifdef _WIN32
++/* ====================================================================== [sf-mixpace1805] */
++static int sf1805_mixpace_on(void)
++{
++    static int v = -1;
++    if (v < 0) { const char* e = getenv("SF_MIXPACE_OFF"); v = !(e && *e && *e != '0');
++        fprintf(stderr, "[sf-mixpace1805] %s%c", v ? "ON: one block per 256/48000 s on QPC, device queue behind it"
++                                                    : "OFF (SF_MIXPACE_OFF): device-paced mixing (1804)", 10); fflush(stderr); }
++    return v;
++}
++static HANDLE s_sf1805_timer;
++static void sf1805_wait_until(long long due, const LARGE_INTEGER* qf)
++{
++    for (;;) {
++        LARGE_INTEGER now; QueryPerformanceCounter(&now);
++        const long long rem = due - now.QuadPart;
++        if (rem <= 0) return;
++        const long long rem_100ns = rem * 10000000LL / qf->QuadPart;
++        if (rem_100ns > 12000) {   /* > 1.2 ms: sleep most of it on a high-resolution timer */
++            if (!s_sf1805_timer) {
++                s_sf1805_timer = CreateWaitableTimerExW(NULL, NULL, 0x00000002 /*CREATE_WAITABLE_TIMER_HIGH_RESOLUTION*/, TIMER_ALL_ACCESS);
++                if (!s_sf1805_timer) s_sf1805_timer = CreateWaitableTimerW(NULL, FALSE, NULL);
++            }
++            LARGE_INTEGER dt; dt.QuadPart = -(rem_100ns - 8000);   /* wake ~0.8 ms early */
++            if (s_sf1805_timer && SetWaitableTimer(s_sf1805_timer, &dt, 0, NULL, NULL, FALSE))
++                WaitForSingleObject(s_sf1805_timer, 50);
++            else Sleep(1);
++        } else {
++            YieldProcessor(); SwitchToThread();
++        }
++    }
++}
++/* [sf-timer1805] Every guest timed wait (sys_lwcond_wait / event queue / usleep timeouts) maps to a Win32
++ * wait in ms, which the default 15.625 ms system tick rounds up: KslAt3Decoder's 5 ms lwcond timeout took
++ * ~24 ms, so the BGM ATRAC decoder looped ~42x/s where the stream needs ~47 frames/s (silence holes).
++ * The PS3 kernel's timeouts are microsecond-accurate. Ask for the finest timer resolution while the game
++ * runs (NtSetTimerResolution 0.5 ms, else timeBeginPeriod(1)). SF_TIMERRES_OFF=1: leave the tick alone. */
++static void sf1805_timer_resolution(void)
++{
++    static int done = 0; if (done) return; done = 1;
++    const char* e = getenv("SF_TIMERRES_OFF");
++    if (e && *e && *e != '0') { fprintf(stderr, "[sf-timer1805] OFF (SF_TIMERRES_OFF): system tick unchanged%c", 10); return; }
++    typedef LONG (WINAPI *nt_set_fn)(ULONG, BOOLEAN, PULONG);
++    typedef LONG (WINAPI *nt_query_fn)(PULONG, PULONG, PULONG);
++    HMODULE nt = GetModuleHandleW(L"ntdll.dll");
++    nt_set_fn set = nt ? (nt_set_fn)(void*)GetProcAddress(nt, "NtSetTimerResolution") : NULL;
++    nt_query_fn qry = nt ? (nt_query_fn)(void*)GetProcAddress(nt, "NtQueryTimerResolution") : NULL;
++    ULONG mn = 0, mx = 0, cur0 = 0, cur = 0;
++    if (qry) qry(&mn, &mx, &cur0);
++    LONG st = -1;
++    if (set) st = set(mx ? mx : 5000, TRUE, &cur);
++    if (st != 0) {   /* fall back to winmm */
++        HMODULE wm = LoadLibraryW(L"winmm.dll");
++        typedef UINT (WINAPI *tbp_fn)(UINT);
++        tbp_fn tbp = wm ? (tbp_fn)(void*)GetProcAddress(wm, "timeBeginPeriod") : NULL;
++        if (tbp) tbp(1);
++        fprintf(stderr, "[sf-timer1805] NtSetTimerResolution failed (0x%lX), timeBeginPeriod(1) %s%c", (unsigned long)st, tbp ? "set" : "unavailable", 10);
++    } else
++        fprintf(stderr, "[sf-timer1805] timer resolution %.3f ms -> %.3f ms (finest %.3f ms)%c", cur0 / 10000.0, cur / 10000.0, mx / 10000.0, 10);
++    fflush(stderr);
++}
++/* ---- SF_MIXWATCH diagnostic ---- */
++static volatile LONG64 s_sf1805_tag_ms;      /* GetTickCount64 of the last cellAudioGetPortBlockTag */
++static volatile DWORD  s_sf1805_tag_tid;     /* host thread id that made it */
++static void sf1805_note_tag_caller(void)
++{
++    s_sf1805_tag_tid = GetCurrentThreadId();
++    InterlockedExchange64(&s_sf1805_tag_ms, (LONG64)GetTickCount64());
++}
++static unsigned __stdcall sf1805_mixwatch(void* arg)
++{
++    (void)arg;
++    const uintptr_t img = (uintptr_t)GetModuleHandleW(NULL);
++    const IMAGE_NT_HEADERS* nt = (const IMAGE_NT_HEADERS*)(img + ((const IMAGE_DOS_HEADER*)img)->e_lfanew);
++    const uintptr_t img_end = img + nt->OptionalHeader.SizeOfImage;
++    int samples = 0; ULONGLONG stall_from = 0;
++    fprintf(stderr, "[sf-mixwatch] armed (image 0x%llX size 0x%lX)%c", (unsigned long long)img, (unsigned long)(img_end - img), 10);
++    for (;;) {
++        Sleep(500);
++        const LONG64 last = s_sf1805_tag_ms; const DWORD tid = s_sf1805_tag_tid;
++        if (!last || !tid) continue;
++        const ULONGLONG now = GetTickCount64();
++        if (now - (ULONGLONG)last < 1500) { if (stall_from) { fprintf(stderr, "[sf-mixwatch] mixer resumed after %llu ms%c", now - stall_from, 10); stall_from = 0; } continue; }
++        if (!stall_from) { stall_from = (ULONGLONG)last; fprintf(stderr, "[sf-mixwatch] mixer thread %lu made no GetPortBlockTag for %llu ms%c", (unsigned long)tid, now - (ULONGLONG)last, 10); }
++        if (samples >= 12) continue;
++        HANDLE th = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, tid);
++        if (!th) continue;
++        static uintptr_t cand[64]; int nc = 0; CONTEXT c; memset(&c, 0, sizeof c); c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
++        int ok = 0;
++        if (SuspendThread(th) != (DWORD)-1) {
++            if (GetThreadContext(th, &c)) {
++                ok = 1;
++                /* own-process stack, read while stopped: no allocation, no locks, bounded */
++                MEMORY_BASIC_INFORMATION mbi;
++                if (VirtualQuery((void*)(uintptr_t)c.Rsp, &mbi, sizeof mbi)) {
++                    const uintptr_t lo = (uintptr_t)c.Rsp & ~(uintptr_t)7, hi = (uintptr_t)mbi.BaseAddress + mbi.RegionSize;
++                    for (uintptr_t a = lo; a + 8 <= hi && a < lo + 0x20000 && nc < 64; a += 8) {
++                        const uintptr_t v = *(const uintptr_t*)a;
++                        if (v > img + 0x1000 && v < img_end) cand[nc++] = v - img;
++                    }
++                }
++            }
++            ResumeThread(th);
++        }
++        CloseHandle(th);
++        if (!ok) continue;
++        samples++;
++        char modname[MAX_PATH] = "?"; HMODULE m = NULL;
++        if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)(uintptr_t)c.Rip, &m) && m)
++            GetModuleFileNameA(m, modname, sizeof modname);
++        const char* base = strrchr(modname, 92); base = base ? base + 1 : modname;
++        fprintf(stderr, "[sf-mixwatch] sample %d stalled %llu ms: rip=%s+0x%llX rsp=0x%llX ret-candidates(exe-rel):", samples,
++                GetTickCount64() - stall_from, base, (unsigned long long)(c.Rip - (uintptr_t)m), (unsigned long long)c.Rsp);
++        for (int i = 0; i < nc; i++) fprintf(stderr, " %llX", (unsigned long long)cand[i]);
++        fprintf(stderr, "%c", 10); fflush(stderr);
++        Sleep(1500);
++    }
++    return 0;
++}
++/* SF_THREADWATCH=name1,name2 (diagnostic, log only): every 10 s after 60 s, sample each host thread whose
++ * description contains one of the names (ps3_thread_name gives "ppu <guest name>"): RIP + exe-relative
++ * return-address candidates. Identical samples over minutes = that guest thread is stuck there. */
++#include <tlhelp32.h>
++static void sf1805_sample_thread(DWORD tid, const char* label, uintptr_t img, uintptr_t img_end)
++{
++    HANDLE th = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, tid);
++    if (!th) return;
++    static uintptr_t cand[48]; int nc = 0; CONTEXT c; memset(&c, 0, sizeof c); c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
++    int ok = 0;
++    if (SuspendThread(th) != (DWORD)-1) {
++        if (GetThreadContext(th, &c)) {
++            ok = 1;
++            MEMORY_BASIC_INFORMATION mbi;
++            if (VirtualQuery((void*)(uintptr_t)c.Rsp, &mbi, sizeof mbi)) {
++                const uintptr_t lo = (uintptr_t)c.Rsp & ~(uintptr_t)7, hi = (uintptr_t)mbi.BaseAddress + mbi.RegionSize;
++                for (uintptr_t a = lo; a + 8 <= hi && a < lo + 0x20000 && nc < 48; a += 8) {
++                    const uintptr_t v = *(const uintptr_t*)a;
++                    if (v > img + 0x1000 && v < img_end) cand[nc++] = v - img;
++                }
++            }
++        }
++        ResumeThread(th);
++    }
++    CloseHandle(th);
++    if (!ok) return;
++    char modname[MAX_PATH] = "?"; HMODULE m = NULL;
++    if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)(uintptr_t)c.Rip, &m) && m)
++        GetModuleFileNameA(m, modname, sizeof modname);
++    const char* base = strrchr(modname, 92); base = base ? base + 1 : modname;
++    fprintf(stderr, "[sf-threadwatch] %s host=%lu t=%llus rip=%s+0x%llX cand:", label, (unsigned long)tid,
++            (unsigned long long)(GetTickCount64() / 1000ull), base, (unsigned long long)(c.Rip - (uintptr_t)m));
++    for (int i = 0; i < nc; i++) fprintf(stderr, " %llX", (unsigned long long)cand[i]);
++    fprintf(stderr, "%c", 10); fflush(stderr);
++}
++static unsigned __stdcall sf1805_threadwatch(void* arg)
++{
++    const char* names = (const char*)arg;
++    const uintptr_t img = (uintptr_t)GetModuleHandleW(NULL);
++    const IMAGE_NT_HEADERS* nt = (const IMAGE_NT_HEADERS*)(img + ((const IMAGE_DOS_HEADER*)img)->e_lfanew);
++    const uintptr_t img_end = img + nt->OptionalHeader.SizeOfImage;
++    typedef HRESULT (WINAPI *gtd_fn)(HANDLE, PWSTR*);
++    gtd_fn gtd = (gtd_fn)(void*)GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetThreadDescription");
++    fprintf(stderr, "[sf-threadwatch] armed for \"%s\"%s%c", names, gtd ? "" : " (no GetThreadDescription: disabled)", 10);
++    if (!gtd) return 0;
++    Sleep(60000);
++    for (int round = 0; round < 90; round++) {
++        HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
++        if (snap != INVALID_HANDLE_VALUE) {
++            THREADENTRY32 te; te.dwSize = sizeof te;
++            const DWORD pid = GetCurrentProcessId();
++            if (Thread32First(snap, &te)) do {
++                if (te.th32OwnerProcessID != pid) continue;
++                HANDLE th = OpenThread(THREAD_QUERY_LIMITED_INFORMATION, FALSE, te.th32ThreadID);
++                if (!th) continue;
++                PWSTR d = NULL; char nm[128] = "";
++                if (SUCCEEDED(gtd(th, &d)) && d) { WideCharToMultiByte(CP_UTF8, 0, d, -1, nm, sizeof nm, NULL, NULL); LocalFree(d); }
++                CloseHandle(th);
++                if (!nm[0]) continue;
++                /* match any comma-separated name */
++                const char* p = names; int hit = 0;
++                while (*p && !hit) { const char* q = strpbrk(p, ",;"); size_t n = q ? (size_t)(q - p) : strlen(p);
++                    char one[64]; if (n >= sizeof one) n = sizeof one - 1; memcpy(one, p, n); one[n] = 0;
++                    if (n && strstr(nm, one)) hit = 1; p = q ? q + 1 : p + n; }
++                if (hit) sf1805_sample_thread(te.th32ThreadID, nm, img, img_end);
++            } while (Thread32Next(snap, &te));
++            CloseHandle(snap);
++        }
++        Sleep(10000);
++    }
++    return 0;
++}
++static void sf1805_mixwatch_start(void)
++{
++    { const char* tw = getenv("SF_THREADWATCH");
++      if (tw && *tw) { HANDLE h2 = (HANDLE)_beginthreadex(NULL, 0, sf1805_threadwatch, (void*)tw, 0, NULL); if (h2) CloseHandle(h2); } }
++    const char* e = getenv("SF_MIXWATCH");
++    if (!(e && *e == '1')) return;
++    HANDLE h = (HANDLE)_beginthreadex(NULL, 0, sf1805_mixwatch, NULL, 0, NULL);
++    if (h) CloseHandle(h);
++}
++/* ====================================================================== [sf-mixpace1805] end */
+ static unsigned long long g_audio_underruns;
+ static unsigned __stdcall audio_mix_thread_func(void* arg)
+ {
+@@ -666,7 +866,53 @@
+      * With no device, pace on the performance counter instead. */
+     LARGE_INTEGER qf, q0; QueryPerformanceFrequency(&qf); QueryPerformanceCounter(&q0);
+     unsigned long long blocks = 0;
++    sf1805_mixwatch_start();
++    const int pace1805 = sf1805_mixpace_on();
++    unsigned long long slip_full = 0, slip_empty = 0, slip_late = 0;
++#if AUDIO_BACKEND_WASAPI
++    /* [sf-mixpace1805] the device pulls in ~10 ms periods while blocks arrive every 5.33 ms: start the queue
++     * ~12.5 ms deep (silence) so a pull never finds it short of one period. */
++    if (pace1805 && s_wasapi_render && s_wasapi_buf_frames > 3 * CELL_AUDIO_BLOCK_SAMPLES) {
++        static float zero[CELL_AUDIO_BLOCK_SAMPLES * 2];
++        for (int i = 0; i < 2; i++) audio_backend_submit(zero, CELL_AUDIO_BLOCK_SAMPLES);
++        audio_backend_submit(zero, CELL_AUDIO_BLOCK_SAMPLES / 2);
++    }
++#endif
+     while (s_mix_thread_running) {
++        if (pace1805) {
++            /* [sf-mixpace1805] the block clock is the PS3's: one block every 256/48000 s. */
++            const long long per = (long long)CELL_AUDIO_BLOCK_SAMPLES * qf.QuadPart / CELL_AUDIO_SAMPLE_RATE;
++            const long long due = q0.QuadPart + (long long)(blocks * CELL_AUDIO_BLOCK_SAMPLES * qf.QuadPart / CELL_AUDIO_SAMPLE_RATE);
++            int room = audio_backend_room();
++            const int nearly_empty = room >= 0
++#if AUDIO_BACKEND_WASAPI
++                && (UINT32)room + CELL_AUDIO_BLOCK_SAMPLES / 2 >= s_wasapi_buf_frames
++#endif
++                ;
++            if (nearly_empty && blocks > 64) {          /* device clock faster than QPC: take this block now */
++                LARGE_INTEGER now; QueryPerformanceCounter(&now);
++                if (now.QuadPart < due) { q0.QuadPart -= due - now.QuadPart; slip_empty++; }
++            } else sf1805_wait_until(due, &qf);
++            room = audio_backend_room();
++            if (room >= 0 && room < CELL_AUDIO_BLOCK_SAMPLES) {   /* device clock slower: wait for it, then re-anchor */
++                ULONGLONG t0w = GetTickCount64();
++                while (s_mix_thread_running && room >= 0 && room < CELL_AUDIO_BLOCK_SAMPLES && GetTickCount64() - t0w < 100) {
++                    audio_backend_wait(); room = audio_backend_room(); }
++                slip_full++;
++            }
++            { LARGE_INTEGER now; QueryPerformanceCounter(&now);
++              const long long due2 = q0.QuadPart + (long long)(blocks * CELL_AUDIO_BLOCK_SAMPLES * qf.QuadPart / CELL_AUDIO_SAMPLE_RATE);
++              /* more than one block late (a slip above, a stall, a debugger): continue the cadence from now,
++               * never burst blocks to catch up -- a burst is exactly what made the guest skip blocks */
++              if (now.QuadPart - due2 > per) { q0.QuadPart = now.QuadPart - (long long)(blocks * CELL_AUDIO_BLOCK_SAMPLES * qf.QuadPart / CELL_AUDIO_SAMPLE_RATE); slip_late++; } }
++            { static ULONGLONG t_rep; const ULONGLONG tn = GetTickCount64();
++              if (!t_rep) t_rep = tn;
++              if (tn - t_rep >= 10000) { t_rep = tn;
++                  fprintf(stderr, "[sf-mixpace1805] blocks %llu slips: device-full %llu device-empty %llu late %llu%c",
++                          blocks, slip_full, slip_empty, slip_late, 10); } }
++            goto sf1805_mix;
++        }
++        {
+         const int room = audio_backend_room();
+         if (room >= 0 && room < CELL_AUDIO_BLOCK_SAMPLES) { audio_backend_wait(); continue; }
+ #if AUDIO_BACKEND_WASAPI
+@@ -686,6 +932,8 @@
+                 q0.QuadPart = now.QuadPart -
+                     (long long)(blocks * CELL_AUDIO_BLOCK_SAMPLES * qf.QuadPart / CELL_AUDIO_SAMPLE_RATE);
+         }
++        }
++sf1805_mix:
+         blocks++;
+         /* Mix and submit one block */
+         audio_mix_one_block();
+@@ -848,6 +1096,9 @@
+         return (s32)CELL_AUDIO_ERROR_NOT_INIT;
+     }
+     printf("[cellAudio] Init()\n");
++#ifdef _WIN32
++    sf1805_timer_resolution();   /* [sf-timer1805] */
++#endif
+ 
+     if (s_audio_initialized)
+         return CELL_AUDIO_ERROR_ALREADY_INIT;
+@@ -1062,6 +1313,9 @@
+         return CELL_AUDIO_ERROR_PORT_NOT_OPEN;
+     if (!tag_ea)
+         return CELL_AUDIO_ERROR_PARAM;
++#ifdef _WIN32
++    sf1805_note_tag_caller();   /* [sf-mixpace1805] SF_MIXWATCH progress mark */
++#endif
+ 
+     mutex_lock(&s_audio_mutex);
+     AudioPortSlot* port = &s_ports[portNum];

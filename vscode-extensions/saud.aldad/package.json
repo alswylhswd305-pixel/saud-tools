@@ -1,0 +1,194 @@
+{
+	"name": "aldad",
+	"displayName": "الضاد — برمجة عربية طبيعية",
+	"description": "لغة الضاد: كلام طبيعي مترابط، سياق بين الخطوات، تحويل وحدات وقوائم، اختبارات موسعة، وذاكرة تحسين محلية متحققة.",
+	"version": "2.2.1",
+	"publisher": "saud",
+	"license": "MIT",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"categories": [
+		"Programming Languages",
+		"Snippets",
+		"Education"
+	],
+	"activationEvents": [
+		"onStartupFinished",
+		"onLanguage:dad",
+		"onCustomEditor:dad.rtlEditor"
+	],
+	"main": "./extension.js",
+	"contributes": {
+		"languages": [
+			{
+				"id": "dad",
+				"aliases": [
+					"الضاد",
+					"Dad"
+				],
+				"extensions": [
+					".ضاد",
+					".dad"
+				],
+				"configuration": "./language-configuration.json"
+			}
+		],
+		"grammars": [
+			{
+				"language": "dad",
+				"scopeName": "source.dad",
+				"path": "./syntaxes/dad.tmLanguage.json"
+			}
+		],
+		"commands": [
+			{
+				"command": "dad.run",
+				"title": "الضاد: شغّل الملف",
+				"icon": "$(play)",
+				"category": "الضاد"
+			},
+			{
+				"command": "dad.toPython",
+				"title": "الضاد: اعرض نسخة Python",
+				"category": "الضاد"
+			},
+			{
+				"command": "dad.readArabic",
+				"title": "الضاد: اقرأ ملف Python بالعربي",
+				"category": "الضاد"
+			},
+			{
+				"command": "dad.newFile",
+				"title": "الضاد: ملف جديد",
+				"category": "الضاد"
+			},
+			{
+				"command": "dad.improvementCenter",
+				"title": "الضاد: مركز التحسين",
+				"category": "الضاد"
+			},
+			{
+				"command": "dad.learningMode",
+				"title": "الضاد: بدّل بين الوضع التجريبي والمستقر",
+				"category": "الضاد"
+			},
+			{
+				"command": "dad.rollbackLearning",
+				"title": "الضاد: ارجع عن آخر قواعد متعلمة",
+				"category": "الضاد"
+			}
+		],
+		"keybindings": [
+			{
+				"command": "dad.run",
+				"key": "ctrl+alt+r",
+				"when": "editorLangId == dad"
+			}
+		],
+		"menus": {
+			"editor/title": [
+				{
+					"command": "dad.run",
+					"when": "editorLangId == dad",
+					"group": "navigation"
+				}
+			],
+			"editor/context": [
+				{
+					"command": "dad.run",
+					"when": "editorLangId == dad",
+					"group": "navigation@1"
+				},
+				{
+					"command": "dad.toPython",
+					"when": "editorLangId == dad",
+					"group": "navigation@2"
+				},
+				{
+					"command": "dad.readArabic",
+					"when": "editorLangId == python",
+					"group": "navigation@9"
+				}
+			]
+		},
+		"configurationDefaults": {
+			"[dad]": {
+				"editor.wordBasedSuggestions": "off",
+				"editor.quickSuggestions": {
+					"other": true,
+					"strings": false
+				}
+			}
+		},
+		"configuration": {
+			"title": "الضاد",
+			"properties": {
+				"dad.python": {
+					"type": "string",
+					"default": "",
+					"description": "مسار python. فارغ = يدور تلقائياً (python ثم py)."
+				},
+				"dad.lmStudioUrl": {
+					"type": "string",
+					"default": "http://127.0.0.1:1234/v1",
+					"description": "عنوان LM Studio المحلي لتحليل الأخطاء والاقتراحات في الوضع التجريبي فقط."
+				},
+				"dad.model": {
+					"type": "string",
+					"default": "",
+					"description": "موديل التحليل التجريبي المحلي. فارغ = أول موديل محادثة."
+				},
+				"dad.learningMode": {
+					"type": "string",
+					"enum": [
+						"experimental",
+						"stable"
+					],
+					"default": "stable",
+					"enumDescriptions": [
+						"استخدم قواعد المرادفات الآمنة التي تعلمتها الضاد محلياً.",
+						"تجاهل كل القواعد المتعلمة وشغّل القواعد الأصلية فقط."
+					],
+					"description": "وضع قواعد التحسين المتعلمة."
+				},
+				"dad.safeFiles": {
+					"type": "boolean",
+					"default": true,
+					"description": "حماية الملفات: أوامر فتح/حفظ تبقى داخل مجلد برنامج الضاد. هذه حماية ملفات وليست Sandbox كامل لبايثون."
+				},
+				"dad.autoAnalyzeErrors": {
+					"type": "boolean",
+					"default": false,
+					"description": "في الوضع التجريبي فقط، حلل تقرير الخطأ عبر LM Studio المحلي واحفظ الاقتراح للمراجعة."
+				},
+				"dad.autoApplySafeRules": {
+					"type": "boolean",
+					"default": false,
+					"deprecationMessage": "الاقتراحات تحفظ للمراجعة فقط؛ التطبيق التلقائي معطل لحماية النسخة المستقرة.",
+					"description": "إعداد قديم للتوافق؛ لا تُطبّق أي اقتراحات تلقائياً."
+				}
+			}
+		},
+		"customEditors": [
+			{
+				"viewType": "dad.rtlEditor",
+				"displayName": "محرر الضاد (من اليمين لليسار)",
+				"selector": [
+					{
+						"filenamePattern": "*.ضاد"
+					},
+					{
+						"filenamePattern": "*.dad"
+					}
+				],
+				"priority": "default"
+			}
+		]
+	},
+	"__metadata": {
+		"installedTimestamp": 1790511397934,
+		"targetPlatform": "undefined",
+		"size": 254110
+	}
+}

@@ -1,0 +1,11 @@
+{
+  "scopeName": "source.codesteps",
+  "patterns": [
+    { "match": "^\\s*(note:|#).*$", "name": "comment.line.codesteps" },
+    { "match": "\"[^\"]*\"|'[^']*'", "name": "string.quoted.codesteps" },
+    { "match": "\\b\\d+(\\.\\d+)?\\b", "name": "constant.numeric.codesteps" },
+    { "match": "(?i)^\\s*(if|otherwise if|otherwise|repeat while|repeat|for each|stop the loop|skip to the next round)\\b", "name": "keyword.control.codesteps" },
+    { "match": "(?i)^\\s*(show|set|add|subtract|multiply|divide|ask for a number|ask|make an empty list called|make a list called|put)\\b", "name": "keyword.other.codesteps" },
+    { "match": "(?i)\\b(to|from|by|into|in|times|and save in|and|or|not|is more than|is less than|is at least|is at most|is not|is|plus|minus|divided by|yes|no)\\b", "name": "keyword.operator.codesteps" }
+  ]
+}

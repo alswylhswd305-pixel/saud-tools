@@ -1,0 +1,187 @@
+{
+ "about": "Strikeforce PS3 button -> in-battle action, from the automated probe (sf_crowd_ab.py --probe, RC5, Bandit Trap battle, 2026-11-30 05:33): player displacement / height from guest memory (0x008D3800) + screenshots. 'verified' = measured effect; 'likely' = visible effect, exact action still to confirm; 'unknown' = no visible effect in this test.",
+ "evidence": "sfauto/battle_bench/20261130-053120_crowdab_actionprobe (probe_grid.png, run_log.txt)",
+ "actions": {
+  "square": {
+   "action": "normal attack",
+   "status": "verified",
+   "measure": "tap: 198 units forward (attack step), chains with Triangle"
+  },
+  "triangle": {
+   "action": "charge attack (launcher)",
+   "status": "verified",
+   "measure": "tap: 196 forward + 10 up; Square x3 -> Triangle = 284 + 74 up (combo finisher)"
+  },
+  "cross": {
+   "action": "jump (hold = higher)",
+   "status": "verified",
+   "measure": "tap: rise 162; hold: rise 337"
+  },
+  "r1": {
+   "action": "dash",
+   "status": "verified",
+   "measure": "483 forward + 96..165 up on tap/hold/double"
+  },
+  "l1": {
+   "action": "block (hold)",
+   "status": "verified (game Controls page)",
+   "measure": "no movement; cyan full-screen glow while held; L1 + Square = 186 forward + 46 up (special move)"
+  },
+  "r2": {
+   "action": "switch weapon",
+   "status": "verified (game Controls page)",
+   "measure": "weapon icon bottom-left changes"
+  },
+  "l2": {
+   "action": "ally order",
+   "status": "verified (game Controls page)",
+   "measure": "view changes, player does not move"
+  },
+  "select": {
+   "action": "map display toggle",
+   "status": "likely",
+   "measure": "minimap shows the expanded icon view"
+  },
+  "start": {
+   "action": "pause menu (Quest Info ...)",
+   "status": "verified",
+   "measure": "pause menu screenshot"
+  },
+  "circle": {
+   "action": "Fury (gauge at max); Musou attack during Fury",
+   "status": "verified (game Controls page)",
+   "measure": "no effect with the gauge in this test"
+  },
+  "l3": {
+   "action": "none listed by the game",
+   "status": "verified (game Controls page)",
+   "measure": "no visible effect"
+  },
+  "r3": {
+   "action": "lock on (right stick selects the target while locked on)",
+   "status": "verified (game Controls page)",
+   "measure": "no visible effect (used 3x in operator recordings)"
+  },
+  "dpad": {
+   "action": "select / use item",
+   "status": "verified (game Controls page)",
+   "measure": "no visible effect"
+  }
+ },
+ "modern_controls": {
+  "approved_by_owner": "2026-11-30",
+  "default": true,
+  "build": "rc13 [sf-padmap]",
+  "note": "owner's agreed design; the owner's table put lock-on on L2/LT, but the game's lock-on is R3 and its L2 is Ally Order: Modern sends LT -> lock on (as the owner asked) and moves Ally Order to RS click, so no game function is lost",
+  "map": {
+   "attack": [
+    "square",
+    "X"
+   ],
+   "strong/charge": [
+    "triangle",
+    "Y"
+   ],
+   "jump": [
+    "cross",
+    "A"
+   ],
+   "fury/musou": [
+    "circle",
+    "B"
+   ],
+   "block": [
+    "L1",
+    "LB"
+   ],
+   "dash (game R1)": [
+    "R2",
+    "RT"
+   ],
+   "switch weapon (game R2)": [
+    "R1",
+    "RB"
+   ],
+   "lock on (game R3)": [
+    "L2",
+    "LT"
+   ],
+   "ally order (game L2)": [
+    "R3",
+    "RS click"
+   ],
+   "map": [
+    "Share/Create",
+    "View"
+   ],
+   "items": [
+    "d-pad",
+    "d-pad"
+   ],
+   "move": [
+    "LS",
+    "LS"
+   ],
+   "camera / select target": [
+    "RS",
+    "RS"
+   ],
+   "pause": [
+    "Options",
+    "Start"
+   ]
+  },
+  "implementation": "physical R1<->R2 swapped before the game (game R1 = dash, game R2 = weapon switch); XInput + SDL3; menu tab R1 glyph shows RT/R2",
+  "verified": "swap unit test 7/7; kbm in-game test pass on rc12; physical pad in game NOT yet (no virtual pad driver)"
+ },
+ "game_controls_page": {
+  "source": "the game's own pause menu > Controls (6 pages, one per weapon type), captured in battle 2026-11-30 23:12, sfauto/battle_bench/20261130-230415_ctrllab/controls1.png + pages.png",
+  "basic": {
+   "Move": "left stick",
+   "Jump": "cross",
+   "Dash": "r1",
+   "Block": "hold l1",
+   "Lock on": "r3",
+   "Select Target": "right stick while locked on",
+   "Select/Use Item": "d-pad",
+   "Camera": "right stick",
+   "Fury": "circle (gauge at max)",
+   "Normal Attack": "square x4",
+   "Strong Attack": "triangle",
+   "Switch Weapon": "r2",
+   "Charge Attack": "hold then release triangle",
+   "Special Air Attack": "cross, left stick down + triangle",
+   "Dash Attack": "r1 + left stick + triangle",
+   "Special Dash Attack": "r1 + triangle",
+   "Musou Attack": "circle during Fury",
+   "Ally Order": "l2"
+  },
+  "weapon_specials": {
+   "Spear": [
+    "Barrage Attack: square repeatedly",
+    "Rising Dragon: left stick down, up + triangle"
+   ],
+   "Sword": [
+    "Critical Attack: strong attack after normal attack"
+   ],
+   "Pike": [
+    "Block Counter: in block, hit enemies with square"
+   ],
+   "Staff": [
+    "Double Charge: triangle after strong charge attack"
+   ],
+   "Bow": [
+    "Step Shot: side dash + square repeatedly",
+    "Tornado Shot: left stick rotate + triangle"
+   ],
+   "Tech": [
+    "Elemental Charge: charge triangle, change attribute with r1"
+   ]
+  },
+  "not_on_the_page": {
+   "start": "pause menu",
+   "select": "map (probe)",
+   "l3": "no action listed"
+  }
+ }
+}

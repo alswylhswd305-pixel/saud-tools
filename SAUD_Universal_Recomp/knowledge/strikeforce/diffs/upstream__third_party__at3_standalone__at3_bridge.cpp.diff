@@ -1,0 +1,30 @@
+--- a/third_party/at3_standalone/at3_bridge.cpp
++++ b/third_party/at3_standalone/at3_bridge.cpp
+@@ -1,13 +1,14 @@
+-/* See at3_bridge.h. */
+-#include "at3_bridge.h"
+-#include "at3_decoders.h"
+-
+-extern "C" void* at3p_open(int channels, int* block_align) { return atrac3p_alloc(channels, block_align); }
+-extern "C" void  at3p_close(void* dec) { atrac3p_free((ATRAC3PContext*)dec); }
+-extern "C" void  at3p_flush(void* dec) { atrac3p_flush_buffers((ATRAC3PContext*)dec); }
+-extern "C" int   at3p_decode(void* dec, float* left, float* right, int* samples,
+-                             const uint8_t* frame, int frame_bytes)
+-{
+-    float* out[2] = { left, right };
+-    return atrac3p_decode_frame((ATRAC3PContext*)dec, out, samples, frame, frame_bytes);
+-}
++/* See at3_bridge.h. */
++#include "at3_bridge.h"
++#include "at3_decoders.h"
++
++extern "C" void* at3p_open(int channels, int* block_align) { return atrac3p_alloc(channels, block_align); }
++extern "C" void  at3p_close(void* dec) { atrac3p_free((ATRAC3PContext*)dec); }
++extern "C" void  at3p_flush(void* dec) { atrac3p_flush_buffers((ATRAC3PContext*)dec); }
++extern "C" int   at3p_decode(void* dec, float** planes, int* samples,
++                             const uint8_t* frame, int frame_bytes)
++{
++    /* atrac3p_decode_frame is typed float*[2] but indexes all configured
++     * channels (up to 8). The [2] decays to float** so this is safe. */
++    return atrac3p_decode_frame((ATRAC3PContext*)dec, planes, samples, frame, frame_bytes);
++}

@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ضاد IDE Pro</title>
+<style>
+:root{--bg:#f4f5f9;--card:#fff;--fg:#1d2230;--mut:#6b7285;--acc:#2f6fd6;--line:#e3e6ee}
+@media (prefers-color-scheme:dark){:root{--bg:#171923;--card:#20232f;--fg:#eceef4;--mut:#9aa1b5;--acc:#4a88ea;--line:#323646}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI","Dubai",Tahoma,sans-serif;display:flex;justify-content:center;padding:28px 14px}
+.win{width:min(520px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.08);overflow:hidden}
+.bar{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.bar h1{font-size:17px;margin:0}.bar small{color:var(--mut);margin-inline-start:auto;font-size:12px}
+.body{padding:18px;display:flex;flex-direction:column;gap:12px}
+.f{display:flex;flex-direction:column;gap:5px}.f span,.cap{font-size:13px;color:var(--mut)}
+input,textarea,select{font:inherit;font-size:17px;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+.b{font:inherit;font-size:16px;font-weight:600;padding:11px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+.b:active{transform:translateY(1px)}
+.lbl{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(47,111,214,.08)}
+.lbl output{font-size:24px;font-weight:700;margin-inline-start:auto}
+select{min-height:150px}
+.box pre{margin:4px 0 0;min-height:60px;padding:10px;border:1px solid var(--line);border-radius:9px;white-space:pre-wrap;font-family:inherit;unicode-bidi:plaintext}
+#say{min-height:20px;font-size:14px;color:var(--mut);text-align:center}
+.chat{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:420px;flex:1}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.7;unicode-bidi:plaintext}
+.m.me{align-self:flex-start;background:var(--acc);color:#fff;border-bottom-right-radius:4px}
+.m.ai{align-self:flex-end;background:rgba(127,127,127,.14);border-bottom-left-radius:4px}
+.m.sys{align-self:center;font-size:13px;color:var(--mut);background:none} .m.err{color:#e5534b}
+.compose{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.compose textarea{flex:1;resize:none} .send{font:inherit;font-weight:600;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+body.dark{--bg:#0d0f14;--card:#12151c;--fg:#e8eaf0;--mut:#8a91a6;--acc:#3b82f6;--line:#232838}
+body.full{padding:0} body.full .win{width:100%;min-height:100vh;border:0;border-radius:0;display:flex;flex-direction:column}
+body.full .body{flex:1}
+</style></head><body class="dark full"><div class="win">
+<div class="bar"><h1>ضاد IDE Pro</h1><small>ضاد IDE Pro · الضاد</small></div>
+<div class="body"><label class="f"><span>الملفات</span><select data-n="الملفات" size="9"></select></label><label class="f"><span>اسم الملف</span><input data-n="اسم الملف" dir="auto" inputmode="decimal" autocomplete="off"></label><label class="f"><span>الكود</span><textarea data-n="الكود" dir="auto" rows="6"></textarea></label><div class="box"><div class="cap">النتائج</div><pre data-n="النتائج"></pre></div><button class="b" data-b="تحديث الملفات">تحديث الملفات</button><button class="b" data-b="جديد">جديد</button><button class="b" data-b="فتح">فتح</button><button class="b" data-b="حفظ">حفظ</button><button class="b" data-b="شغل">شغل</button><button class="b" data-b="بناء EXE">بناء EXE</button><div id="say"></div></div></div>
+<script>
+const R={}, H={};
+const AD="٠١٢٣٤٥٦٧٨٩";
+function num(s){ if(typeof s==="number") return s; s=String(s??"").trim().replace(/[٠-٩]/g,d=>AD.indexOf(d)).replace("٫",".").replace("،",".");
+  const n=parseFloat(s); return (s!==""&&!isNaN(n)&&/^[-+]?\d*\.?\d+$/.test(s))?n:s; }
+function el(n){ return document.querySelector('[data-n="'+CSS.escape(n)+'"]'); }
+function V(n){ if(n in R && !el(n)) return R[n]; const e=el(n); if(!e) return R[n];
+  const v=("value" in e && e.tagName!=="OUTPUT")?e.value:e.textContent; return num(v==="—"?"":v); }
+function VN(n){ const v=V(n); if(v===""||v===undefined) throw new Error("خانة «"+n+"» فاضية — اكتب فيها رقم"); if(typeof v!=="number") throw new Error("«"+v+"» في خانة «"+n+"» مو رقم"); return v; }
+function NUM(v){ if(typeof v==="number"){ if(isNaN(v)) throw new Error("فيه خانة فاضية أو فيها كلام مو رقم"); if(!isFinite(v)) throw new Error("قسمة على صفر — ما ينفع"); return Math.round(v*1e6)/1e6; }
+  if(typeof v==="string" && v!=="" && isNaN(parseFloat(v))) throw new Error("«"+v+"» مو رقم"); return v; }
+function SET(n,v){ const e=el(n); if(!e){R[n]=v;return;} if("value" in e && e.tagName!=="OUTPUT") e.value=v; else e.textContent=(v===""?"—":v); R[n]=v; }
+function FILL(n,items){ const e=el(n); if(!e||e.tagName!=="SELECT") return; const old=e.value; e.innerHTML=""; (items||[]).forEach(v=>{const o=document.createElement("option");o.value=String(v);o.textContent=String(v);e.appendChild(o);}); if(old&&[...e.options].some(o=>o.value===old))e.value=old; else if(e.options.length)e.selectedIndex=0; }
+let BRIDGE_ID=0; const BRIDGE_WAIT=new Map();
+window.addEventListener("message",e=>{const d=e.data||{}; if(d.dadBridgeReply!==1)return; const p=BRIDGE_WAIT.get(d.id); if(!p)return; BRIDGE_WAIT.delete(d.id); d.ok?p.resolve(d.data||{}):p.reject(new Error(d.error||"فشل الاتصال مع ضاد IDE"));});
+function BRIDGE(action,payload){ return new Promise((resolve,reject)=>{ const target=(window.parent!==window?window.parent:window.opener); if(!target) return reject(new Error("هذي العملية تحتاج تشغيل البرنامج من داخل ضاد IDE")); const id=++BRIDGE_ID; BRIDGE_WAIT.set(id,{resolve,reject}); target.postMessage({dadBridge:1,id,action,payload:payload||{}},"*"); setTimeout(()=>{if(BRIDGE_WAIT.has(id)){BRIDGE_WAIT.delete(id);reject(new Error("انتهت مهلة الاتصال مع ضاد IDE"));}},120000); }); }
+function CLEAR(){ document.querySelectorAll("[data-n]").forEach(e=>{ if("value" in e && e.tagName!=="OUTPUT") e.value=""; else e.textContent=(e.tagName==="OUTPUT"?"—":""); }); SAY(""); }
+function SAY(t){ document.getElementById("say").textContent=String(t); }
+const LM="http://127.0.0.1:1234/v1", LM_MODEL="", PERSONA="أنت مساعد داخل برنامج مكتوب بلغة الضاد. أجب بالعربية باختصار ووضوح.";
+async function AI(prompt){
+  if(!Array.isArray(prompt)){ prompt=String(prompt??"").trim(); if(!prompt) throw new Error("اكتب شي أول عشان أسأل الذكاء"); }
+  let ids;
+  try{ const r=await fetch(LM+"/models"); ids=((await r.json()).data||[]).map(m=>m.id).filter(i=>i&&!/embed/i.test(i)); }
+  catch(e){ throw new Error("ما قدرت أوصل للذكاء المحلي — شغّل سيرفر LM Studio، وفعّل «Enable CORS» من إعدادات السيرفر"); }
+  if(!ids.length) throw new Error("LM Studio شغال بس ما فيه موديل محمّل");
+  const model=ids.includes(LM_MODEL)?LM_MODEL:(ids.find(i=>!/coder/i.test(i))||ids[0]);
+  const r=await fetch(LM+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,temperature:0.4,max_tokens:1200,stream:false,
+    messages:(Array.isArray(prompt)?[{role:"system",content:PERSONA},...prompt]:[{role:"system",content:PERSONA},{role:"user",content:prompt}]).map((m,i,a)=>i===a.length-1&&/qwen3/i.test(model)?{...m,content:m.content+" /no_think"}:m)})});
+  const d=await r.json(); return String(d.choices[0].message.content||"").replace(/<think>[\s\S]*?(<\/think>|$)/g,"").trim();
+}
+function CNT(x){ return Array.isArray(x)?x.length:x; } const SUM=a=>a.reduce((p,c)=>p+c,0), MAX=a=>Math.max(...a), MIN=a=>Math.min(...a);
+H["تحديث الملفات"]=async function(){try{{const x=await BRIDGE("list",{});FILL("الملفات",x.files||[]);SAY("تم تحديث الملفات");}}catch(e){SAY("⚠ "+e.message)}};
+H["جديد"]=async function(){try{R["الملف"]="";SET("الكود","");SET("اسم الملف","");SAY("ملف جديد");}catch(e){SAY("⚠ "+e.message)}};
+H["فتح"]=async function(){try{{const n=V("الملفات");if(!n)throw new Error("اختر ملف أول");const x=await BRIDGE("open",{name:n});SET("الكود",x.code||"");R["الملف"]=x.name||n;SET("اسم الملف",x.name||n);SAY("انفتح: "+(x.name||n));}}catch(e){SAY("⚠ "+e.message)}};
+H["حفظ"]=async function(){try{{const n=V("اسم الملف");if(!n)throw new Error("اكتب اسم الملف أول");const x=await BRIDGE("save",{name:n,code:String(V("الكود")||"")});R["الملف"]=x.name||n;const q=await BRIDGE("list",{});FILL("الملفات",q.files||[]);SAY("انحفظ: "+(x.name||n));}}catch(e){SAY("⚠ "+e.message)}};
+H["شغل"]=async function(){try{{SAY("⏳ يشغّل…");let x=await BRIDGE("run_start",{code:String(V("الكود")||"")});let txt="";while(x.status==="ask"){txt+=(txt&&x.out?"\n":"")+(x.out||"");const a=window.prompt(x.prompt||"سؤال","");if(a===null){await BRIDGE("run_stop",{id:x.id});x={ok:false,out:"",err:"⚠ وقفت التشغيل."};break;}x=await BRIDGE("run_answer",{id:x.id,answer:a});}txt+=(txt&&x.out?"\n":"")+(x.out||"")+(x.err?((txt||x.out?"\n":"")+x.err):"");SET("النتائج",txt);SAY(x.ok?"✓ اشتغل":"⚠ فيه مشكلة");}}catch(e){SAY("⚠ "+e.message)}};
+H["بناء EXE"]=async function(){try{{SAY("⏳ يبني EXE…");const x=await BRIDGE("build_exe",{code:String(V("الكود")||""),name:(R["الملف"]||"program.dad")});const txt=x.ok?("✓ تم بناء EXE\n"+(x.path||"")):("⚠ "+(x.error||"تعذر البناء"));SET("النتائج",txt);SAY(x.ok?"✓ تم بناء EXE":"⚠ تعذر البناء");}}catch(e){SAY("⚠ "+e.message)}};
+document.querySelectorAll("[data-chat]").forEach(c=>{
+  const box=c.querySelector(".msgs"), ta=c.querySelector("textarea"), btn=c.querySelector(".send"); const hist=[];
+  const add=(role,t)=>{ const d=document.createElement("div"); d.className="m "+role; d.textContent=t; box.appendChild(d); box.scrollTop=box.scrollHeight; return d; };
+  async function send(){ const t=ta.value.trim(); if(!t) return; ta.value=""; add("me",t); hist.push({role:"user",content:t});
+    const w=add("ai","⏳ …"); btn.disabled=true;
+    try{ const r=await AI(hist.slice(-12)); w.textContent=r; hist.push({role:"assistant",content:r}); }
+    catch(e){ w.textContent="⚠ "+e.message; w.classList.add("err"); hist.pop(); }
+    btn.disabled=false; ta.focus(); }
+  btn.onclick=send; ta.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); send(); } }); ta.focus();
+});
+document.querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>{ const f=H[b.dataset.b]; if(f) f(); else SAY("الزر «"+b.dataset.b+"» ما له عمل — أضف: عند ضغط \""+b.dataset.b+"\""); }));
+document.querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const b=document.querySelector("[data-b]"); if(b) b.click(); } }));
+
+</script></body></html>

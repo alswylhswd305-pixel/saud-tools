@@ -1,0 +1,40 @@
+{
+  "reference_only_frames": [],
+  "native_only_frames": [],
+  "frames": [
+    {
+      "frame": "village-1",
+      "reference_complete": true,
+      "native_complete": true,
+      "reference_draws": 2,
+      "native_draws": 1,
+      "status": "different",
+      "missing_draws": [
+        [
+          "scene",
+          "ground-0"
+        ]
+      ],
+      "extra_draws": [],
+      "order_changed": false,
+      "state_differences": [
+        {
+          "pass": "shadow",
+          "draw": "character-0",
+          "field": "has_depth",
+          "reference": true,
+          "native": false
+        },
+        {
+          "pass": "shadow",
+          "draw": "character-0",
+          "field": "depth_write",
+          "reference": true,
+          "native": false
+        }
+      ],
+      "compared_fields": 10,
+      "unknown_fields": 0
+    }
+  ]
+}

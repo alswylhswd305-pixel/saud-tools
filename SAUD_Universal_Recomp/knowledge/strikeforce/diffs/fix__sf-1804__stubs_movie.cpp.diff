@@ -1,0 +1,18 @@
+--- a/stubs_movie.cpp
++++ b/stubs_movie.cpp
+@@ -25,6 +25,7 @@
+ #include "strikeforce_kb.inc"        /* cellKbRead/GetConfiguration outputs */
+ #include "strikeforce_sail.inc"
+ #include "strikeforce_movie.inc"
++#include "strikeforce_sys1804.inc"   /* [sf-1804] */
+ #include "strikeforce_audioout.inc"  /* cellAudioOutGetDeviceInfo/GetState SDK layout */
+ #include "strikeforce_atrac.inc"     /* cellAtrac streaming NIDs */
+ #include "strikeforce_ovis.inc"      /* cellOvis overlay table (cloth SPU task) */
+@@ -43,6 +44,7 @@
+ 
+ extern "C" void ps3_load_prx_modules(void)
+ {
++    sf_register_sys1804_overrides();   /* [sf-1804] first: context handlers are first-match */
+     sf_register_lfqueue_overrides();
+     sf_register_l10n_overrides();
+     sf_register_knob_overrides();

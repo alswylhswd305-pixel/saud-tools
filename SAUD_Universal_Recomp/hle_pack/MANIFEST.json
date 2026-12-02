@@ -1,0 +1,148 @@
+{
+ "about": "SAUD HLE pack = the HLE overrides compiled into the Strikeforce STABLE build n22 (stubs_bundle.obj built from sfauto/fix1804_sys/src/stubs_movie.cpp), resolved in that build include order (fix1804_sys/src, fix1797/src, port). Plus saud_missing_hle.inc (AutoConverter, SW3Z). Originals never modified. Plus saud_spurs_jq.inc (AutoConverter 2026-12-02: SPURS job queue that runs the jobs as lifted SPU code). Plus saud_audio.inc (SAUD Audio Tool 2026-12-02): wraps the movie GetFrame (mono R=L, stereo fold to the runtime movie tap), cellAudioOutGetState/GetDeviceInfo aligned with the real host path.",
+ "snapshot": "2026-12-02T01:38:15",
+ "dir": "n22",
+ "include_order": [
+  "strikeforce_lfqueue.inc",
+  "strikeforce_audionotify.inc",
+  "strikeforce_l10n.inc",
+  "strikeforce_knobs.inc",
+  "strikeforce_videoout.inc",
+  "strikeforce_padmap.inc",
+  "strikeforce_osk.inc",
+  "strikeforce_kb.inc",
+  "strikeforce_sail.inc",
+  "strikeforce_movie.inc",
+  "strikeforce_sys1804.inc",
+  "strikeforce_audioout.inc",
+  "strikeforce_atrac.inc",
+  "strikeforce_ovis.inc",
+  "strikeforce_syscache.inc",
+  "strikeforce_crash.inc",
+  "saud_missing_hle.inc",
+  "saud_spurs_jq.inc",
+  "saud_audio.inc"
+ ],
+ "register_calls": [
+  "saud_register_audio_overrides",
+  "saud_register_missing_overrides",
+  "sf_register_sys1804_overrides",
+  "sf_register_lfqueue_overrides",
+  "sf_register_l10n_overrides",
+  "sf_register_knob_overrides",
+  "sf_register_videoout_overrides",
+  "sf_register_pad_overrides",
+  "sf_register_osk_overrides",
+  "sf_register_kb_overrides",
+  "sf_register_movie_overrides",
+  "sf_register_sail_overrides",
+  "sf_register_syscache_overrides",
+  "sf_register_ovis_overrides",
+  "sf_register_audioout_overrides",
+  "sf_register_atrac_overrides",
+  "sf_register_audionotify_overrides",
+  "sf_install_crash_filter",
+  "saud_register_jq_overrides"
+ ],
+ "files": {
+  "strikeforce_lfqueue.inc": {
+   "source": "sfauto\\fix1797\\src\\strikeforce_lfqueue.inc",
+   "sha256": "e1f94c089657236b52a7147828898e40a89fa35deebb1e7ea241454c685d32c8",
+   "identical_to_source": true
+  },
+  "strikeforce_audionotify.inc": {
+   "source": "port\\strikeforce_audionotify.inc",
+   "sha256": "bafe15efe4db7bedb5bbf89c492dfece4dca650788c1338a5e31b835dc25fe2b",
+   "identical_to_source": true
+  },
+  "strikeforce_l10n.inc": {
+   "source": "port\\strikeforce_l10n.inc",
+   "sha256": "6640dbe19de55317525d83d981830b4b218df93a43b0f80b9b27021e9824d9b2",
+   "identical_to_source": true
+  },
+  "strikeforce_knobs.inc": {
+   "source": "port\\strikeforce_knobs.inc",
+   "sha256": "41dc327f397ae8b24e85374b67b151502d51e17919eb9d62ae071c4bd64ca957",
+   "identical_to_source": true
+  },
+  "strikeforce_videoout.inc": {
+   "source": "port\\strikeforce_videoout.inc",
+   "sha256": "ab88024460afd148fb808a47a0f9ec802644dc4f76f7cc927d539526ec57461a",
+   "identical_to_source": true
+  },
+  "strikeforce_padmap.inc": {
+   "source": "port\\strikeforce_padmap.inc",
+   "sha256": "247b3e2cfc7c05c1d6e2cef394745d6d5b54c8d647d1a52475f1a6add850fb10",
+   "identical_to_source": true
+  },
+  "strikeforce_osk.inc": {
+   "source": "port\\strikeforce_osk.inc",
+   "sha256": "cdcd69b12a1c994b39b760bd85bffd1e321027eb8b1862e48c6f491b726da44b",
+   "identical_to_source": true
+  },
+  "strikeforce_kb.inc": {
+   "source": "port\\strikeforce_kb.inc",
+   "sha256": "23dd85a4471d612d0a20b7662341285de5f5dbe0d13e063ca285cf9f75560028",
+   "identical_to_source": true
+  },
+  "strikeforce_sail.inc": {
+   "source": "port\\strikeforce_sail.inc",
+   "sha256": "84fd5fbbec3f4b0bdffea02663e99a1ea2b6e9425feaafcd2063fc0b792f9965",
+   "identical_to_source": true
+  },
+  "strikeforce_movie.inc": {
+   "source": "sfauto\\fix1804_sys\\src\\strikeforce_movie.inc",
+   "sha256": "1c7984ddf719ab44a30ee597eec4f5edb7eeeab0ae51d121e0eb099cff4c0abd",
+   "identical_to_source": true
+  },
+  "strikeforce_sys1804.inc": {
+   "source": "sfauto\\fix1804_sys\\src\\strikeforce_sys1804.inc",
+   "sha256": "66d11a771ca8f54417c66c3b8aae22c1336ac1a09d66091da0d6f79480fbf55d",
+   "identical_to_source": true
+  },
+  "strikeforce_audioout.inc": {
+   "source": "port\\strikeforce_audioout.inc",
+   "sha256": "af60bf9985f9cb7f634bd5de4d21aa5a67e346b9d617b95ba5a253a8682603b4",
+   "identical_to_source": true
+  },
+  "strikeforce_atrac.inc": {
+   "source": "port\\strikeforce_atrac.inc",
+   "sha256": "3c7e6d67a9fae2a60512a34e78374b900571078b593f912ba76040934b0493c4",
+   "identical_to_source": true
+  },
+  "strikeforce_ovis.inc": {
+   "source": "port\\strikeforce_ovis.inc",
+   "sha256": "d5150dadb3b4c09e242dc9054615df3e98a44e11a61611e8c966a1c7c4847715",
+   "identical_to_source": true
+  },
+  "strikeforce_syscache.inc": {
+   "source": "port\\strikeforce_syscache.inc",
+   "sha256": "98862846de9758e3a8ab64d68ae3df59f4d3c56ebd5fec98acae4d3290f28ba0",
+   "identical_to_source": true
+  },
+  "strikeforce_crash.inc": {
+   "source": "port\\strikeforce_crash.inc",
+   "sha256": "0ce4c96b32a1a24f4b4f42c6412c487fab076567c3a647798aad7389f330ec61",
+   "identical_to_source": true
+  },
+  "strikeforce_diag.inc": {
+   "source": "port\\strikeforce_diag.inc",
+   "sha256": "d4ffbd2f4cc0addf087a710c411487c67b0cc261b29ea0786b29e2a811dcba13",
+   "identical_to_source": true
+  },
+  "saud_audio.inc": {
+   "source": "hle_pack\\n22\\saud_audio.inc (new, SAUD Audio Tool 2026-12-02)",
+   "sha256": "be7706078209fb7e17e8865ee6967f8f37269d6da9db8ac418e4906647a96634",
+   "identical_to_source": true
+  }
+ },
+ "include_dirs": [
+  "ps3recomp/third_party/at3_standalone"
+ ],
+ "link_libs": [
+  "mfplat.lib",
+  "mfuuid.lib"
+ ],
+ "requires": "runtime_layer (movie player uses rsx_d3d12_cpu_texture* of the n22 backend)",
+ "superseded": "hle_pack/*.inc (first snapshot from port/stubs.cpp, 2026-12-02 01:2x) lacked movie+sys1804 and had the port lfqueue instead of the fix1797 one used by n22"
+}

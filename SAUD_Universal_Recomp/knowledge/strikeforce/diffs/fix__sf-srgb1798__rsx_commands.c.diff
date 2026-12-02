@@ -1,0 +1,78 @@
+--- a/rsx_commands.c
++++ b/rsx_commands.c
+@@ -453,10 +453,20 @@
+ unsigned g_sf_rsx_ring_m[512], g_sf_rsx_ring_d[512];
+ volatile unsigned g_sf_rsx_ring_pos = 0;
+ #include "rsx_census_hook.inc"   /* RSX_CENSUS (log-only) */
++/* [sf-srgb1798] NV4097_SET_SHADER_PACKER (0x1FEC): framebuffer sRGB output enable.
++ * Kept outside rsx_state so the struct layout the prebuilt runtime lib sees is unchanged. */
++volatile unsigned g_sf_shader_packer = 0;
+ int rsx_process_method(rsx_state* state, u32 method, u32 data)
+ {
+     { unsigned _p = g_sf_rsx_ring_pos++ & 511u; g_sf_rsx_ring_m[_p] = method; g_sf_rsx_ring_d[_p] = data; }
+     if (s_rsxc_mode) rsx_census_method(method, data);   /* RSX_CENSUS (log-only) */
++    if (method == 0x1FEC) {   /* [sf-srgb1798] SET_SHADER_PACKER */
++        { static int _n = 0; static unsigned _last = 0xFFFFFFFFu;
++          if (data != _last && _n < 32) { _n++; _last = data;
++              fprintf(stderr, "[sf-srgb1798] SHADER_PACKER = 0x%08X%c", data, 10); } }
++        g_sf_shader_packer = data;
++        return 0;
++    }
+     /* SF_METHLOG=1 (diagnostic): value changes of registers the legacy path
+      * ignores today -- vertex base offset/index (0x1738/0x173C), ZMIN_MAX_CONTROL
+      * (0x1D78) and fog mode/params (0x08CC/0x08D0/0x08D4). */
+@@ -648,12 +658,12 @@
+     }
+ 
+     /* Color mask */
+-    if (method == 0x0370u) {   /* NV4097_SET_COLOR_MASK_MRT */
+-        state->color_mask_mrt = data;
+-        state->color_mask_mrt_set = 1;
+-        state->color_mask_dirty = 1;
+-        return 0;
+-    }
++    if (method == 0x0370u) {   /* NV4097_SET_COLOR_MASK_MRT */
++        state->color_mask_mrt = data;
++        state->color_mask_mrt_set = 1;
++        state->color_mask_dirty = 1;
++        return 0;
++    }
+     if (method == NV4097_SET_COLOR_MASK) {
+         state->color_mask = data;
+         state->color_mask_dirty = 1;
+@@ -703,8 +713,8 @@
+                 ? (float)(state->zstencil_clear_value & 0xFFFFu) / (float)0xFFFF
+                 : (float)(state->zstencil_clear_value >> 8) / (float)0xFFFFFF;
+             u8 stencil = (zf == 1u) ? 0 : (u8)(state->zstencil_clear_value & 0xFF);
+-            { static u32 _zs[16]; static int _zn = 0; int _zk = 0; const u32 _zv = state->zstencil_clear_value ^ (zf << 29) ^ state->surface_zeta_offset;
+-              while (_zk < _zn && _zs[_zk] != _zv) _zk++;
++            { static u32 _zs[16]; static int _zn = 0; int _zk = 0; const u32 _zv = state->zstencil_clear_value ^ (zf << 29) ^ state->surface_zeta_offset;
++              while (_zk < _zn && _zs[_zk] != _zv) _zk++;
+               if ((data & 3u) && _zk == _zn && _zn < 16 && (_zs[_zn++] = _zv, 1))
+                 fprintf(stderr, "[RSX] depth clear: zfmt=%u raw=0x%08X -> z=%f s=%u (surface fmt 0x%X zeta 0x%X)\n",
+                         zf, state->zstencil_clear_value, depth, stencil, state->surface_format, state->surface_zeta_offset); }
+@@ -986,15 +996,15 @@
+         state->index_array_dma = data;
+         return 0;
+     }
+-    /* Primitive restart: SET_RESTART_INDEX_ENABLE (0x1DAC) / SET_RESTART_INDEX
+-     * (0x1DB0). Indexed strips and fans end their run at the sentinel. */
+-    if (method == 0x1DAC || method == 0x1DB0) {
+-        u32* f = (method == 0x1DAC) ? &state->restart_index_enable : &state->restart_index;
+-        if (*f != data) { static int _rl = 0; if (PS3_LOG_FIRST(_rl, 16))
+-            fprintf(stderr, "[RSX] restart %s = 0x%X%c", method == 0x1DAC ? "enable" : "index", data, 10); }
+-        *f = data;
+-        return 0;
+-    }
++    /* Primitive restart: SET_RESTART_INDEX_ENABLE (0x1DAC) / SET_RESTART_INDEX
++     * (0x1DB0). Indexed strips and fans end their run at the sentinel. */
++    if (method == 0x1DAC || method == 0x1DB0) {
++        u32* f = (method == 0x1DAC) ? &state->restart_index_enable : &state->restart_index;
++        if (*f != data) { static int _rl = 0; if (PS3_LOG_FIRST(_rl, 16))
++            fprintf(stderr, "[RSX] restart %s = 0x%X%c", method == 0x1DAC ? "enable" : "index", data, 10); }
++        *f = data;
++        return 0;
++    }
+     if (method == NV4097_DRAW_INDEX_ARRAY) {
+         /* [23:0] first index, [31:24] count-1 (same packing as DRAW_ARRAYS). */
+         u32 first = data & 0xFFFFFF;

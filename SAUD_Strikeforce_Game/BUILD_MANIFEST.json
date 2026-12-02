@@ -1,0 +1,350 @@
+{
+ "manifest": "SAUD_Universal_Recomp\\profiles\\strikeforce\\rc15.json",
+ "built": "2026-12-01 00:12:23",
+ "exe_md5": "EE9C2341AB1B94D56AA368CDA7001781",
+ "components": [
+  {
+   "name": "stubs_bundle",
+   "kind": "swap",
+   "obj": "sfauto\\fixN30_osk\\build\\stubs_bundle.obj",
+   "replaces": "sfauto\\fix1804_sys\\build\\stubs_bundle.obj",
+   "note": "OSK override -> native text entry",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN30_osk\\build\\stubs_bundle.obj",
+   "sha256": "84256174778c11df05a34122426fa5c6f6d85ebf177811ca36cf53279441aaf5",
+   "built": false
+  },
+  {
+   "name": "spu_0326564b",
+   "kind": "swap",
+   "obj": "sfauto\\fixN27_ghidraseeds\\build\\0326564b.obj",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_0326564b8df30234b6688f7c343dcd6c144019c2f6e57d977d31db504d940906\\spu_recomp.c.obj",
+   "note": "Ghidra-confirmed entries",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN27_ghidraseeds\\build\\0326564b.obj",
+   "sha256": "4b73a2ba66a09aa367ca383f37fae3d4c467ba671c1de596af2940d133fc2f1d",
+   "built": false
+  },
+  {
+   "name": "spu_0d0ade9b",
+   "kind": "swap",
+   "obj": "sfauto\\fixN27_ghidraseeds\\build\\0d0ade9b.obj",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_0d0ade9b0b787b2674146f5ce8f87bb22965ca72c7831a35dfbc265e4a44b315\\spu_recomp.c.obj",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN27_ghidraseeds\\build\\0d0ade9b.obj",
+   "sha256": "28a4adcf8c87817e3a39978db7ad9c946a55d2c7884cf891859db39c254e6852",
+   "built": false
+  },
+  {
+   "name": "spu_59292267",
+   "kind": "swap",
+   "obj": "sfauto\\fixN27_ghidraseeds\\build\\59292267.obj",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_59292267b9fe925496d5f14328928ef9228c9c109b6f909ec534c82cbd024418\\spu_recomp.c.obj",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN27_ghidraseeds\\build\\59292267.obj",
+   "sha256": "a106230758be8b61234f5f63290119f574d92e7736984942dbf0898e5db1359c",
+   "built": false
+  },
+  {
+   "name": "spu_5e374493",
+   "kind": "swap",
+   "obj": "sfauto\\fixN27_ghidraseeds\\build\\5e374493.obj",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_5e374493e10beadc3f5f1172cf638dad767e1a74bc3707a24eb87865a1ca9368\\spu_recomp.c.obj",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN27_ghidraseeds\\build\\5e374493.obj",
+   "sha256": "b0246447ac5b890267e8150ad4911f86575f60a56efb2bcf58fc1edb4e275ad6",
+   "built": false
+  },
+  {
+   "name": "spu_9a863e31",
+   "kind": "swap",
+   "obj": "sfauto\\fixN27_ghidraseeds\\build\\9a863e31.obj",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_9a863e3108ff426fc8573573e6f0ab68d6f27097901e82bb271924aa381f03fd\\spu_recomp.c.obj",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN27_ghidraseeds\\build\\9a863e31.obj",
+   "sha256": "24f8d57916d200dd29558c9f9a70ae48cdfbdae0c7cab7f519faa07152b93710",
+   "built": false
+  },
+  {
+   "name": "spu_9d95826f",
+   "kind": "swap",
+   "obj": "sfauto\\fixN27_ghidraseeds\\build\\9d95826f.obj",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_9d95826f4db4bb867bea34b9ff8ae6ee981d289faa4be29d223c98861e498bc0\\spu_recomp.c.obj",
+   "note": "0x11D28 hot site + Ghidra entries",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN27_ghidraseeds\\build\\9d95826f.obj",
+   "sha256": "befd0fd4b9db02021e94e14a9910a17c99de7d5100c5ecd979cc5902052fbc2e",
+   "built": false
+  },
+  {
+   "name": "spu_a4015210",
+   "kind": "swap",
+   "obj": "sfauto\\fixN27_ghidraseeds\\build\\a4015210.obj",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_a40152102ca4b379b62e34ba634039d5d80a3a0e51179806755387409b1d35ac\\spu_recomp.c.obj",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN27_ghidraseeds\\build\\a4015210.obj",
+   "sha256": "72dd0567dfa73984509ca25587128d54ccd08c702161fe85b946f463f2b9dcb2",
+   "built": false
+  },
+  {
+   "name": "spu_b10aa881",
+   "kind": "swap",
+   "obj": "sfauto\\fixN27_ghidraseeds\\build\\b10aa881.obj",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_b10aa881f651d8c68cc006ce0843824481b1cc61779304e7fc4de12027ee6b6e\\spu_recomp.c.obj",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN27_ghidraseeds\\build\\b10aa881.obj",
+   "sha256": "dd11aa11f17672f77c1248cfa8d48bf1f8b8d46f64f9b406b00582fa5d9368e8",
+   "built": false
+  },
+  {
+   "name": "spu_cde615a8",
+   "kind": "swap",
+   "obj": "sfauto\\fixN27_ghidraseeds\\build\\cde615a8.obj",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_cde615a8c0acff703957230c36b001a7a00238cd794331990ccfa71eee62bbae\\spu_recomp.c.obj",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN27_ghidraseeds\\build\\cde615a8.obj",
+   "sha256": "704e1e1d8f41502a8b5853a27b2ad7c08d3360bffdd769b4b012a5c762ec9f3c",
+   "built": false
+  },
+  {
+   "name": "spu_f6f8593c",
+   "kind": "swap",
+   "obj": "sfauto\\fixN27_ghidraseeds\\build\\f6f8593c.obj",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_f6f8593ced58894b08621a8575450275261f94a88056925ab49248ae444512e7\\spu_recomp.c.obj",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN27_ghidraseeds\\build\\f6f8593c.obj",
+   "sha256": "bb8c58d68a65cdb87c86476d054e985b0a21aa67d2eba36ab6fc71fd35e91318",
+   "built": false
+  },
+  {
+   "name": "backend",
+   "kind": "swap",
+   "replaces": "sfauto\\fixN23_fpbuf\\build\\rsx_d3d12_backend.obj",
+   "note": "rc1 backend + [sf-options] in-game Options menu + [sf-nativeres] + [sf-shot]",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\backend_5fdff15be695c13cd5ef73b0.obj",
+   "cache_key": "5fdff15be695c13cd5ef73b0",
+   "built": true
+  },
+  {
+   "name": "cellPad",
+   "kind": "swap",
+   "replaces": "sfauto\\fixN21_sdl3pad\\build\\cellPad.obj",
+   "note": "kbm, device switching, text-entry pad, [sf-bind] saud_input.ini bindings + mouse sensitivity/invert + [sf-options] live mouse/invert/deadzone, SELECT+START opens the menu",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\cellPad_5a22075a76d3887f177dd278.obj",
+   "cache_key": "5a22075a76d3887f177dd278",
+   "built": false
+  },
+  {
+   "name": "osk_native",
+   "kind": "add",
+   "obj": "sfauto\\fixN30_osk\\build\\osk_native.obj",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN30_osk\\build\\osk_native.obj",
+   "sha256": "707d53f71f12b79e06feb98b80430a8c2163f4e1f6ce003eb8b0a45a521ed449",
+   "built": false
+  },
+  {
+   "name": "cellOskDialog",
+   "kind": "add",
+   "obj": "sfauto\\fixN30_osk\\build\\cellOskDialog.obj",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN30_osk\\build\\cellOskDialog.obj",
+   "sha256": "0de735fc522b1651d44b64682635d545b5487399c99877723a2a5662ac36ce9f",
+   "built": false
+  },
+  {
+   "name": "cellSaveData",
+   "kind": "add",
+   "obj": "sfauto\\fixN33_at3dll\\build\\cellSaveData.obj",
+   "note": "atomic saves",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN33_at3dll\\build\\cellSaveData.obj",
+   "sha256": "602960aa00e6bb9dea7a8a7d29ef614fdf55ec4cb2e6d497a6ec735b3c4a47af",
+   "built": false
+  },
+  {
+   "name": "at3.lib",
+   "kind": "add",
+   "obj": "sfauto\\fixN33_at3dll\\build\\at3.lib",
+   "note": "import library: LGPL decoder lives in at3.dll",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fixN33_at3dll\\build\\at3.lib",
+   "sha256": "cb612b57095bbdd0e2abe29cf5b0f76fa99832be9ba0df21933ddcb694cae82c",
+   "built": false
+  },
+  {
+   "name": "spu_01114a57_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_01114a57463f1f59498417862851ccc6876869cb05e8b0ebb49ad4970101d061\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_01114a57_resume_fe64cde985339f082decdf0f.obj",
+   "cache_key": "fe64cde985339f082decdf0f",
+   "built": false
+  },
+  {
+   "name": "spu_05ca52fa_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_05ca52fa2acf58c412f820f3b977296245a70216975986ac1dfb776832043f33\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_05ca52fa_resume_5f93248510c6399b700bc8b3.obj",
+   "cache_key": "5f93248510c6399b700bc8b3",
+   "built": false
+  },
+  {
+   "name": "spu_0c2096f1_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_0c2096f179f41c091797a6a2982b54570162deed71b010dc8b217ff40444150b\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_0c2096f1_resume_bac3b5e4162a2c6e68fc43b2.obj",
+   "cache_key": "bac3b5e4162a2c6e68fc43b2",
+   "built": false
+  },
+  {
+   "name": "spu_165c3f2b_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_165c3f2bb7072904d3d54422d73ec597f6251de89e2684123a0be0a5d1438f71\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_165c3f2b_resume_0026f111f87cf6a50506aebc.obj",
+   "cache_key": "0026f111f87cf6a50506aebc",
+   "built": false
+  },
+  {
+   "name": "spu_186d5f61_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_186d5f61d66aea14247cdc0c3ba824e74d9c97f15f54003c8d6fbd540bc5464e\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_186d5f61_resume_0c3f4900823a73a1d2edbf04.obj",
+   "cache_key": "0c3f4900823a73a1d2edbf04",
+   "built": false
+  },
+  {
+   "name": "spu_6604e5ab_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_6604e5ab8772fd669ba09e1b4cdf0e49390875fb317e2987e9c5e9d019a293a0\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_6604e5ab_resume_e23c755f844d47c9b705049e.obj",
+   "cache_key": "e23c755f844d47c9b705049e",
+   "built": false
+  },
+  {
+   "name": "spu_8142331c_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_8142331cf8206245d73c8da0370849bf1c561d4bc423c2a68fab04052167eede\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_8142331c_resume_566f52a2e8efb4f3890edd7e.obj",
+   "cache_key": "566f52a2e8efb4f3890edd7e",
+   "built": false
+  },
+  {
+   "name": "spu_9386637a_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_9386637a4168de14badf02e90d5085d4b3eb650bcfb1c8b66619d50389f910c6\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_9386637a_resume_850e8c083a8dd550ea35ce10.obj",
+   "cache_key": "850e8c083a8dd550ea35ce10",
+   "built": false
+  },
+  {
+   "name": "spu_9c58143d_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_9c58143d33eaae42776a70df1cd26bfe4cf4f3d8002dcbed55b839cfa662acb5\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_9c58143d_resume_4376ca87db72749267939ebe.obj",
+   "cache_key": "4376ca87db72749267939ebe",
+   "built": false
+  },
+  {
+   "name": "spu_a0d0e797_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_a0d0e7970890898c988c916c192c92316986b1c923510bbafe367d3bee09633f\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_a0d0e797_resume_f1597ac5485aba4e82ede511.obj",
+   "cache_key": "f1597ac5485aba4e82ede511",
+   "built": false
+  },
+  {
+   "name": "spu_a43b9ac4_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_a43b9ac4291cea9b7d5d65e30254fe74dda39bab141acba91f9b4af4e25e4858\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_a43b9ac4_resume_a782804e95f147712af706a9.obj",
+   "cache_key": "a782804e95f147712af706a9",
+   "built": false
+  },
+  {
+   "name": "spu_c4acc6b6_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_c4acc6b6c5767a5f88d65c2eedeb033fd86f4cc43bdaf9176952407f3b84f448\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_c4acc6b6_resume_6a4b6a3d7bd85e7e86f56398.obj",
+   "cache_key": "6a4b6a3d7bd85e7e86f56398",
+   "built": false
+  },
+  {
+   "name": "spu_c936ee31_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_c936ee31beb28af3fec52f385070bef2ba8cfb5d992d537c374aa4cca9b1c480\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_c936ee31_resume_fc86c5dbfb3ef39ce3ef3230.obj",
+   "cache_key": "fc86c5dbfb3ef39ce3ef3230",
+   "built": false
+  },
+  {
+   "name": "spu_ce98607b_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_ce98607be41f3159797efed73d5badf592f032fc3d12ca9005b205d74a984bfb\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_ce98607b_resume_9fa43fd5dc77ddc78b57cbf6.obj",
+   "cache_key": "9fa43fd5dc77ddc78b57cbf6",
+   "built": false
+  },
+  {
+   "name": "spu_d6375f45_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_d6375f45192a8fd1daee62164c1553209324651ed82d3537623f3ac2497ce81e\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_d6375f45_resume_34766d1e0fd8a77e196e3518.obj",
+   "cache_key": "34766d1e0fd8a77e196e3518",
+   "built": false
+  },
+  {
+   "name": "spu_da468b72_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_da468b728e8b52f5dbc3fc27484fbad0fd53a895adae9a475c5d0af6dc4d2c12\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_da468b72_resume_26a55d09e382006ac00b1463.obj",
+   "cache_key": "26a55d09e382006ac00b1463",
+   "built": false
+  },
+  {
+   "name": "spu_db46eeff_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_db46eeff3e174c0529224ff08ddc7ae7601ac4adf39a1a36c3289a980bfacff8\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_db46eeff_resume_fdd36c8e8b5724a735a5db55.obj",
+   "cache_key": "fdd36c8e8b5724a735a5db55",
+   "built": false
+  },
+  {
+   "name": "spu_e38bbc5d_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_e38bbc5d1dcdc38b095205e4152a0a4076ddb12cf378338c22a9a176012d6c56\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_e38bbc5d_resume_69dd403e3d0444ada796e126.obj",
+   "cache_key": "69dd403e3d0444ada796e126",
+   "built": false
+  },
+  {
+   "name": "spu_e4983bd1_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_e4983bd179392bb31d6958707cd62f4df7eb0749d8f3a81bf72c8a2b934246a3\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_e4983bd1_resume_b158164367ade4761b7e8a83.obj",
+   "cache_key": "b158164367ade4761b7e8a83",
+   "built": false
+  },
+  {
+   "name": "spu_f5b4834e_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_f5b4834edac6497bfb8d5ae8bfe0810fdfa7e430d08e937970966e612c1087c8\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_f5b4834e_resume_8d803fda63d51d09b074e366.obj",
+   "cache_key": "8d803fda63d51d09b074e366",
+   "built": false
+  },
+  {
+   "name": "spu_ff54c573_resume",
+   "kind": "swap",
+   "replaces": "sfauto\\movie1786\\build\\snap\\CMakeFiles\\MyGameRecomp.dir\\spu\\spu_ff54c5739c7cf230e9f26fb90cd77894e57c02353aa17c2cf34d25ba814a09d7\\spu_recomp.c.obj",
+   "note": "resume entry after stop seeded (fixN35); equivalence 0 mismatches",
+   "path": "C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\rc_cache\\spu_ff54c573_resume_3adbc77a9a747948879bdbbb.obj",
+   "cache_key": "3adbc77a9a747948879bdbbb",
+   "built": false
+  }
+ ]
+}

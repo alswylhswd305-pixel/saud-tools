@@ -1,0 +1,59 @@
+[selftest] 1. NID formula against published values
+  PASS _sys_sprintf -> 0xA1F9EAFE (expect 0xA1F9EAFE)
+  PASS _ZNKSt13runtime_error4whatEv -> 0x5333BDC9 (expect 0x5333BDC9)
+  PASS cellSysmoduleLoadModule -> 0x32267A31 (expect 0x32267A31)
+  PASS cellFsClose -> 0x2CB51F0D (expect 0x2CB51F0D)
+  PASS sceNpBasicGetCustomInvitationEntryCount -> 0xA8AFA7D4 (expect 0xA8AFA7D4)
+  PASS UCS2stoUTF8s -> 0x2AD091C6 (expect 0x2AD091C6)
+  PASS module_start is a fixed NID, not its hash
+[selftest] 2. synthetic ELF import table + call-site scan
+  PASS import table parsed: [('sys_fs', '0x2CB51F0D', '0x11080'), ('sys_fs', '0xC9A95FCB', '0x110A0')]
+  PASS cellFsClose: 2 bl sites, 1 checks r3 (got [2, 1])
+  PASS cellAtracGetVacantSize: 1 bl site, checks r3 via or. (got [1, 1])
+[selftest] 3. synthetic source tree classification
+[autolink] imports: 8 unique NIDs in 1 modules
+[autolink] sources: 2 files under 1 root(s)
+[autolink] names: 144 candidates hashed, 8/8 imports named
+[autolink] conditional=1, dead-reg=1, linked=2, missing=1, stub=3
+[autolink] wrote report.csv, report.json, summary.md, sf_autolink_stubs.inc (2 stubs), unnamed_nids.txt -> C:\Users\souds\AppData\Local\Temp\autolink_st_a28zqpqq\out
+  PASS cellFsClose                  -> linked      (expect linked)
+  PASS cellGameBootCheck            -> stub        (expect stub)
+  PASS _sys_process_atexitspawn     -> stub        (expect stub)
+  PASS cellSailPlayerSetPaused      -> stub        (expect stub)
+  PASS getsockname                  -> conditional (expect conditional)
+  PASS cellKbGetConfiguration       -> linked      (expect linked)
+  PASS cellAtracGetVacantSize       -> dead-reg    (expect dead-reg)
+  PASS sceNpBasicAddFriend          -> missing     (expect missing)
+  PASS all names resolved by SHA-1 from candidates
+  PASS SUMMARY count read (37)
+  PASS first-hit log -> '>=1'
+  PASS PS3_HLE_TOP window count read
+  PASS caller lr kept
+  PASS cellAtrac flagged
+  PASS cellAtrac ranked first (P1)
+  PASS skeleton: labelled STUB, opt-in, NID present
+  PASS reports written
+  PASS ELF input unchanged (read-only)
+[selftest] 4. v2: return-test decode + call graph (synthetic ELF)
+  PASS entry resolved through OPD (got 0x00020000)
+  PASS Configure: 1 site, depth 1 from entry
+  PASS Configure: bne after cmpwi decoded, error path = taken branch ({'test': 'cmpwi r3,0', 'branch_if': 'not(r3 == 0)', 'taken': '0x00020068', 'fallthrough': '0x0002004C', 'error_side': 'taken', 'test_at': '+2 insn'})
+  PASS NpCount: unreachable directly; mr r30,r3 tracked; blt = error path ({'test': 'cmpwi r30,0', 'branch_if': 'r3 < 0', 'taken': '0x0002009C', 'fallthrough': '0x00020090', 'error_side': 'taken', 'test_at': '+3 insn'})
+  PASS CLI --mode callgraph writes callgraph.json (rc=0 )
+[selftest] 5. v2: per-LR log parse
+  PASS sf-autolink lines: total 8, 2 LRs, tids {1,3} ({'total': 8, 'lrs': {'0x00037924': 2, '0x00041000': 1}, 'tids': {1, 3}})
+  PASS first-hit dump: >=1 call, lr kept
+  PASS PS3_HLE_TOP window parsed
+[selftest] 6. v2: specs + master rank + poison .inc
+  PASS linked rows excluded (3 left)
+  PASS cellSail sorted last, owner Salem
+  PASS spec verdict + link merged (..\docs\hle_spec\cellSysutil\cellAudioOutConfigure.md)
+  PASS UNRESEARCHED template created
+  PASS cellSail template marked owned-by-salem
+  PASS master md+csv written
+  PASS poison .inc: 1 handler, r5 12 bytes, r3 poison, one-per-run gate
+  PASS outputs spec parser
+  PASS lifted C fallback: 2 sites, 2 callers, 1 tests r3 ({'call_sites': 2, 'distinct_callers': 2, 'ret_tested_sites': 1})
+  PASS PC report.csv calls/LR merged as runtime evidence
+[selftest] RESULT: ALL PASS
+

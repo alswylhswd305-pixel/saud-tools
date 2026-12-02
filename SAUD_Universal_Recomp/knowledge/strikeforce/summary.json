@@ -1,0 +1,12 @@
+{
+ "addresses": 17,
+ "builds": 150,
+ "env_switches": 830,
+ "facts": 10,
+ "failed": 5,
+ "patches": 51,
+ "pitfalls": 5,
+ "source_files": 806,
+ "spu_programs": 35,
+ "tags": 109
+}

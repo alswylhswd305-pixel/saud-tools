@@ -1,0 +1,25 @@
+09:53:55.716 MARK  PACE_START
+09:53:56.735 stats: native present 29.98 fps | frame 33.35 ms (sd 1.29, max 37.30) | sync 0/0/150 | game CPU 30% of one core | limiter waits 150 (879.4 ms/s) | display 120.0 Hz
+09:53:56.735   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:0 3:0 4:150 5+:0  -> even
+09:53:56.735   present-to-display latency avg 12.0 ms (150 frames)
+09:53:58.442 pacing: display 120 Hz, game sync 1 -> present interval 2
+09:54:01.748 stats: native present 49.71 fps | frame 20.12 ms (sd 6.89, max 47.95) | sync 0/199/50 | game CPU 45% of one core | limiter waits 249 (846.1 ms/s) | display 120.0 Hz
+09:54:01.748   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:196 3:1 4:51 5+:1  -> uneven
+09:54:01.748   present-to-display latency avg 9.0 ms (249 frames)
+09:54:06.762 stats: native present 60.01 fps | frame 16.66 ms (sd 0.30, max 17.44) | sync 0/301/0 | game CPU 46% of one core | limiter waits 301 (829.8 ms/s) | display 120.0 Hz
+09:54:06.762   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:301 3:0 4:0 5+:0  -> even
+09:54:06.762   present-to-display latency avg 2.4 ms (301 frames)
+09:54:11.765 stats: native present 60.00 fps | frame 16.67 ms (sd 0.36, max 17.62) | sync 0/300/0 | game CPU 54% of one core | limiter waits 300 (826.1 ms/s) | display 120.0 Hz
+09:54:11.765   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:300 3:0 4:0 5+:0  -> even
+09:54:11.765   present-to-display latency avg 2.3 ms (300 frames)
+09:54:16.765 stats: native present 60.00 fps | frame 16.67 ms (sd 0.36, max 17.49) | sync 0/300/0 | game CPU 49% of one core | limiter waits 300 (821.2 ms/s) | display 120.0 Hz
+09:54:16.765   on-screen pacing (refreshes each game frame stayed on screen): 1:0 2:300 3:0 4:0 5+:0  -> even
+09:54:16.765   present-to-display latency avg 2.0 ms (300 frames)
+09:54:21.765 stats: native present 60.00 fps | frame 16.67 ms (sd 0.58, max 22.05) | sync 0/300/0 | game CPU 52% of one core | limiter waits 300 (824.7 ms/s) | display 120.0 Hz
+09:54:21.765   on-screen pacing (refreshes each game frame stayed on screen): 1:2 2:296 3:2 4:0 5+:0  -> even
+09:54:21.765   present-to-display latency avg 2.0 ms (300 frames)
+09:54:26.766 stats: native present 59.99 fps | frame 16.67 ms (sd 0.59, max 18.34) | sync 0/300/0 | game CPU 50% of one core | limiter waits 300 (812.8 ms/s) | display 120.0 Hz
+09:54:26.766   on-screen pacing (refreshes each game frame stayed on screen): 1:38 2:223 3:39 4:0 5+:0  -> uneven
+09:54:26.766   present-to-display latency avg 4.6 ms (300 frames)
+09:54:27.923 MARK  PACE_END
+screen (desktop duplication, distinct images): {"seconds": 25.00, "screen": "3840x2160@120/1", "updates_per_s": 57.12, "distinct_per_s": 57.12, "timeouts": 0, "gap_ms_hist": {"<6": 0, "6-10": 2, "10-14": 1, "14-20": 1349, "20-25": 2, "25-40": 72, "40-70": 1, ">70": 0}}

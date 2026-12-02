@@ -1,0 +1,603 @@
+{
+ "spu_01114a57463f1f59498417862851ccc6876869cb05e8b0ebb49ad4970101d061": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7840"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30784
+  ]
+ },
+ "spu_0326564b8df30234b6688f7c343dcd6c144019c2f6e57d977d31db504d940906": {
+  "ghidra_seeds": [
+   14464
+  ],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN27_ghidraseeds/relift_report.json",
+    "seeds": [
+     "0x3880",
+     "0x7498"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   29848
+  ]
+ },
+ "spu_05ca52fa2acf58c412f820f3b977296245a70216975986ac1dfb776832043f33": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7fb0"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   32688
+  ]
+ },
+ "spu_0c2096f179f41c091797a6a2982b54570162deed71b010dc8b217ff40444150b": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7b10"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   31504
+  ]
+ },
+ "spu_0d0ade9b0b787b2674146f5ce8f87bb22965ca72c7831a35dfbc265e4a44b315": {
+  "ghidra_seeds": [
+   14976
+  ],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN27_ghidraseeds/relift_report.json",
+    "seeds": [
+     "0x3a80",
+     "0x76e8"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30440
+  ]
+ },
+ "spu_165c3f2bb7072904d3d54422d73ec597f6251de89e2684123a0be0a5d1438f71": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7878"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30840
+  ]
+ },
+ "spu_186d5f61d66aea14247cdc0c3ba824e74d9c97f15f54003c8d6fbd540bc5464e": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7940"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   31040
+  ]
+ },
+ "spu_367ced2bd18b8aec6cca88b3826e7d33396e55229e3c0220660c8981e9d6fbfb": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7a20"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   31264
+  ]
+ },
+ "spu_59292267b9fe925496d5f14328928ef9228c9c109b6f909ec534c82cbd024418": {
+  "ghidra_seeds": [
+   12584,
+   52688
+  ],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN27_ghidraseeds/relift_report.json",
+    "seeds": [
+     "0x3128",
+     "0xc200",
+     "0xcdd0"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   49664
+  ]
+ },
+ "spu_5e374493e10beadc3f5f1172cf638dad767e1a74bc3707a24eb87865a1ca9368": {
+  "ghidra_seeds": [
+   14720
+  ],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN27_ghidraseeds/relift_report.json",
+    "seeds": [
+     "0x3980",
+     "0x75d0"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30160
+  ]
+ },
+ "spu_6604e5ab8772fd669ba09e1b4cdf0e49390875fb317e2987e9c5e9d019a293a0": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7450"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   29776
+  ]
+ },
+ "spu_751a68771d17bc015c11d25d7ad3bce98ca27a013731e85a9640ecad43197a0a": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0xfe10"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   65040
+  ]
+ },
+ "spu_8142331cf8206245d73c8da0370849bf1c561d4bc423c2a68fab04052167eede": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7b28"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   31528
+  ]
+ },
+ "spu_9386637a4168de14badf02e90d5085d4b3eb650bcfb1c8b66619d50389f910c6": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7728"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30504
+  ]
+ },
+ "spu_956c3f4346897dc30a56fc18529df790b5ec83069668aa643d6b2cb218f10952": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7e70"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   32368
+  ]
+ },
+ "spu_9a863e3108ff426fc8573573e6f0ab68d6f27097901e82bb271924aa381f03fd": {
+  "ghidra_seeds": [
+   14848
+  ],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN27_ghidraseeds/relift_report.json",
+    "seeds": [
+     "0x3a00",
+     "0x7628"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30248
+  ]
+ },
+ "spu_9c58143d33eaae42776a70df1cd26bfe4cf4f3d8002dcbed55b839cfa662acb5": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7cf0"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   31984
+  ]
+ },
+ "spu_9d95826f4db4bb867bea34b9ff8ae6ee981d289faa4be29d223c98861e498bc0": {
+  "ghidra_seeds": [
+   12456
+  ],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN27_ghidraseeds/relift_report.json",
+    "seeds": [
+     "0x30a8",
+     "0x3360",
+     "0x11b54",
+     "0x11d28",
+     "0x11f44",
+     "0x124d4",
+     "0x12c98",
+     "0x132a8",
+     "0x133a0",
+     "0x146b0",
+     "0x14b40"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   84800
+  ]
+ },
+ "spu_a0d0e7970890898c988c916c192c92316986b1c923510bbafe367d3bee09633f": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x9280"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   37504
+  ]
+ },
+ "spu_a40152102ca4b379b62e34ba634039d5d80a3a0e51179806755387409b1d35ac": {
+  "ghidra_seeds": [
+   14464
+  ],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN27_ghidraseeds/relift_report.json",
+    "seeds": [
+     "0x3880",
+     "0x7500"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   29952
+  ]
+ },
+ "spu_a43b9ac4291cea9b7d5d65e30254fe74dda39bab141acba91f9b4af4e25e4858": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7c20"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   31776
+  ]
+ },
+ "spu_b10aa881f651d8c68cc006ce0843824481b1cc61779304e7fc4de12027ee6b6e": {
+  "ghidra_seeds": [
+   52896
+  ],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN27_ghidraseeds/relift_report.json",
+    "seeds": [
+     "0xcea0",
+     "0x144d8"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   83160
+  ]
+ },
+ "spu_c4acc6b6c5767a5f88d65c2eedeb033fd86f4cc43bdaf9176952407f3b84f448": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7f70"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   32624
+  ]
+ },
+ "spu_c936ee31beb28af3fec52f385070bef2ba8cfb5d992d537c374aa4cca9b1c480": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7780"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30592
+  ]
+ },
+ "spu_cde615a8c0acff703957230c36b001a7a00238cd794331990ccfa71eee62bbae": {
+  "ghidra_seeds": [
+   14592
+  ],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN27_ghidraseeds/relift_report.json",
+    "seeds": [
+     "0x3900",
+     "0x7538"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30008
+  ]
+ },
+ "spu_ce98607be41f3159797efed73d5badf592f032fc3d12ca9005b205d74a984bfb": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x77c8"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30664
+  ]
+ },
+ "spu_d6375f45192a8fd1daee62164c1553209324651ed82d3537623f3ac2497ce81e": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7d60"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   32096
+  ]
+ },
+ "spu_da468b728e8b52f5dbc3fc27484fbad0fd53a895adae9a475c5d0af6dc4d2c12": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x76a8"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30376
+  ]
+ },
+ "spu_db46eeff3e174c0529224ff08ddc7ae7601ac4adf39a1a36c3289a980bfacff8": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x77d8"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30680
+  ]
+ },
+ "spu_e38bbc5d1dcdc38b095205e4152a0a4076ddb12cf378338c22a9a176012d6c56": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x78d0"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30928
+  ]
+ },
+ "spu_e4983bd179392bb31d6958707cd62f4df7eb0749d8f3a81bf72c8a2b934246a3": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x8198"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   33176
+  ]
+ },
+ "spu_f1b2331acfbd47249711d30c1f3c14eb3a4551d9595884c5c3219f07ebe0a1b7": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7a40"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   31296
+  ]
+ },
+ "spu_f5b4834edac6497bfb8d5ae8bfe0810fdfa7e430d08e937970966e612c1087c8": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x8060"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   32864
+  ]
+ },
+ "spu_f6f8593ced58894b08621a8575450275261f94a88056925ab49248ae444512e7": {
+  "ghidra_seeds": [
+   14720
+  ],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN27_ghidraseeds/relift_report.json",
+    "seeds": [
+     "0x3980",
+     "0x75b8"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   30136
+  ]
+ },
+ "spu_ff54c5739c7cf230e9f26fb90cd77894e57c02353aa17c2cf34d25ba814a09d7": {
+  "ghidra_seeds": [],
+  "relifts": [
+   {
+    "lifter_rc": 0,
+    "mismatches": null,
+    "report": "sfauto/fixN35_resume/relift_report.json",
+    "seeds": [
+     "0x7390"
+    ]
+   }
+  ],
+  "resume_after_stop": [
+   29584
+  ]
+ }
+}

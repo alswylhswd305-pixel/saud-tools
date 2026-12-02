@@ -1,0 +1,111 @@
+:root {
+  color-scheme: light dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 18px;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font: 14px/1.7 var(--vscode-font-family), Tahoma, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+.brand {
+  color: var(--vscode-textLink-foreground);
+  font-weight: 700;
+}
+
+h1 { margin: 0; font-size: 20px; line-height: 1.35; }
+h2 { margin: 0; font-size: 16px; line-height: 1.45; }
+p { margin: 10px 0; }
+
+.card {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+.card:first-child { padding-top: 0; }
+.card-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.term {
+  color: var(--vscode-textLink-foreground);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+code, pre, .spoken-text {
+  font-family: var(--vscode-editor-font-family), Consolas, monospace;
+}
+
+pre {
+  max-width: 100%;
+  margin: 12px 0;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 6px;
+  background: var(--vscode-textCodeBlock-background);
+  color: var(--vscode-editor-foreground);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+  white-space: pre;
+}
+
+.spoken-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-align: left;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.action {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--vscode-button-border, var(--vscode-panel-border));
+  border-radius: 6px;
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  font: inherit;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.action:hover { background: var(--vscode-button-secondaryHoverBackground); }
+.action:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
+.ai-answer {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.error { color: var(--vscode-errorForeground); overflow-wrap: anywhere; }
+footer { margin-top: 18px; color: var(--vscode-descriptionForeground); font-size: 12px; }
+
+@media (max-width: 360px) {
+  body { padding: 12px; }
+  .action { width: 100%; }
+}

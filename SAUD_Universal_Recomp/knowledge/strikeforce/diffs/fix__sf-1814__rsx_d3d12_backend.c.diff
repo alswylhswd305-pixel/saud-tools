@@ -1,0 +1,445 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -55,6 +55,133 @@
+ #pragma comment(lib, "d3d12.lib")
+ #pragma comment(lib, "dxgi.lib")
+ #pragma comment(lib, "d3dcompiler.lib")
++
++/* ===== [sf-sc1812] persistent D3DCompile cache ===== */
++static unsigned long long s_sc_hit = 0, s_sc_miss = 0; static double s_sc_hit_ms = 0, s_sc_miss_ms = 0;
++static double sc_now_ms(void) { LARGE_INTEGER f, c; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&c); return c.QuadPart * 1000.0 / f.QuadPart; }
++static unsigned long long sc_fnv(unsigned long long h, const void* p, size_t n) { const unsigned char* q = (const unsigned char*)p; for (size_t i = 0; i < n; i++) { h ^= q[i]; h *= 1099511628211ull; } return h; }
++/* ===== [sf-sw1813] background warm-up of the shader cache ===== */
++typedef struct sw_ent { unsigned long long h; unsigned char* buf; long sz; int state; } sw_ent; /* state 1 = loading, 2 = ready (buf may be NULL = unusable) */
++static sw_ent** s_sw_e = NULL; static int s_sw_n = 0, s_sw_cap = 0; static CRITICAL_SECTION s_sw_cs; static CONDITION_VARIABLE s_sw_cv;
++static volatile LONG s_sw_on = 0; static char s_sw_dir[600];
++static unsigned long long s_sw_mem_hit = 0, s_sw_waits = 0; static double s_sw_wait_ms = 0;
++static unsigned char* sw_readfile(const char* path, long* szo)
++{
++    FILE* f = fopen(path, "rb"); if (!f) return NULL;
++    fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
++    unsigned char* b = (sz > 16) ? (unsigned char*)malloc((size_t)sz) : NULL;
++    if (b && fread(b, 1, (size_t)sz, f) != (size_t)sz) { free(b); b = NULL; }
++    fclose(f); if (b) *szo = sz; return b;
++}
++static sw_ent* sw_find_locked(unsigned long long h) { for (int i = 0; i < s_sw_n; i++) if (s_sw_e[i]->h == h) return s_sw_e[i]; return NULL; }
++static int sw_get(unsigned long long h, unsigned char** buf, long* sz)
++{
++    if (!s_sw_on) return 0;
++    int r = 0; EnterCriticalSection(&s_sw_cs);
++    sw_ent* e = sw_find_locked(h);
++    if (e) {
++        if (e->state == 1) { LARGE_INTEGER f, c0, c1; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&c0);
++            while (e->state == 1) SleepConditionVariableCS(&s_sw_cv, &s_sw_cs, INFINITE);
++            QueryPerformanceCounter(&c1); s_sw_waits++; s_sw_wait_ms += (c1.QuadPart - c0.QuadPart) * 1000.0 / f.QuadPart; }
++        if (e->buf) { *buf = e->buf; *sz = e->sz; s_sw_mem_hit++; r = 1; }
++    }
++    LeaveCriticalSection(&s_sw_cs); return r;
++}
++static void sw_drop(unsigned long long h)   /* memory entry failed verification: forget it, render thread re-reads the file */
++{
++    if (!s_sw_on) return; EnterCriticalSection(&s_sw_cs); sw_ent* e = sw_find_locked(h); if (e && e->state == 2) e->buf = NULL; LeaveCriticalSection(&s_sw_cs);
++}
++static DWORD WINAPI sw_thread(LPVOID u)
++{
++    (void)u; LARGE_INTEGER f, c0, c1; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&c0);
++    char pat[700]; snprintf(pat, sizeof pat, "%s\\*.sfsc", s_sw_dir);
++    WIN32_FIND_DATAA fd; HANDLE fh = FindFirstFileA(pat, &fd); int nf = 0; unsigned long long bytes = 0;
++    if (fh != INVALID_HANDLE_VALUE) {
++        do {
++            unsigned long long h = strtoull(fd.cFileName, NULL, 16);
++            EnterCriticalSection(&s_sw_cs);
++            if (sw_find_locked(h)) { LeaveCriticalSection(&s_sw_cs); continue; }
++            sw_ent* e = (sw_ent*)calloc(1, sizeof *e); e->h = h; e->state = 1;
++            if (s_sw_n == s_sw_cap) { s_sw_cap = s_sw_cap ? s_sw_cap * 2 : 256; s_sw_e = (sw_ent**)realloc(s_sw_e, sizeof(sw_ent*) * (size_t)s_sw_cap); }
++            s_sw_e[s_sw_n++] = e; LeaveCriticalSection(&s_sw_cs);
++            char p[700]; snprintf(p, sizeof p, "%s\\%s", s_sw_dir, fd.cFileName); long sz = 0; unsigned char* b = sw_readfile(p, &sz);
++            EnterCriticalSection(&s_sw_cs); e->buf = b; e->sz = sz; e->state = 2; WakeAllConditionVariable(&s_sw_cv); LeaveCriticalSection(&s_sw_cs);
++            if (b) { nf++; bytes += (unsigned long long)sz; }
++        } while (FindNextFileA(fh, &fd));
++        FindClose(fh);
++    }
++    QueryPerformanceCounter(&c1);
++    fprintf(stderr, "[sf-sw1813] warm-up thread done: %d cache files, %llu bytes in memory, %.1f ms (background)%c", nf, bytes, (c1.QuadPart - c0.QuadPart) * 1000.0 / f.QuadPart, 10);
++    return 0;
++}
++static void sw_start(const char* dir)
++{
++    const char* off = getenv("SF_SHADERWARM_OFF"); if (off && atoi(off)) { fprintf(stderr, "[sf-sw1813] warm-up thread OFF%c", 10); return; }
++    InitializeCriticalSection(&s_sw_cs); InitializeConditionVariable(&s_sw_cv); snprintf(s_sw_dir, sizeof s_sw_dir, "%s", dir); s_sw_on = 1;
++    HANDLE t = CreateThread(NULL, 0, sw_thread, NULL, 0, NULL);
++    if (t) { SetThreadPriority(t, THREAD_PRIORITY_LOWEST); CloseHandle(t); fprintf(stderr, "[sf-sw1813] warm-up thread started (lowest priority)%c", 10); }
++    else { s_sw_on = 0; fprintf(stderr, "[sf-sw1813] warm-up thread start failed, 1812 behaviour%c", 10); }
++}
++static const char* sc_dir(void)
++{
++    static char d[600]; static int init = 0;
++    if (!init) { init = 1; const char* off = getenv("SF_SHADERCACHE_OFF"); const char* e = getenv("SF_SHADERCACHE_DIR");
++        if (off && atoi(off)) d[0] = 0; else { snprintf(d, sizeof d, "%s", (e && *e) ? e : "shadercache"); CreateDirectoryA(d, NULL); sw_start(d); }
++        fprintf(stderr, "[sf-sc1812] shader cache %s%c", d[0] ? d : "OFF", 10); }
++    return d;
++}
++static HRESULT WINAPI sf_sc_D3DCompile(LPCVOID src, SIZE_T n, LPCSTR name, const D3D_SHADER_MACRO* defs, ID3DInclude* inc,
++                                       LPCSTR entry, LPCSTR target, UINT f1, UINT f2, ID3DBlob** code, ID3DBlob** err)
++{
++    const char* dir = sc_dir();
++    if (!dir[0] || defs || inc || !src || !code)
++        return D3DCompile(src, n, name, defs, inc, entry, target, f1, f2, code, err);
++    double t0 = sc_now_ms();
++    const char* nm = name ? name : ""; const char* en = entry ? entry : ""; const char* tg = target ? target : "";
++    unsigned int fl[2] = { f1, f2 };
++    unsigned long long h = 1469598103934665603ull;
++    h = sc_fnv(h, src, n); h = sc_fnv(h, nm, strlen(nm) + 1); h = sc_fnv(h, en, strlen(en) + 1); h = sc_fnv(h, tg, strlen(tg) + 1); h = sc_fnv(h, fl, sizeof fl);
++    char path[700]; snprintf(path, sizeof path, "%s\\%016llx.sfsc", dir, h);
++    /* file: "SFSC1812" | u64 n | src | u32 len+name | u32 len+entry | u32 len+target | u32 f1 f2 | u64 blob | blob */
++    unsigned char* buf = NULL; long sz = 0; int own = 0;
++    int inmem = sw_get(h, &buf, &sz);                         /* [sf-sw1813] memory entry (waits only if that one is loading right now) */
++    if (!inmem) { buf = sw_readfile(path, &sz); own = 1; }    /* not in memory: 1812 behaviour, read the file now */
++    if (buf) {
++        int ok = 0; ID3DBlob* blob = NULL;
++        if (sz > 16 && !memcmp(buf, "SFSC1812", 8)) {
++            size_t o = 8; unsigned long long sn; memcpy(&sn, buf + o, 8); o += 8;
++            if (sn == n && o + n <= (size_t)sz && !memcmp(buf + o, src, n)) { o += n; ok = 1;
++                const char* strs[3] = { nm, en, tg };
++                for (int i = 0; i < 3 && ok; i++) { unsigned int L; if (o + 4 > (size_t)sz) { ok = 0; break; } memcpy(&L, buf + o, 4); o += 4;
++                    if (L != strlen(strs[i]) || o + L > (size_t)sz || memcmp(buf + o, strs[i], L)) ok = 0; o += L; }
++                unsigned int ff[2]; unsigned long long bl;
++                if (ok && o + 16 <= (size_t)sz) { memcpy(ff, buf + o, 8); o += 8; memcpy(&bl, buf + o, 8); o += 8;
++                    if (ff[0] != f1 || ff[1] != f2 || o + bl != (size_t)sz || !bl) ok = 0;
++                    else if (SUCCEEDED(D3DCreateBlob((SIZE_T)bl, &blob)) && blob) memcpy(blob->lpVtbl->GetBufferPointer(blob), buf + o, (size_t)bl);
++                    else ok = 0; } else ok = 0; } }
++        if (own) free(buf);
++        if (ok && blob) { *code = blob; if (err) *err = NULL; double d = sc_now_ms() - t0; s_sc_hit++; s_sc_hit_ms += d;
++            if (s_sc_hit <= 40 || (s_sc_hit % 200) == 0) fprintf(stderr, "[sf-sc1812] hit %s %s %.2f ms (hits=%llu misses=%llu)%c", nm, tg, d, s_sc_hit, s_sc_miss, 10);
++            return S_OK; }
++        if (blob) blob->lpVtbl->Release(blob);
++        if (inmem) sw_drop(h);
++    }
++    HRESULT hr = D3DCompile(src, n, name, defs, inc, entry, target, f1, f2, code, err);
++    double d = sc_now_ms() - t0; s_sc_miss++; s_sc_miss_ms += d;
++    if (SUCCEEDED(hr) && *code) {
++        char tmp[720]; snprintf(tmp, sizeof tmp, "%s.%lu.tmp", path, (unsigned long)GetCurrentThreadId());
++        FILE* w = fopen(tmp, "wb");
++        if (w) { unsigned long long sn = n, bl = (*code)->lpVtbl->GetBufferSize(*code); const char* strs[3] = { nm, en, tg };
++            fwrite("SFSC1812", 1, 8, w); fwrite(&sn, 8, 1, w); fwrite(src, 1, n, w);
++            for (int i = 0; i < 3; i++) { unsigned int L = (unsigned int)strlen(strs[i]); fwrite(&L, 4, 1, w); fwrite(strs[i], 1, L, w); }
++            fwrite(fl, 4, 2, w); fwrite(&bl, 8, 1, w); fwrite((*code)->lpVtbl->GetBufferPointer(*code), 1, (size_t)bl, w);
++            int bad = ferror(w); fclose(w);
++            if (bad || !MoveFileExA(tmp, path, MOVEFILE_REPLACE_EXISTING)) DeleteFileA(tmp); }
++    }
++    fprintf(stderr, "[sf-sc1812] miss %s %s compiled in %.1f ms (hits=%llu misses=%llu)%c", nm, tg, d, s_sc_hit, s_sc_miss, 10);
++    return hr;
++}
++#define D3DCompile sf_sc_D3DCompile
+ 
+ /* ---------------------------------------------------------------------------
+  * Constants
+@@ -766,6 +893,141 @@
+     if (v < 0) { const char* e = getenv("PERF"); v = e ? atoi(e) : 0; }
+     return v;
+ }
++/* ===== [sf-ft1810] per-frame frame-time log (LOG-ONLY; FRAMELOG=1) ===== */
++static int ft_on(void)
++{
++    static int v = -1;
++    if (v < 0) { const char* e = getenv("FRAMELOG"); v = (e && atoi(e)) ? 1 : 0; }
++    return v;
++}
++static double ft_rf_acc = 0.0, ft_wrap_t0 = 0.0, ft_fence = 0.0, ft_vs = 0.0, ft_fp = 0.0, ft_present = 0.0;
++static unsigned ft_vs_miss = 0, ft_fp_miss = 0, ft_batches = 0, ft_flush = 0;
++static int ft_in_draw = 0; static double ft_draw = 0.0, ft_draw_nested = 0.0;   /* time inside draw_arrays/draw_indexed minus nested render_frame */
++static unsigned long long ft_draws = 0, ft_vpverts = 0;
++/* PERF accumulators are reset by the [PERF] print; keep monotonic totals in ft_c_* (added before every reset). */
++static double ft_c_tex = 0, ft_c_vtx = 0, ft_c_pre = 0, ft_c_srv = 0, ft_c_pso = 0, ft_c_gpu = 0;
++static unsigned long long ft_c_psocalls = 0, ft_c_psomiss = 0, ft_c_ntex = 0, ft_c_nverts = 0;
++static void ft_perf_flush(void)
++{
++    ft_c_tex += s_perf_tex; ft_c_vtx += s_perf_vtx; ft_c_pre += s_perf_pre; ft_c_srv += s_perf_srv;
++    ft_c_pso += s_perf_pso; ft_c_gpu += s_perf_gpu;
++    ft_c_psocalls += (unsigned)s_perf_pso_calls; ft_c_psomiss += (unsigned)s_perf_pso_miss;
++    ft_c_ntex += (unsigned)s_perf_ntex; ft_c_nverts += s_perf_nverts;
++}
++static char s_ft_base[1024] = "";
++static FILE* s_ft_f = NULL; static unsigned long long s_ft_n = 0, s_ft_slowlog = 0;
++static double s_ft_t0 = 0.0, s_ft_prev_p = 0.0;
++static double s_ft_l_tex = 0, s_ft_l_vtx = 0, s_ft_l_pre = 0, s_ft_l_srv = 0, s_ft_l_pso = 0, s_ft_l_gpu = 0;
++static unsigned long long s_ft_l_pc = 0, s_ft_l_pm = 0, s_ft_l_nt = 0, s_ft_l_nv = 0;
++static double ft_wall_ms(void)
++{
++    SYSTEMTIME st; GetLocalTime(&st);
++    return ((st.wHour * 60.0 + st.wMinute) * 60.0 + st.wSecond) * 1000.0 + st.wMilliseconds;
++}
++static void ft_wall_str(char* o, size_t n)
++{
++    SYSTEMTIME st; GetLocalTime(&st);
++    snprintf(o, n, "%02u:%02u:%02u.%03u", st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
++}
++#include <tlhelp32.h>
++/* Per-second per-thread CPU (FRAMELOG_THREADS=0 disables): <FRAMELOG_FILE>.threads.csv = wall_ms,t_ms,tid,start_addr,name,cpu_ms,kernel_ms.
++ * start_addr (+ image base in the header line) resolves offline against the exe's .map; name = SetThreadDescription if the thread has one. */
++typedef LONG (NTAPI *ft_NtQIT)(HANDLE, ULONG, PVOID, ULONG, PULONG);
++typedef HRESULT (WINAPI *ft_GetTD)(HANDLE, PWSTR*);
++static FILE* s_ft_tf = NULL; static double s_ft_thr_last_t = 0.0;
++static DWORD s_ft_tid[1024]; static unsigned long long s_ft_tcpu[1024], s_ft_tker[1024]; static int s_ft_tn = 0;
++static void ft_thread_sample(double now, double t_ms, const char* base)
++{
++    static int en = -1; if (en < 0) { const char* e = getenv("FRAMELOG_THREADS"); en = (e && !atoi(e)) ? 0 : 1; }
++    if (!en || now - s_ft_thr_last_t < 1.0) return;
++    s_ft_thr_last_t = now;
++    if (!s_ft_tf) {
++        char fn[1100]; snprintf(fn, sizeof fn, "%s.threads.csv", base); s_ft_tf = fopen(fn, "wb"); if (!s_ft_tf) { en = 0; return; }
++        setvbuf(s_ft_tf, NULL, _IOFBF, 1 << 16);
++        fprintf(s_ft_tf, "# image_base=0x%llX (start_addr - image_base = RVA, look up in the .map)\nwall_ms,t_ms,tid,start_addr,name,cpu_ms,kernel_ms\n", (unsigned long long)(uintptr_t)GetModuleHandleA(NULL));
++    }
++    static ft_NtQIT nq = NULL; static ft_GetTD gtd = NULL; static int init = 0;
++    if (!init) { init = 1; HMODULE nt = GetModuleHandleA("ntdll.dll"), k = GetModuleHandleA("kernel32.dll");
++        if (nt) nq = (ft_NtQIT)GetProcAddress(nt, "NtQueryInformationThread"); if (k) gtd = (ft_GetTD)GetProcAddress(k, "GetThreadDescription"); }
++    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0); if (snap == INVALID_HANDLE_VALUE) return;
++    THREADENTRY32 te; te.dwSize = sizeof te; DWORD pid = GetCurrentProcessId(); double wall = ft_wall_ms();
++    if (Thread32First(snap, &te)) do {
++        if (te.th32OwnerProcessID != pid) continue;
++        HANDLE h = OpenThread(THREAD_QUERY_INFORMATION, FALSE, te.th32ThreadID); if (!h) h = OpenThread(THREAD_QUERY_LIMITED_INFORMATION, FALSE, te.th32ThreadID); if (!h) continue;
++        FILETIME c, e, k, u; if (GetThreadTimes(h, &c, &e, &k, &u)) {
++            unsigned long long ku = (((unsigned long long)k.dwHighDateTime << 32) | k.dwLowDateTime), uu = (((unsigned long long)u.dwHighDateTime << 32) | u.dwLowDateTime);
++            unsigned long long tot = ku + uu; int ix = -1;
++            for (int i = 0; i < s_ft_tn; i++) if (s_ft_tid[i] == te.th32ThreadID) { ix = i; break; }
++            unsigned long long dcpu = 0, dker = 0;
++            if (ix >= 0) { dcpu = tot - s_ft_tcpu[ix]; dker = ku - s_ft_tker[ix]; }
++            else if (s_ft_tn < 1024) { ix = s_ft_tn++; s_ft_tid[ix] = te.th32ThreadID; }
++            if (ix >= 0) { s_ft_tcpu[ix] = tot; s_ft_tker[ix] = ku; }
++            if (dcpu >= 5000ull) {   /* >= 0.5 ms in the last second */
++                ULONG_PTR sa = 0; if (nq) nq(h, 9 /*ThreadQuerySetWin32StartAddress*/, &sa, sizeof sa, NULL);
++                char nm[64] = ""; PWSTR w = NULL;
++                if (gtd && SUCCEEDED(gtd(h, &w)) && w) { WideCharToMultiByte(CP_UTF8, 0, w, -1, nm, sizeof nm - 1, NULL, NULL); LocalFree(w); }
++                for (char* q = nm; *q; q++) if (*q == ',') *q = ';';
++                fprintf(s_ft_tf, "%.0f,%.0f,%lu,0x%llX,%s,%.2f,%.2f\n", wall, t_ms, (unsigned long)te.th32ThreadID, (unsigned long long)sa, nm, dcpu / 10000.0, dker / 10000.0);
++            } }
++        CloseHandle(h);
++    } while (Thread32Next(snap, &te));
++    CloseHandle(snap); fflush(s_ft_tf);
++}
++static void ft_fence_add(double d)
++{
++    if (!ft_on()) return;
++    ft_fence += d;
++    if (d * 1000.0 > 8.0) { char w[24]; ft_wall_str(w, sizeof w);
++        fprintf(stderr, "[sf-ft] %s fence_wait %.1f ms (single wait)%c", w, d * 1000.0, 10); }
++}
++/* One row per real present. now = QPC seconds right after Present returned; pres = Present() duration in s. */
++static void ft_present_row(double now, double pres)
++{
++    if (!ft_on()) return;
++    if (!s_ft_f) {
++        const char* fp = getenv("FRAMELOG_FILE"); if (!fp || !*fp) fp = "frametime1810.csv";
++        snprintf(s_ft_base, sizeof s_ft_base, "%s", fp);
++        s_ft_f = fopen(fp, "wb");
++        if (!s_ft_f) { fprintf(stderr, "[sf-ft] cannot open %s%c", fp, 10); return; }
++        setvbuf(s_ft_f, NULL, _IOFBF, 1 << 16);
++        char w[24]; ft_wall_str(w, sizeof w);
++        fprintf(s_ft_f, "# sf-ft1810 start wall=%s file=%s (t_ms = since first present, dt_ms = present-to-present)\n", w, fp);
++        fprintf(s_ft_f, "n,wall_ms,t_ms,dt_ms,batches,flush,draws,vp_verts,rf_ms,fence_ms,present_ms,vs_ms,vs_miss,fp_ms,fp_miss,tex_ms,vtx_ms,pre_ms,srv_ms,pso_ms,rec_ms,pso_calls,pso_miss,ntex,nverts,other_ms,draw_ms\n");
++        s_ft_t0 = now; s_ft_prev_p = now;
++        fprintf(stderr, "[sf-ft] per-frame log on: %s%c", fp, 10);
++        ft_wrap_t0 = now; ft_rf_acc = 0; ft_fence = ft_vs = ft_fp = 0; ft_vs_miss = ft_fp_miss = 0; ft_batches = ft_flush = 0; ft_draws = ft_vpverts = 0;
++        return;
++    }
++    double dt = (now - s_ft_prev_p) * 1000.0;
++    double rf = (ft_rf_acc + (now - ft_wrap_t0)) * 1000.0;
++    /* PERF totals = flushed monotonic + current (reset-by-print safe) */
++    double tex = ft_c_tex + s_perf_tex, vtx = ft_c_vtx + s_perf_vtx, pre = ft_c_pre + s_perf_pre, srv = ft_c_srv + s_perf_srv,
++           pso = ft_c_pso + s_perf_pso, gpu = ft_c_gpu + s_perf_gpu;
++    unsigned long long pc = ft_c_psocalls + (unsigned)s_perf_pso_calls, pm = ft_c_psomiss + (unsigned)s_perf_pso_miss,
++           nt = ft_c_ntex + (unsigned)s_perf_ntex, nv = ft_c_nverts + s_perf_nverts;
++    double d_vtx = (vtx - s_ft_l_vtx) * 1000.0;
++    double other = dt - rf - ft_vs * 1000.0 - d_vtx;   /* fp/PSO time is already inside rf */
++    s_ft_n++;
++    fprintf(s_ft_f, "%llu,%.0f,%.3f,%.3f,%u,%u,%llu,%llu,%.3f,%.3f,%.3f,%.3f,%u,%.3f,%u,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%llu,%llu,%llu,%llu,%.3f,%.3f\n",
++            s_ft_n, ft_wall_ms(), (now - s_ft_t0) * 1000.0, dt, ft_batches, ft_flush, ft_draws, ft_vpverts, rf, ft_fence * 1000.0, pres * 1000.0,
++            ft_vs * 1000.0, ft_vs_miss, ft_fp * 1000.0, ft_fp_miss,
++            (tex - s_ft_l_tex) * 1000.0, d_vtx, (pre - s_ft_l_pre) * 1000.0, (srv - s_ft_l_srv) * 1000.0, (pso - s_ft_l_pso) * 1000.0,
++            (gpu - s_ft_l_gpu) * 1000.0, pc - s_ft_l_pc, pm - s_ft_l_pm, nt - s_ft_l_nt, nv - s_ft_l_nv, other, ft_draw * 1000.0);
++    if ((s_ft_n & 63) == 0) fflush(s_ft_f);
++    if (dt > 50.0) {
++        static double thr = -1; if (thr < 0) { const char* e = getenv("FRAMELOG_SLOW_MS"); thr = e ? atof(e) : 50.0; }
++        if (dt >= thr && s_ft_slowlog++ < 5000) { char w[24]; ft_wall_str(w, sizeof w);
++            fprintf(stderr, "[sf-ft] %s SLOW frame n=%llu t=%.0fms dt=%.1f rf=%.1f fence=%.1f vs=%.1f(%u) fp=%.1f(%u) vtx=%.1f other=%.1f batches=%u flush=%u draws=%llu verts=%llu%c",
++                    w, s_ft_n, (now - s_ft_t0) * 1000.0, dt, rf, ft_fence * 1000.0, ft_vs * 1000.0, ft_vs_miss, ft_fp * 1000.0, ft_fp_miss, d_vtx, other,
++                    ft_batches, ft_flush, ft_draws, ft_vpverts, 10); }
++    }
++    s_ft_prev_p = now;
++    s_ft_l_tex = tex; s_ft_l_vtx = vtx; s_ft_l_pre = pre; s_ft_l_srv = srv; s_ft_l_pso = pso; s_ft_l_gpu = gpu;
++    s_ft_l_pc = pc; s_ft_l_pm = pm; s_ft_l_nt = nt; s_ft_l_nv = nv;
++    ft_rf_acc = 0.0; ft_wrap_t0 = now;   /* the part of this render_frame after Present belongs to the next frame */
++    ft_fence = ft_vs = ft_fp = 0.0; ft_vs_miss = ft_fp_miss = 0; ft_batches = ft_flush = 0; ft_draws = ft_vpverts = 0; ft_draw = 0.0;
++    ft_thread_sample(now, (now - s_ft_t0) * 1000.0, s_ft_base);   /* [sf-ft1810] ~1 ms once per second */
++}
+ /* [sf-pace1801] FPS_CAP and LOG-ONLY pacing counters.
+  * FPS_CAP=<f>: at most f presents per second, on an even grid (high-resolution waitable timer).
+  * Default 60; FPS_CAP=0 turns it off; any value is accepted. The game only presents on its own flips,
+@@ -1957,7 +2219,7 @@
+          * live device a STUCK line says what is being waited for. */
+         { double _t0 = perf_now();
+           fence_wait_alive("wait_for_gpu", s_d3d.fence_values[fi]);
+-          s_pace_fence_wait_s += perf_now() - _t0; }   /* [sf-pace1801] log-only */
++          { double _fd = perf_now() - _t0; s_pace_fence_wait_s += _fd; ft_fence_add(_fd); } }   /* [sf-pace1801] log-only; [sf-ft1810] */
+     }
+     s_ring_inflight = 0;   /* [sf-ring1802] the GPU is idle here */
+ }
+@@ -2000,7 +2262,7 @@
+         /* This frame's allocator and rings are reset next: wait while the device is alive (see wait_for_gpu). */
+         { double _t0 = perf_now();
+           fence_wait_alive("move_to_next_frame", s_d3d.fence_values[s_d3d.frame_index]);
+-          s_pace_fence_wait_s += perf_now() - _t0; }   /* [sf-pace1801] log-only */
++          { double _fd = perf_now() - _t0; s_pace_fence_wait_s += _fd; ft_fence_add(_fd); } }   /* [sf-pace1801] log-only; [sf-ft1810] */
+     }
+ 
+     s_d3d.fence_values[s_d3d.frame_index] = current_fence + 1;
+@@ -2471,7 +2733,16 @@
+     return st->transform_branch_bits & rsx_vp_branch_bits_mask(vuc, vlen);
+ }
+ 
+-static int vp_get_vs(const rsx_state* st)
++static int vp_get_vs_impl(const rsx_state* st);
++static int vp_get_vs(const rsx_state* st)   /* [sf-ft1810] timing wrapper */
++{
++    if (!ft_on()) return vp_get_vs_impl(st);
++    double t0 = perf_now(); int r = vp_get_vs_impl(st); double d = perf_now() - t0;
++    ft_vs += d; if (d > 0.001) { ft_vs_miss++; if (d > 0.003) { char w[24]; ft_wall_str(w, sizeof w);
++        fprintf(stderr, "[sf-ft] %s vp_get_vs (vertex shader compile) %.1f ms%c", w, d * 1000.0, 10); } }
++    return r;
++}
++static int vp_get_vs_impl(const rsx_state* st)
+ {
+     extern int rsx_vp_decompile(const uint8_t*, u32, char*, u32);
+     if (!st || st->vp_ucode_bytes < 16) return -1;
+@@ -3110,7 +3381,24 @@
+     return wrapped;
+ }
+ 
++static ID3D12PipelineState* vp_get_fp_pso_impl(int vs_idx, u32 fp_addr, u32 blend, int nrt,
++                                          DXGI_FORMAT rtfmt, u32 ctrl, u32 cmask, u32 cull,
++                                          u32 cube_mask, u32 unnorm_mask, const u32 unnorm_dim[16][3], u64 zs,
++                                          u32 shadow_mask, const rsx_fp_shadow_desc shadow[16]);
+ static ID3D12PipelineState* vp_get_fp_pso(int vs_idx, u32 fp_addr, u32 blend, int nrt,
++                                          DXGI_FORMAT rtfmt, u32 ctrl, u32 cmask, u32 cull,
++                                          u32 cube_mask, u32 unnorm_mask, const u32 unnorm_dim[16][3], u64 zs,
++                                          u32 shadow_mask, const rsx_fp_shadow_desc shadow[16])   /* [sf-ft1810] timing wrapper */
++{
++    if (!ft_on()) return vp_get_fp_pso_impl(vs_idx, fp_addr, blend, nrt, rtfmt, ctrl, cmask, cull, cube_mask, unnorm_mask, unnorm_dim, zs, shadow_mask, shadow);
++    double t0 = perf_now();
++    ID3D12PipelineState* r = vp_get_fp_pso_impl(vs_idx, fp_addr, blend, nrt, rtfmt, ctrl, cmask, cull, cube_mask, unnorm_mask, unnorm_dim, zs, shadow_mask, shadow);
++    double d = perf_now() - t0;
++    ft_fp += d; if (d > 0.001) { ft_fp_miss++; if (d > 0.003) { char w[24]; ft_wall_str(w, sizeof w);
++        fprintf(stderr, "[sf-ft] %s vp_get_fp_pso (pixel shader/PSO compile) %.1f ms fp=0x%08X%c", w, d * 1000.0, fp_addr, 10); } }
++    return r;
++}
++static ID3D12PipelineState* vp_get_fp_pso_impl(int vs_idx, u32 fp_addr, u32 blend, int nrt,
+                                           DXGI_FORMAT rtfmt, u32 ctrl, u32 cmask, u32 cull,
+                                           u32 cube_mask, u32 unnorm_mask, const u32 unnorm_dim[16][3], u64 zs,
+                                           u32 shadow_mask, const rsx_fp_shadow_desc shadow[16])
+@@ -5949,7 +6237,25 @@
+ }
+ /* ======================================================================== [sf-fix1797] end */
+ 
+-static void render_frame(void)
++static void render_frame_impl(void);
++static int s_sf_flushing;   /* [sf-ft1810] forward declaration (defined with the flush code, or by 1802's forward decl) */
++static int s_sf_flushing_ft_get(void) { return s_sf_flushing; }
++static void render_frame(void)   /* [sf-ft1810] timing wrapper */
++{
++    if (!ft_on()) { render_frame_impl(); return; }
++    ft_batches++; if (s_sf_flushing_ft_get()) ft_flush++;
++    ft_draws += s_d3d.draw_count; ft_vpverts += s_d3d.vp_vb_offset / (16u * 16u);
++    double t0 = perf_now(); if (ft_wrap_t0 <= 0.0) ft_wrap_t0 = t0; double save_t0 = ft_wrap_t0; (void)save_t0;
++    /* time between the last present and now is NOT render_frame time: only count from t0, except the post-present
++     * remainder handled in ft_present_row (ft_wrap_t0 is reset there to the Present time). */
++    ft_wrap_t0 = t0;
++    render_frame_impl();
++    double t1 = perf_now();
++    ft_rf_acc += t1 - ft_wrap_t0;
++    if (ft_in_draw) ft_draw_nested += t1 - t0;
++    ft_wrap_t0 = t1;
++}
++static void render_frame_impl(void)
+ {
+     double _rf0 = perf_on() ? perf_now() : 0.0;
+     u32 fi = s_d3d.frame_index;
+@@ -7196,6 +7502,7 @@
+                     s_perf_pso, 100.0 * s_perf_pso / fr,
+                     s_perf_pso_calls, s_perf_pso_miss, s_perf_pso_hashbytes / 1024,
+                     fr - s_perf_rf, 100.0 * (fr - s_perf_rf) / fr, 10);
++            ft_perf_flush();   /* [sf-ft1810] */
+             s_perf_frame = 0.0; s_perf_tex = 0.0; s_perf_vtx = 0.0; s_perf_rf = 0.0;
+             s_perf_gpu = 0.0; s_perf_pre = 0.0; s_perf_srv = 0.0; s_perf_pso = 0.0;
+             s_perf_pso_calls = 0; s_perf_pso_miss = 0; s_perf_pso_hashbytes = 0;
+@@ -7568,6 +7875,7 @@
+               if (iv > s_pace_max_iv) s_pace_max_iv = iv;
+           } else s_pace_win_t0 = _p1;
+           s_pace_last_present = _p1;
++          ft_present_row(_p1, _p1 - _p0);   /* [sf-ft1810] one row per real present */
+           if (s_pace_n >= 300) {
+               static int logoff = -1; if (logoff < 0) logoff = getenv("PACE_LOG_OFF") ? 1 : 0;
+               double dt = _p1 - s_pace_win_t0;
+@@ -7828,8 +8136,8 @@
+ static int sf1810_on(void)
+ {
+     static int v = -1;
+-    if (v < 0) { const char* e = getenv("SF_ATTR1_SCOPED"); v = (e && *e && *e != '0') ? 1 : 0;
+-                 if (v) fprintf(stderr, "[sf1810] SF_ATTR1_SCOPED=1: scoped attribute-1 weight rule active%c", 10); }
++    if (v < 0) { const char* e = getenv("SF_SHADOW1814_OFF"); v = (e && *e && *e != '0') ? 0 : 1;
++                 fprintf(stderr, "[sf-1814] scoped attribute-1 shadow rule %s%c", v ? "ON (SF_SHADOW1814_OFF=1 disables)" : "OFF (SF_SHADOW1814_OFF)", 10); }
+     return v;
+ }
+ static int sf1810_vp_skin(const rsx_state* st)
+@@ -8258,7 +8566,7 @@
+     double t0 = perf_now();
+     s_d3d.fence->lpVtbl->SetEventOnCompletion(s_d3d.fence, s_ring_inflight, s_d3d.fence_event);
+     fence_wait_alive("sf_ring_legacy_guard", s_ring_inflight);
+-    s_ring_legacy_wait_s += perf_now() - t0;
++    s_ring_legacy_wait_s += perf_now() - t0; ft_fence_add(perf_now() - t0);   /* [sf-ft1810] */
+     s_ring_legacy_waits++;
+     s_ring_inflight = 0;
+ }
+@@ -8418,7 +8726,7 @@
+             rsx_vtx_pos_dbg(state, out16[0].v, n);
+         }
+     }
+-    if (sf1810_apply(state)) out16[1].v[0] = 1.0f;   /* [sf-1810scoped] default OFF */
++    if (sf1810_apply(state)) out16[1].v[0] = 1.0f;   /* [sf-1814] scoped attr1 shadow rule, SF_SHADOW1814_OFF=1 disables */
+ }
+ 
+ /* Per-draw vertex cache for the paths that expand one guest vertex into
+@@ -9254,7 +9562,15 @@
+     s_present_this_frame = keep_present;
+     busy = 0;
+ }
+-static void d3d12_draw_arrays(void* ud, u32 primitive, u32 first, u32 count)
++static void d3d12_draw_arrays_impl(void* ud, u32 primitive, u32 first, u32 count);
++static void d3d12_draw_arrays(void* ud, u32 primitive, u32 first, u32 count)   /* [sf-ft1810] timing wrapper */
++{
++    if (!ft_on()) { d3d12_draw_arrays_impl(ud, primitive, first, count); return; }
++    double t0 = perf_now(), n0 = ft_draw_nested; ft_in_draw++;
++    d3d12_draw_arrays_impl(ud, primitive, first, count);
++    ft_in_draw--; ft_draw += (perf_now() - t0) - (ft_draw_nested - n0);
++}
++static void d3d12_draw_arrays_impl(void* ud, u32 primitive, u32 first, u32 count)
+ {
+     /* RSX_LIVE_FEED_DBG=1: pair with the [feed] method counts so "the FIFO
+      * carries no draw batches" can be checked against "the backend is told
+@@ -9548,7 +9864,15 @@
+     }
+ }
+ 
+-static void d3d12_draw_indexed(void* ud, u32 primitive, u32 first, u32 count)
++static void d3d12_draw_indexed_impl(void* ud, u32 primitive, u32 first, u32 count);
++static void d3d12_draw_indexed(void* ud, u32 primitive, u32 first, u32 count)   /* [sf-ft1810] timing wrapper */
++{
++    if (!ft_on()) { d3d12_draw_indexed_impl(ud, primitive, first, count); return; }
++    double t0 = perf_now(), n0 = ft_draw_nested; ft_in_draw++;
++    d3d12_draw_indexed_impl(ud, primitive, first, count);
++    ft_in_draw--; ft_draw += (perf_now() - t0) - (ft_draw_nested - n0);
++}
++static void d3d12_draw_indexed_impl(void* ud, u32 primitive, u32 first, u32 count)
+ {
+     /* RSX_LIVE_FEED_DBG=1: pair with the [feed] method counts so "the FIFO
+      * carries no draw batches" can be checked against "the backend is told

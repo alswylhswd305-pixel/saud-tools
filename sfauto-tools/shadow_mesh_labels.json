@@ -1,0 +1,62 @@
+{
+  "307056e655de0ec87f446f126742f62097ba29a6c2e2b392f8820dcc047ec256": {
+    "label": "well roof",
+    "capture": "shadow_1807trace_20261128-132744_frame9676.rdc",
+    "color_event": 18583,
+    "shadow_event": 12965
+  },
+  "ea4fa9137e537b3387b00c2b24891f920ddd7b88f2971c3f91894ce9ed0295b1": {
+    "label": "well post",
+    "capture": "shadow_1807trace_20261128-132744_frame9676.rdc",
+    "color_event": 18511,
+    "shadow_event": 12893
+  },
+  "d3f34e639d657cd32d906ef86331e4e00d66b26693cff231bfd99ca643e1100d": {
+    "label": "well base",
+    "capture": "shadow_1807trace_20261128-132744_frame9676.rdc",
+    "color_event": 18607,
+    "shadow_event": 12989
+  },
+  "396bdb6d9b1630d338b29673797101f3c42e47ba94ea4592b287a154d244cbf3": {
+    "label": "pail",
+    "capture": "shadow_1807trace_20261128-132744_frame9676.rdc",
+    "color_event": 18479,
+    "shadow_event": 12861
+  },
+  "c66637ad2db6d58b911b7b17062792f2ab97ac7259defdb56ad9ede2e98529cf": {
+    "label": "foreground fence",
+    "capture": "shadow_1807trace_20261128-132744_frame9676.rdc",
+    "color_event": 18271,
+    "shadow_event": 12629
+  },
+  "44824c2494923cb03cd1c1aad95c72111c1b793810f9434e3abcb98229b22628": {
+    "label": "player",
+    "capture": "shadow_1807trace_20261128-132744_frame9676.rdc",
+    "color_event": 35300,
+    "shadow_event": 16837
+  },
+  "f1333766862e5cdf93b5c77dbc7aa61313a12b01f498af5163074b8adac9d631": {
+    "label": "left house wall",
+    "capture": "shadow_1807trace_20261128-132744_frame9676.rdc",
+    "color_event": 32127,
+    "shadow_event": 14301
+  },
+  "a905eac60f67cf270c207dac337f4e5c06046883920347078a6b8c168a0af14f": {
+    "label": "left roof",
+    "capture": "shadow_1807trace_20261128-132744_frame9676.rdc",
+    "color_event": 31479,
+    "shadow_event": 13653
+  },
+  "33647d5ddda9a679a4ff1a67d6bcfe74680f958460bf83c008faf744873071f9": {
+    "label": "gate roof",
+    "capture": "shadow_1807trace_20261128-132744_frame9676.rdc",
+    "color_event": 32255,
+    "shadow_event": 14429
+  },
+  "2fffb59bdfd683bb63a9fad832abe6fa1b8f395d3f738d916a9ad8018a48e554": {
+    "label": "right building",
+    "capture": "shadow_1807trace_20261128-132744_frame9676.rdc",
+    "color_event": 18823,
+    "shadow_event": 13205
+  }
+}

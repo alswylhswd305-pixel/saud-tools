@@ -1,0 +1,12 @@
+--- a/ppu_fs.cpp
++++ b/ppu_fs.cpp
+@@ -1257,3 +1257,9 @@
+     ps3_hle_register_ctx(0x4CEF342Eu, "cellFsAioWrite",  cellFsAioWrite);
+     ps3_hle_register_ctx(0x7F13FC8Cu, "cellFsAioCancel", cellFsAioCancel);
+ }
++
++/* [sf-1807trace] exports for the env-gated tracer in ppu_hle.cpp (no behaviour change). */
++extern "C" void sf1807_fs_translate(const char* g, char* out, size_t cap) { host_path(out, cap, g); }
++extern "C" void sf1807_guest_str(char* d, uint32_t a, size_t cap) { guest_strcpy(d, a, cap); }
++extern "C" uint32_t sf1807_be32(uint32_t a) { return guest_be32(a); }
++extern "C" uint64_t sf1807_be64(uint32_t a) { return guest_be64(a); }

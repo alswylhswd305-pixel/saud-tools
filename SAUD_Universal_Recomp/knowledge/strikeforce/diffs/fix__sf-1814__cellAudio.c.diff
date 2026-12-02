@@ -1,0 +1,65 @@
+--- a/cellAudio.c
++++ b/cellAudio.c
+@@ -240,6 +240,10 @@
+ static IAudioRenderClient*  s_wasapi_render = NULL;
+ static HANDLE               s_wasapi_event  = NULL;
+ static UINT32               s_wasapi_buf_frames = 0;
++/* [sf-1814] device queue cap: the PS3 has no queue behind the 8-block port ring; keep ~16 ms here, not 60.
++ * SF_AUDIOLAT1814_OFF=1: old 60 ms buffer filled to the top. SF_AUDIO_TARGET_MS overrides the cap (8..60). */
++static UINT32               s_sf1814_cap = 0;
++static int sf1814_lat_on(void) { static int v = -1; if (v < 0) { const char* e = getenv("SF_AUDIOLAT1814_OFF"); v = !(e && *e && *e != '0'); } return v; }
+ 
+ static int audio_backend_init(void)
+ {
+@@ -289,7 +293,7 @@
+      * dry whenever the mixing thread lost the CPU for a moment -- with every
+      * core busy running SPU/PPU code that was often, and each time is an
+      * audible stutter (Bink cutscenes most of all). */
+-    REFERENCE_TIME buf_duration = 600000; /* 60 ms in 100 ns units */
++    REFERENCE_TIME buf_duration = sf1814_lat_on() ? 200000 : 600000; /* [sf-1814] 20 ms (old 60 ms) in 100 ns units */
+     { const char* e = getenv("PS3_AUDIO_BUF_MS"); const int ms = e ? atoi(e) : 0;
+       if (ms >= 10 && ms <= 500) buf_duration = (REFERENCE_TIME)ms * 10000; }
+     s_wasapi_event = CreateEventW(NULL, FALSE, FALSE, NULL);
+@@ -332,6 +336,14 @@
+     }
+ 
+     s_wasapi_client->lpVtbl->GetBufferSize(s_wasapi_client, &s_wasapi_buf_frames);
++    { REFERENCE_TIME per_def = 0, per_min = 0; s_wasapi_client->lpVtbl->GetDevicePeriod(s_wasapi_client, &per_def, &per_min);
++      UINT32 cap = s_wasapi_buf_frames;
++      if (sf1814_lat_on()) { const char* e = getenv("SF_AUDIO_TARGET_MS"); int ms = e ? atoi(e) : 16; if (ms < 8 || ms > 60) ms = 16;
++          UINT32 want = (UINT32)ms * 48u; const UINT32 per = (UINT32)(per_def * 48 / 10000);
++          if (want < per + 256u) want = per + 256u;   /* one device period plus one block */
++          if (want < cap) cap = want; }
++      s_sf1814_cap = cap;
++      fprintf(stderr, "[sf-1814] audio device buffer %u frames, period %.2f ms, queue cap %u frames (%.1f ms)%s%c", s_wasapi_buf_frames, per_def / 10000.0, cap, cap / 48.0, sf1814_lat_on() ? "" : " (SF_AUDIOLAT1814_OFF)", 10); }
+ 
+     hr = s_wasapi_client->lpVtbl->GetService(
+         s_wasapi_client, &IID_IAudioRenderClient, (void**)&s_wasapi_render);
+@@ -407,7 +419,8 @@
+             fprintf(stderr, "[cellAudio] GetCurrentPadding failed 0x%08lX -- clock pacing%c", (unsigned long)hr, 10);
+         return -1;
+     }
+-    return (int)(s_wasapi_buf_frames - padding);
++    { const UINT32 cap = s_sf1814_cap ? s_sf1814_cap : s_wasapi_buf_frames;   /* [sf-1814] */
++      return padding >= cap ? 0 : (int)(cap - padding); }
+ }
+ 
+ /* Block until the device has consumed some of its buffer. */
+@@ -886,7 +899,7 @@
+             int room = audio_backend_room();
+             const int nearly_empty = room >= 0
+ #if AUDIO_BACKEND_WASAPI
+-                && (UINT32)room + CELL_AUDIO_BLOCK_SAMPLES / 2 >= s_wasapi_buf_frames
++                && (UINT32)room + CELL_AUDIO_BLOCK_SAMPLES / 2 >= (s_sf1814_cap ? s_sf1814_cap : s_wasapi_buf_frames)
+ #endif
+                 ;
+             if (nearly_empty && blocks > 64) {          /* device clock faster than QPC: take this block now */
+@@ -919,7 +932,7 @@
+         /* Device queue under half a block: it is about to play silence (an
+          * audible click/stutter). AUDIO_RATE reports how often. */
+         if (room >= 0 && blocks > 64 &&
+-            (UINT32)room + CELL_AUDIO_BLOCK_SAMPLES / 2 >= s_wasapi_buf_frames) g_audio_underruns++;
++            (UINT32)room + CELL_AUDIO_BLOCK_SAMPLES / 2 >= (s_sf1814_cap ? s_sf1814_cap : s_wasapi_buf_frames)) g_audio_underruns++;
+ #endif
+         if (room < 0) {
+             LARGE_INTEGER now; QueryPerformanceCounter(&now);

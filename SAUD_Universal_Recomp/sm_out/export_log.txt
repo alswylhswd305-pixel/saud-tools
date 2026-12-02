@@ -1,0 +1,11 @@
+LoadCapture issued
+replay ready
+depth textures 1024: [('ResourceId::29283', 'D24S8_TYPELESS')]
+draw count 1706
+shadow draws 697 first eid 12629 last eid 18197
+depth min/max 0.5969518423080444 1.0
+saved depth png
+last draw outputs ['ResourceId::282']
+saved color ResourceId::285
+saved color ResourceId::29284
+DONE

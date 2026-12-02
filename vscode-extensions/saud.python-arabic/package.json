@@ -1,0 +1,101 @@
+{
+	"name": "python-arabic",
+	"displayName": "رشيد — Python بالعربي",
+	"description": "شرح مصطلحات Python بالعربية ونطقها، مع شرح الكود عبر LM Studio المحلي عند تفعيله.",
+	"version": "1.6.1",
+	"publisher": "saud",
+	"license": "MIT",
+	"icon": "media/icon.png",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"extensionKind": [
+		"ui"
+	],
+	"categories": [
+		"Education",
+		"Programming Languages"
+	],
+	"keywords": [
+		"Python",
+		"Arabic",
+		"تعلم البرمجة",
+		"LM Studio"
+	],
+	"activationEvents": [
+		"onLanguage:python",
+		"onCommand:pyArabic.pronounce",
+		"onCommand:pyArabic.explain",
+		"onCommand:pyArabic.explainAI"
+	],
+	"main": "./extension.js",
+	"contributes": {
+		"commands": [
+			{
+				"command": "pyArabic.pronounce",
+				"title": "رشيد: انطق الكلمة",
+				"category": "رشيد"
+			},
+			{
+				"command": "pyArabic.explain",
+				"title": "رشيد: اشرح الكلمة",
+				"category": "رشيد"
+			},
+			{
+				"command": "pyArabic.explainAI",
+				"title": "رشيد: اشرحها لي كإنسان (الذكاء المحلي)",
+				"category": "رشيد"
+			}
+		],
+		"menus": {
+			"editor/context": [
+				{
+					"command": "pyArabic.pronounce",
+					"when": "editorLangId == python",
+					"group": "navigation@0"
+				},
+				{
+					"command": "pyArabic.explain",
+					"when": "editorLangId == python",
+					"group": "navigation@1"
+				},
+				{
+					"command": "pyArabic.explainAI",
+					"when": "editorLangId == python",
+					"group": "navigation@2"
+				}
+			]
+		},
+		"configuration": {
+			"title": "رشيد",
+			"properties": {
+				"rasheed.lmStudioUrl": {
+					"type": "string",
+					"default": "http://127.0.0.1:1234/v1",
+					"description": "عنوان خادم LM Studio المحلي المتوافق مع OpenAI. يرسل أمر شرح الكود التحديد وسياقه إلى هذا العنوان فقط."
+				},
+				"rasheed.model": {
+					"type": "string",
+					"default": "",
+					"description": "معرّف موديل المحادثة في LM Studio. اتركه فارغاً لاختيار أول موديل متاح."
+				},
+				"rasheed.speechRate": {
+					"type": "number",
+					"default": -2,
+					"minimum": -10,
+					"maximum": 10,
+					"description": "سرعة النطق: -10 أبطأ، و10 أسرع. تعتمد الأصوات على النظام وVS Code."
+				}
+			}
+		}
+	},
+	"extensionPack": [
+		"ms-python.python",
+		"streetsidesoftware.code-spell-checker"
+	],
+	"__metadata": {
+		"installedTimestamp": 1790456297052,
+		"targetPlatform": "undefined",
+		"size": 64940
+	}
+}

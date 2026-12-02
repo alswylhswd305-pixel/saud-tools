@@ -1,0 +1,20 @@
+{
+ "file": {
+  "count": 1,
+  "examples": [
+   {
+    "detail": "write demo_hello.txt with content S10 is alive",
+    "ts": "2026-09-21 23:39:08"
+   }
+  ]
+ },
+ "code": {
+  "count": 1,
+  "examples": [
+   {
+    "detail": "run python print('sandbox ok:', 6*7)",
+    "ts": "2026-09-21 23:39:09"
+   }
+  ]
+ }
+}

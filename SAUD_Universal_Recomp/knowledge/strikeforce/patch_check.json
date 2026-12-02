@@ -1,0 +1,228 @@
+{
+ "fixN10_vmask:vmask": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN11_vbdiag:vbdiag": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN12_mtcprobe:mtcprobe": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN13_flipcatch:flipcatch": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN15_gputime:gputime": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN16_maxdraws:maxdraws": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN19_spuentry:smclog": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN20_d3ddbg:iqsummary": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN21_sdl3pad:sdl3pad": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN22_rscale:rscale": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN23_fpbuf:fpbuf": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN24_kbm:kbm": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN26_aniso:aniso": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN28_texrep:texrep": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN29_inputswitch:inputswitch": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN30_osk:osk_host": {
+  "detail": "reproduces the built source byte for byte; NOT idempotent (second run changes the file again)",
+  "idempotent": false,
+  "result": "PASS"
+ },
+ "fixN30_osk:osk_lifecycle": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN30_osk:osk_override": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN30_osk:osk_pad": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN32_atomicsave:atomicsave": {
+  "detail": "output differs from the built source",
+  "idempotent": true,
+  "result": "FAIL"
+ },
+ "fixN34_bindings:bindings": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN36_options:options": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN36_options:options_pad": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN37_nativeres:nativeres": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN38_shot:shot": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN39_input:input_backend": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN39_input:input_pad": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN40_mips:mips": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN41_polish:aa_title": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN42_controls:controls_backend": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN42_controls:controls_pad": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN43_display:display": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN44_quality:quality": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN45_pcmips:pcmips": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN46_modern:modern_backend": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN46_modern:modern_pad": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN47_padmap:padmap_backend": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN47_padmap:padmap_pad": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN48_settings:settings_backend": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN49_interp:interp_diag": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN4_spuimg:main_n4": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN50_interp:interp": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN51_display_hdr_exit:display_hdr_exit": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN52_live_rscale:live_rscale": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN53_menu_redesign:menu_redesign": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN5_draw:wcfix": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN6_mtdraw:mtvtx": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN7_mtc:mtc": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN8_srv:srvdedup": {
+  "detail": "input of the original run is unknown or gone (legacy in-place edit)",
+  "result": "NO-INPUT"
+ },
+ "fixN9_cb:cbrange": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ },
+ "fixN9b_cb:cbrange": {
+  "detail": "reproduces the built source byte for byte",
+  "idempotent": true,
+  "result": "PASS"
+ }
+}

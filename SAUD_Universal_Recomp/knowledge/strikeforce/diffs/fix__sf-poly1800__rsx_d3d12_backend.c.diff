@@ -1,0 +1,54 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -2478,10 +2478,31 @@
+  *   bit 0 depth test, 1 depth write, 2-4 depth func,
+  *   5 stencil test, 6-8 front func, 9-17 front fail/zfail/zpass,
+  *   18-20 back func, 21-29 back fail/zfail/zpass, 32-39 read mask, 40-47 write mask */
++/* [sf-poly1800] Guest polygon offset -> PSO depth bias. Distinct (factor, units) pairs go in a
++ * small table; zs_key bits 48-55 hold index+1 (0 = no offset), so the pair is part of the PSO key.
++ * POLY_OFFSET_OFF=1: old behaviour (no bias). POLY_UNITS_SCALE=<f>: scale applied to units
++ * (default 1: D24 UNORM r = 2^-24, the same unit as the guest value; VERIFY vs RPCS3). */
++static u32 s_sf_pb_tab[255][2];
++static int s_sf_pb_n = 0;
++static u64 sf_poly_key(void)
++{
++    extern volatile unsigned g_sf_poly_fill, g_sf_poly_factor, g_sf_poly_units;
++    static int off = -1; if (off < 0) off = getenv("POLY_OFFSET_OFF") ? 1 : 0;
++    if (off || !g_sf_poly_fill) return 0;
++    const u32 f = g_sf_poly_factor, u = g_sf_poly_units;
++    if (!(f & 0x7FFFFFFFu) && !(u & 0x7FFFFFFFu)) return 0;
++    for (int i = 0; i < s_sf_pb_n; i++)
++        if (s_sf_pb_tab[i][0] == f && s_sf_pb_tab[i][1] == u) return (u64)(i + 1) << 48;
++    if (s_sf_pb_n >= 255) return 0;
++    s_sf_pb_tab[s_sf_pb_n][0] = f; s_sf_pb_tab[s_sf_pb_n][1] = u; s_sf_pb_n++;
++    { float ff, uu; memcpy(&ff, &f, 4); memcpy(&uu, &u, 4);
++      fprintf(stderr, "[sf-poly1800] offset pair %d: factor %g units %g%c", s_sf_pb_n, (double)ff, (double)uu, 10); }
++    return (u64)s_sf_pb_n << 48;
++}
+ static u64 rsx_zs_key(const rsx_state* st)
+ {
+     if (!st) return 0;
+-    u64 k = 0;
++    u64 k = sf_poly_key();
+     if (st->depth_test_enable) {
+         k |= 1u;
+         if (st->depth_mask) k |= 2u;
+@@ -3135,6 +3156,18 @@
+         ds->BackFace.StencilDepthFailOp  = (D3D12_STENCIL_OP)(((zs >> 24) & 7u) + 1u);
+         ds->BackFace.StencilPassOp       = (D3D12_STENCIL_OP)(((zs >> 27) & 7u) + 1u);
+     }
++    { const u32 pi = (u32)((zs >> 48) & 0xFFu);   /* [sf-poly1800] guest polygon offset */
++      if (pi && pi <= (u32)s_sf_pb_n) {
++          static float scl = -1.0f;
++          if (scl < 0.0f) { const char* e = getenv("POLY_UNITS_SCALE"); scl = e ? (float)atof(e) : 1.0f; if (scl < 0.0f) scl = 1.0f; }
++          float ff, uu; memcpy(&ff, &s_sf_pb_tab[pi - 1][0], 4); memcpy(&uu, &s_sf_pb_tab[pi - 1][1], 4);
++          const double ub = (double)uu * (double)scl;
++          pd.RasterizerState.DepthBias = (INT)(ub > 2147483000.0 ? 2147483000.0 : ub < -2147483000.0 ? -2147483000.0 : ub);
++          pd.RasterizerState.SlopeScaledDepthBias = ff;
++          pd.RasterizerState.DepthBiasClamp = 0.0f;
++          { static int _n = 0; if (PS3_LOG_FIRST(_n, 8))
++              fprintf(stderr, "[sf-poly1800] PSO fp=0x%08X depth bias %d slope %g (pair %u)%c",
++                      fp_addr, pd.RasterizerState.DepthBias, (double)ff, pi, 10); } } }
+     /* DEPTH_OFF=1: drop the depth test for guest-FP draws, so submission order
+      * alone decides what is on top. Paired with DRAW_LAST_TEX this puts one
+      * object in front of everything and answers "is it merely occluded?" --

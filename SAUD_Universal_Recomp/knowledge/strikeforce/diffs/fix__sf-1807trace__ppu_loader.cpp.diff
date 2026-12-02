@@ -1,0 +1,47 @@
+--- a/ppu_loader.cpp
++++ b/ppu_loader.cpp
+@@ -3360,7 +3360,7 @@
+ 
+ /* The real lv2 syscall table (runtime/syscalls/lv2_register.c). */
+ extern "C" int lv2_try_syscall(ppu_context* ctx);
+-extern "C" int64_t sys_mmapper_allocate_address(ppu_context* ctx);
++extern "C" int64_t sys_mmapper_allocate_address(ppu_context* ctx);
+ extern "C" int64_t sys_memory_get_user_memory_size(ppu_context* ctx);
+ extern "C" int64_t sys_mmapper_search_map_address(uint32_t start, uint32_t size, uint32_t* out);
+ 
+@@ -3389,7 +3389,18 @@
+ /* GPIO device pin state (sys_gpio_set / sys_gpio_get). */
+ static uint64_t s_gpio_dev[8] = { 0 };
+ 
++/* [sf-1807trace] SF_FSTRACE: sys_fs syscalls 801..840 are logged by ppu_hle.cpp's tracer. Off => straight call. */
++extern "C" int sf1807_sc_on(void);
++extern "C" void sf1807_sc_begin(ppu_context* ctx, uint64_t num);
++extern "C" void sf1807_sc_end(ppu_context* ctx);
++extern "C" void lv2_syscall_impl(ppu_context* ctx);
+ extern "C" void lv2_syscall(ppu_context* ctx)
++{
++    const uint64_t n = ctx->gpr[11];
++    if (n >= 801 && n <= 840 && sf1807_sc_on()) { sf1807_sc_begin(ctx, n); lv2_syscall_impl(ctx); sf1807_sc_end(ctx); return; }
++    lv2_syscall_impl(ctx);
++}
++extern "C" void lv2_syscall_impl(ppu_context* ctx)
+ {
+     /* One-shot: PPU_GUARD_EA=<hex> arms the page guard on that address without
+      * waiting for a store watch to fire. Armed here because lv2_syscall runs
+@@ -3464,11 +3475,11 @@
+     switch (num) {
+     case 352: {   /* sys_memory_get_user_memory_size(sys_memory_info_t* info)
+                    * info = { u32 total_user_memory; u32 available_user_memory } */
+-        /* [sf-port] report what sys_memory.c tracks (213 MB total, available =
+-         * total - allocated). The fixed 192 MB 'available' made Strikeforce ask
+-         * for (192-6) MB after already holding 81 MB -> ENOMEM -> its main heap
+-         * stayed empty -> every operator new returned NULL. */
+-        ctx->gpr[3] = (uint64_t)sys_memory_get_user_memory_size(ctx);
++        /* [sf-port] report what sys_memory.c tracks (213 MB total, available =
++         * total - allocated). The fixed 192 MB 'available' made Strikeforce ask
++         * for (192-6) MB after already holding 81 MB -> ENOMEM -> its main heap
++         * stayed empty -> every operator new returned NULL. */
++        ctx->gpr[3] = (uint64_t)sys_memory_get_user_memory_size(ctx);
+         return;
+     }
+     case 330: {   /* sys_mmapper_allocate_address(u64 size, u64 flags,

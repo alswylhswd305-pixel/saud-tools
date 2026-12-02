@@ -1,0 +1,499 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -165,6 +165,9 @@
+      * indices into vp_ib, relative to the vertex at vb_byte_offset. */
+     int   indexed;
+     u32   ib_first, index_count;
++    /* [sf-fix1797] is_clear == 2: an in-order GPU copy (NV3089 1:1 blit out of the display
++     * surface) into the off_rt at rt_off. Read only for such records (memset on creation). */
++    u32   cp_sx, cp_sy, cp_dx, cp_dy, cp_w, cp_h;
+ } D3D12DrawRecord;
+ /* An indexed run (upload_tris_vp_ix) may take the next batch; cleared with the records. */
+ static int s_ix_run_valid;
+@@ -4098,6 +4101,8 @@
+  * offset is the same buffer (surface and texture registers share the offset
+  * space; location bits differ but one title doesn't alias local vs main at
+  * one offset), which sidesteps guessing the surface's context DMA location. */
++static void sf_dg_rtoff(const rsx_state* st, u32 raw);   /* [sf-diag1796] log-only, defined below */
++static u32 s_fx_rec_disp_raw = 0;   /* [sf-fix1797] display surface the guest last bound for drawing */
+ static u32 current_rt_off(u32* out_w, u32* out_h, u32 out_mrt[3])
+ {
+     extern int cellGcmOffsetIsDisplay(u32 offset);
+@@ -4130,7 +4135,8 @@
+                 st->surface_format, st->color_target, st->surface_color_offset[0], st->surface_color_offset[1],
+                 st->surface_zeta_offset, st->surface_clip_w, st->surface_clip_h,
+                 cellGcmOffsetIsDisplay(raw), cellGcmOffsetIsDisplay(raw) ? 0 : raw); } } }
+-    if (cellGcmOffsetIsDisplay(raw)) return 0;
++    sf_dg_rtoff(st, raw);   /* [sf-diag1796] log-only */
++    if (cellGcmOffsetIsDisplay(raw)) { s_fx_rec_disp_raw = raw; return 0; }
+     /* RT_DISPLAY_BY_SIZE=1: also treat a single-target surface whose clip
+      * exactly matches the display resolution as the backbuffer.
+      *
+@@ -4189,6 +4195,185 @@
+             return 1; }
+     return 0;
+ }
++static int off_rt_find(u32 off);
++/* ===========================================================================
++ * [sf-diag1796] LOG-ONLY stage-3 diagnostics (stderr, capped). Nothing in this block changes what
++ * is recorded, drawn or presented: it only reads state and prints. Armed (fresh caps) at the end of
++ * a guest frame that was split by a VB flush or had > 1500 draws; re-armed at most 3 times, at
++ * least 90 s apart. Tags: [DG1796] [DG-BATCH] [DG-CLEAR] [DG-DISP] [DG-UE] [DG-RTL] [DG-RTOFF]
++ * [DG-NV3089] (cellGcmSys.c) and [sf-frame] (rsx_d3d12_backend_present).
++ * ======================================================================== */
++extern unsigned cellGcm_flip_request_count(void);
++extern int cellGcmOffsetIsDisplay(u32 offset);
++static int s_dg_arm = 0;                      /* arms so far, 0 = not armed yet */
++static ULONGLONG s_dg_arm_t = 0;
++static unsigned long long s_dg_batch_id = 0;  /* executed batches (render_frame calls) since boot */
++static unsigned long long s_dg_frame_id = 0;  /* guest frames ended (non-flush batches) since boot */
++static unsigned long long s_dg_frame_first_batch = 1;   /* batch id of the current frame's first batch */
++static int s_dg_bif = 0;                      /* batch index within the guest frame being recorded */
++static unsigned long long s_dg_cur_frame = 0, s_dg_cur_first = 1;
++static int s_dg_cur_bif = 0;                  /* the same, for the batch executing now */
++static u32 s_dg_frame_draws = 0;
++static int s_dg_log_batch = 0, s_dg_frame_logged = 0, s_dg_split_logged = 0;
++static int s_dg_ue_n = 0, s_dg_disp_n = 0, s_dg_rtl_n = 0, s_dg_rtl_pre = 0, s_dg_rtoff_ns = 0;
++static u32 s_dg_rtoff_seen[64];
++static unsigned long long s_dg_rt_lastw[MAX_OFF_RTS];   /* batch id that last drew into off_rt[slot] */
++static int s_dg_nv_n = 0, s_dg_nv_pre = 0, s_dg_flips_logged = 0;
++static int s_dg_call_flushed = 0;             /* sf_flush_if_full ran inside the current draw call */
++static u32 s_dg_call_prim = 0, s_dg_call_first = 0, s_dg_call_count = 0, s_dg_call_indexed = 0;
++static unsigned long long s_dg_lost_frames = 0, s_dg_dup_skips = 0;
++
++static void sf_dg_arm_now(const char* why, u32 fdraws, int nb)
++{
++    s_dg_arm++; s_dg_arm_t = GetTickCount64();
++    s_dg_ue_n = s_dg_disp_n = s_dg_rtl_n = s_dg_rtoff_ns = s_dg_nv_n = s_dg_flips_logged = 0;
++    s_dg_split_logged = 0;
++    fprintf(stderr, "[DG1796] ARM #%d by %s: frame=%llu draws_in_frame=%u batches=%d flipreq=%u%c",
++            s_dg_arm, why, s_dg_frame_id, fdraws, nb, cellGcm_flip_request_count(), 10);
++}
++/* Called by cellGcmSys.c nv3089_blit (log-only): first 300 blits from boot, 500 after each arm. */
++int sf_dg_nv_ok(void)
++{
++    if (s_dg_arm) { if (s_dg_nv_n < 500) { s_dg_nv_n++; return 1; } return 0; }
++    if (s_dg_nv_pre < 300) { s_dg_nv_pre++; return 1; }
++    return 0;
++}
++unsigned long long sf_dg_frame(void) { return s_dg_frame_id; }
++int sf_dg_armno(void) { return s_dg_arm; }
++
++/* render_frame entry: one call per executed batch. */
++static void sf_dg_batch_begin(int flushing)
++{
++    s_dg_batch_id++;
++    s_dg_cur_frame = s_dg_frame_id; s_dg_cur_bif = s_dg_bif; s_dg_cur_first = s_dg_frame_first_batch;
++    const int split = flushing || s_dg_bif > 0;
++    s_dg_log_batch = s_dg_arm && split && s_dg_split_logged < 3;
++    if (s_dg_log_batch) {
++        u32 nd = 0, nc = 0, no = 0;
++        for (u32 i = 0; i < s_d3d.draw_count && i < MAX_DRAWS; i++) {
++            if (s_d3d.draws[i].is_clear) nc++;
++            else if (s_d3d.draws[i].rt_off == 0 && !s_d3d.draws[i].no_color) nd++;
++            else no++;
++        }
++        s_dg_frame_logged = 1;
++        fprintf(stderr, "[DG-BATCH] arm=%d frame=%llu batch=%d id=%llu flushing=%d records=%u display_draws=%u other_draws=%u recorded_clears=%u%c",
++                s_dg_arm, s_dg_cur_frame, s_dg_cur_bif, s_dg_batch_id, flushing, s_d3d.draw_count, nd, no, nc, 10);
++    }
++    s_dg_frame_draws += s_d3d.draw_count;
++    if (!flushing) {   /* the last batch of this guest frame */
++        const u32 fd = s_dg_frame_draws; const int nb = s_dg_bif + 1;
++        if (s_dg_frame_logged) { s_dg_split_logged++; s_dg_frame_logged = 0;
++            fprintf(stderr, "[DG-BATCH] arm=%d frame=%llu END batches=%d draws=%u (split frames logged this arm: %d/3)%c",
++                    s_dg_arm, s_dg_cur_frame, nb, fd, s_dg_split_logged, 10); }
++        if ((nb > 1 || fd > 1500) &&
++            (s_dg_arm == 0 || (s_dg_arm < 3 && GetTickCount64() - s_dg_arm_t >= 90000ull)))
++            sf_dg_arm_now(nb > 1 ? "split frame (VB flush)" : "frame > 1500 draws", fd, nb);
++        s_dg_frame_id++; s_dg_frame_draws = 0; s_dg_bif = 0; s_dg_frame_first_batch = s_dg_batch_id + 1;
++    } else {
++        s_dg_bif++;
++    }
++}
++
++static const char* sf_dg_lastw_word(unsigned long long lw)
++{
++    if (!lw) return "never";
++    if (lw == s_dg_batch_id) return "this-batch";
++    if (lw >= s_dg_cur_first) return "earlier-batch-same-frame";
++    return "previous-frame";
++}
++
++/* Per executed draw (render_frame op loop): note off_rt writes; in logged split frames list every
++ * draw whose target is the display, with where each bound texture comes from. */
++static void sf_dg_exec_draw(u32 d, const D3D12DrawRecord* dr, int want)
++{
++    if (dr->is_clear) return;
++    if (want >= 0 && want < MAX_OFF_RTS) s_dg_rt_lastw[want] = s_dg_batch_id;
++    if (!s_dg_log_batch || dr->rt_off != 0 || dr->no_color || s_dg_disp_n >= 800) return;
++    s_dg_disp_n++;
++    char b[1400];
++    int o = snprintf(b, sizeof b, "[DG-DISP] arm=%d frame=%llu batch=%d op=%u verts=%u fp=0x%X vp=%u,%u %ux%u blend=%d cmask=0x%X:",
++                     s_dg_arm, s_dg_cur_frame, s_dg_cur_bif, d, dr->vertex_count, dr->fp_addr,
++                     dr->vp_x, dr->vp_y, dr->vp_w, dr->vp_h, (int)dr->blend, dr->cmask);
++    int any = 0;
++    for (int u = 0; u < 16 && o < 1300; u++) {
++        if (!dr->tex[u].set) continue;
++        any = 1;
++        const int rt = dr->tex_rt[u];
++        if (rt >= 0 && rt < MAX_OFF_RTS) {
++            const unsigned long long lw = s_dg_rt_lastw[rt];
++            o += snprintf(b + o, sizeof b - o, " t%d=offrt(raw=0x%X slot=%d rt_off=0x%X %ux%u dxgi=%u lastw=%llu %s)",
++                          u, dr->tex[u].raw, rt, s_d3d.off_rt[rt].off, s_d3d.off_rt[rt].w, s_d3d.off_rt[rt].h,
++                          s_d3d.off_rt[rt].dxgi, lw, sf_dg_lastw_word(lw));
++        } else if (dr->tex_ds[u] >= 0) {
++            o += snprintf(b + o, sizeof b - o, " t%d=depth(raw=0x%X ds=%d)", u, dr->tex[u].raw, dr->tex_ds[u]);
++        } else {
++            const char* src = cpu_tex_hit(dr->tex[u].off) ? "cpu-written"
++                            : (s_screen_copy && dr->tex[u].w == s_d3d.width && dr->tex[u].h == s_d3d.height) ? "screen-copy"
++                            : "guest-upload";
++            o += snprintf(b + o, sizeof b - o, " t%d=%s(raw=0x%X off=0x%X %ux%u fmt=0x%X offrt_find=%d)",
++                          u, src, dr->tex[u].raw, dr->tex[u].off, dr->tex[u].w, dr->tex[u].h, dr->tex[u].fmt,
++                          off_rt_find(dr->tex[u].raw));
++        }
++    }
++    if (!any) o += snprintf(b + o, sizeof b - o, " (no textures)");
++    fprintf(stderr, "%s%c", b, 10);
++}
++
++/* Each draw dropped as upload_empty after an arm (first 50). */
++static void sf_dg_upload_empty(void)
++{
++    if (!s_dg_arm || s_dg_ue_n >= 50) return;
++    s_dg_ue_n++;
++    const rsx_state* st = s_d3d.current_rsx_state;
++    u32 w = 0, h = 0, mrt[3];
++    const u32 rt = current_rt_off(&w, &h, mrt);
++    u32 am = 0, raw = 0; int disp = 0;
++    if (st) {
++        for (int i = 0; i < 16; i++) if (st->vertex_attribs[i].enabled) am |= 1u << i;
++        raw = st->surface_color_offset[(st->color_target == 2) ? 1 : 0];
++        disp = cellGcmOffsetIsDisplay(raw);
++    }
++    fprintf(stderr, "[DG-UE] arm=%d n=%d frame=%llu batch=%d prim=%u first=%u count=%u indexed=%u rt=0x%X (raw 0x%X) %ux%u is_display=%d"
++                    " tex0=raw 0x%X off 0x%X %ux%u fmt 0x%X set %d attrmask=0x%04X fp=0x%X vpstart=%u"
++                    " vb_used=%u/%u ib_used=%u records=%u flushed_this_call=%d%c",
++            s_dg_arm, s_dg_ue_n, s_dg_frame_id, s_dg_bif, s_dg_call_prim, s_dg_call_first, s_dg_call_count,
++            s_dg_call_indexed, rt, raw, w, h, disp,
++            s_d3d.cur_texs[0].raw, s_d3d.cur_texs[0].off, s_d3d.cur_texs[0].w, s_d3d.cur_texs[0].h,
++            s_d3d.cur_texs[0].fmt, (int)s_d3d.cur_texs[0].set, am, st ? st->shader_program : 0u,
++            st ? st->transform_program_start : 0u,
++            (unsigned)(s_d3d.vp_vb_offset / 256u), (unsigned)MAX_VERTICES, s_d3d.vp_ib_offset,
++            s_d3d.draw_count, s_dg_call_flushed, 10);
++}
++
++/* off_rt lifecycle: RECREATE / EVICT from boot (100), plus CREATE after an arm (300 per arm). */
++static void sf_dg_rtl(const char* kind, int slot, u32 ooff, u32 ow, u32 oh, u32 odx, u32 noff, u32 nw, u32 nh, u32 ndx)
++{
++    const int is_create = (kind[0] == 'C');
++    if (s_dg_arm) { if (s_dg_rtl_n >= 300) return; s_dg_rtl_n++; }
++    else { if (is_create || s_dg_rtl_pre >= 100) return; s_dg_rtl_pre++; }
++    const unsigned long long lw = (slot >= 0 && slot < MAX_OFF_RTS) ? s_dg_rt_lastw[slot] : 0;
++    fprintf(stderr, "[DG-RTL] arm=%d %s slot=%d old=0x%08X %ux%u dxgi=%u -> new=0x%08X %ux%u dxgi=%u frame=%llu batch=%d id=%llu records=%u slot_lastw=%llu %s%c",
++            s_dg_arm, kind, slot, ooff, ow, oh, odx, noff, nw, nh, ndx, s_dg_cur_frame, s_dg_cur_bif,
++            s_dg_batch_id, s_d3d.draw_count, lw, is_create ? "" : sf_dg_lastw_word(lw), 10);
++}
++
++/* Unique colour-surface setups after an arm (64 per arm), so the stage-3 surface moves show. */
++static void sf_dg_rtoff(const rsx_state* st, u32 raw)
++{
++    if (!s_dg_arm || !st) return;
++    const u32 k = st->surface_color_offset[0] ^ (st->color_target << 24) ^ (st->surface_clip_w << 8)
++                ^ (st->surface_clip_h << 18) ^ st->surface_format ^ (st->surface_zeta_offset * 7u);
++    for (int i = 0; i < s_dg_rtoff_ns; i++) if (s_dg_rtoff_seen[i] == k) return;
++    if (s_dg_rtoff_ns >= 64) return;
++    s_dg_rtoff_seen[s_dg_rtoff_ns++] = k;
++    fprintf(stderr, "[DG-RTOFF] arm=%d frame=%llu batch=%d fmt=0x%X tgt=0x%X off=0x%X,0x%X,0x%X,0x%X zeta=0x%X clip=%ux%u display=%d%c",
++            s_dg_arm, s_dg_frame_id, s_dg_bif, st->surface_format, st->color_target,
++            st->surface_color_offset[0], st->surface_color_offset[1], st->surface_color_offset[2],
++            st->surface_color_offset[3], st->surface_zeta_offset, st->surface_clip_w, st->surface_clip_h,
++            cellGcmOffsetIsDisplay(raw), 10);
++}
++/* ======================================================================== [sf-diag1796] end */
++
+ static int off_rt_find(u32 off)
+ {
+     if (!off) return -1;
+@@ -4224,6 +4409,7 @@
+          * rare (a surface changing size), so the stall costs nothing. */
+         { static int _rl = -1; if (_rl < 0) _rl = getenv("SF_RTLIFE") ? 1 : 0;
+           if (_rl) { static int _n = 0; if (_n++ < 200) fprintf(stderr, "[SFRTL] RECREATE off=0x%08X %ux%u dxgi=%u -> %ux%u dxgi=%u (draw_count=%u)%c", off, r->w, r->h, r->dxgi, w, h, (u32)want_fmt, s_d3d.draw_count, 10); } }
++        sf_dg_rtl("RECREATE", slot, r->off, r->w, r->h, r->dxgi, off, w, h, (u32)want_fmt);   /* [sf-diag1796] */
+         wait_for_gpu();
+         r->res->lpVtbl->Release(r->res); r->res = NULL;   /* dims/format changed */
+         if (r->up) { r->up->lpVtbl->Release(r->up); r->up = NULL; }
+@@ -4235,6 +4421,9 @@
+                 if (!s_d3d.off_rt[i].used) { slot = i; break; }
+             { static int _rl = -1; if (_rl < 0) _rl = getenv("SF_RTLIFE") ? 1 : 0;
+               if (_rl) { static int _n = 0; if (_n++ < 200) fprintf(stderr, "[SFRTL] EVICT slot=%d off=0x%08X for off=0x%08X (slot<0=%d)%c", slot, slot >= 0 ? s_d3d.off_rt[slot].off : 0u, off, slot < 0, 10); } }
++            if (slot >= 0) sf_dg_rtl("EVICT", slot, s_d3d.off_rt[slot].off, s_d3d.off_rt[slot].w,
++                                     s_d3d.off_rt[slot].h, s_d3d.off_rt[slot].dxgi, off, w, h, (u32)want_fmt);   /* [sf-diag1796] */
++            else sf_dg_rtl("EVICT-FAIL", -1, 0, 0, 0, 0, off, w, h, (u32)want_fmt);
+             if (slot < 0) return -1;
+             wait_for_gpu();   /* same hazard as above: the frame may still use it */
+             s_d3d.off_rt[slot].res->lpVtbl->Release(s_d3d.off_rt[slot].res);
+@@ -4263,6 +4452,8 @@
+     r->off = off; r->w = w; r->h = h; r->dxgi = (u32)want_fmt;
+     r->st = D3D12_RESOURCE_STATE_COPY_DEST;
+     r->used = 1;
++    sf_dg_rtl("CREATE", slot, 0, 0, 0, 0, off, w, h, (u32)want_fmt);   /* [sf-diag1796] */
++    s_dg_rt_lastw[slot] = 0;
+     rdoc_name((ID3D12Object*)r->res, "rt 0x%08X %ux%u rsxfmt %02X", off, w, h, rsx_fmt);
+ 
+     /* Populate the new RT from guest memory: titles CPU-initialise their
+@@ -5012,7 +5203,7 @@
+ #define D3D12_DROP(reason) do { s_d3d12_stats.drop[reason]++; return; } while (0)
+ static void d3d12_count_record(u32 emitted)
+ {
+-    if (!emitted) s_d3d12_stats.drop[D3D12_DROP_UPLOAD_EMPTY]++;
++    if (!emitted) { s_d3d12_stats.drop[D3D12_DROP_UPLOAD_EMPTY]++; sf_dg_upload_empty(); }   /* [sf-diag1796] log */
+     else if (s_d3d.draw_count >= MAX_DRAWS) s_d3d12_stats.drop[D3D12_DROP_RECORDS_FULL]++;
+ }
+ static void d3d12_print_stats(void)
+@@ -5050,6 +5241,111 @@
+ static int s_sf_frame_disp = 0;          /* a flushed batch of this guest frame drew to the display */
+ static unsigned long long s_sf_flush_total = 0, s_sf_flush_win = 0, s_sf_flush_cur = 0, s_sf_flush_maxpf = 0;
+ static unsigned long long s_sf_flips_with_flush = 0, s_sf_clear_skipped = 0, s_sf_clear_pending_used = 0;
++/* ===========================================================================
++ * [sf-fix1797] NV3089 copy out of the display surface, on the GPU, in draw order.
++ * Strikeforce stage 3 (burning village) copies the finished display buffer (0xD3B0000 /
++ * 0xD750000, 1280x720, as a 1024- and a 256-wide strip, pitch 5120) into 0xB350000 right after
++ * the scene composite, then draws a full-screen pass (blend off) that samples 0xB350000. Our
++ * display surface lives only on the GPU, so the guest-memory copy moved zeros, and 0xB350000 was
++ * bound to the end-of-previous-batch screen snapshot -- with the frame split by VB flushes that
++ * snapshot is the bare clear, and the full-screen pass painted it over the scene (HUD drawn
++ * after stayed). Here the copy is recorded as an ordered op and executed as CopyTextureRegion
++ * from the live display surface into the off_rt at the destination, which the later draw then
++ * samples like any render target. Only a 1:1 32-bit blit whose source is the display surface
++ * currently being drawn is taken; anything else keeps the old path (guest copy only).
++ * ======================================================================== */
++static struct { u32 base, pitch, w, h; } s_fx_dst[8];
++static int s_fx_ndst = 0;
++static unsigned long long s_fx_copies = 0, s_fx_skips = 0, s_fx_lost_presented = 0;
++
++int rsx_d3d12_nv3089_copy(u32 src_off, u32 src_pitch, u32 dst_off, u32 dst_pitch,
++                          u32 out_x, u32 out_y, u32 w, u32 h)
++{
++    if (!s_d3d.initialized || !w || !h || !src_pitch || !dst_pitch) return 0;
++    if (s_d3d.draw_count >= MAX_DRAWS - 2) { s_fx_skips++; return 0; }
++    /* Source: a registered display buffer, the one the guest is drawing into right now. */
++    const CellGcmDisplayInfo* di = NULL;
++    for (u32 i = 0; i < 8; i++) {
++        const CellGcmDisplayInfo* d = cellGcmGetDisplayBufferByFlipIndex(i);
++        if (d && d->offset && d->pitch && src_off >= d->offset &&
++            (unsigned long long)src_off < (unsigned long long)d->offset + (unsigned long long)d->pitch * d->height) { di = d; break; }
++    }
++    if (!di || di->pitch != src_pitch || di->offset != s_fx_rec_disp_raw ||
++        di->width != s_d3d.width || di->height != s_d3d.height) { s_fx_skips++; return 0; }
++    int disp_drawn = s_sf_frame_disp;
++    for (u32 i = 0; i < s_d3d.draw_count && i < MAX_DRAWS && !disp_drawn; i++)
++        if (!s_d3d.draws[i].is_clear && s_d3d.draws[i].rt_off == 0 && !s_d3d.draws[i].no_color) disp_drawn = 1;
++    if (!disp_drawn) { s_fx_skips++; return 0; }   /* nothing drawn to it yet in this frame */
++    const u32 srel = src_off - di->offset;
++    const u32 sx = (srel % src_pitch) / 4u, sy = srel / src_pitch;
++    /* Destination surface: the strip at +0x1000 belongs to the surface the first strip started. */
++    int k = -1;
++    for (int i = 0; i < s_fx_ndst; i++)
++        if (s_fx_dst[i].pitch == dst_pitch && dst_off >= s_fx_dst[i].base &&
++            (unsigned long long)dst_off < (unsigned long long)s_fx_dst[i].base + (unsigned long long)dst_pitch * s_fx_dst[i].h) { k = i; break; }
++    if (k < 0) {
++        if (s_fx_ndst >= 8 || dst_pitch % 4u || dst_pitch / 4u > 4096u) { s_fx_skips++; return 0; }
++        k = s_fx_ndst++;
++        s_fx_dst[k].base = dst_off; s_fx_dst[k].pitch = dst_pitch;
++        s_fx_dst[k].w = dst_pitch / 4u; s_fx_dst[k].h = out_y + h;
++        { static int n = 0; if (n++ < 8)
++            fprintf(stderr, "[sf-fix1797] NV3089 destination surface 0x%08X %ux%u (pitch %u) from display 0x%08X%c",
++                    dst_off, s_fx_dst[k].w, s_fx_dst[k].h, dst_pitch, di->offset, 10); }
++    }
++    if (out_y + h > s_fx_dst[k].h) s_fx_dst[k].h = out_y + h;
++    const u32 drel = dst_off - s_fx_dst[k].base;
++    D3D12DrawRecord* dr = &s_d3d.draws[s_d3d.draw_count];
++    memset(dr, 0, sizeof(*dr));
++    dr->is_vp = 1; dr->is_clear = 2; dr->tex_slot = -1;
++    dr->rt_off = s_fx_dst[k].base; dr->rt_w = s_fx_dst[k].w; dr->rt_h = s_fx_dst[k].h;
++    dr->rt_fmt = 0x08u;   /* A8R8G8B8 -> R8G8B8A8, the format of the display surface */
++    dr->cp_sx = sx; dr->cp_sy = sy;
++    dr->cp_dx = (drel % dst_pitch) / 4u + out_x; dr->cp_dy = drel / dst_pitch + out_y;
++    dr->cp_w = w; dr->cp_h = h;
++    s_d3d.draw_count++;
++    s_fx_copies++;
++    { static int n = 0; if (n++ < 6)
++        fprintf(stderr, "[sf-fix1797] GPU copy recorded: display 0x%08X (%u,%u) -> 0x%08X (%u,%u) %ux%u at record %u%c",
++                di->offset, sx, sy, s_fx_dst[k].base, dr->cp_dx, dr->cp_dy, w, h, s_d3d.draw_count - 1, 10); }
++    return 1;
++}
++
++static void sf_fx_exec_copy(const D3D12DrawRecord* dr, u32 fi)
++{
++    const int slot = off_rt_find(dr->rt_off);
++    if (slot < 0 || !s_d3d.off_rt[slot].res) return;
++    OffRT* r = &s_d3d.off_rt[slot];
++    if (r->dxgi != (u32)DXGI_FORMAT_R8G8B8A8_UNORM) return;
++    if (dr->cp_dx >= r->w || dr->cp_dy >= r->h || dr->cp_sx >= s_d3d.width || dr->cp_sy >= s_d3d.height) return;
++    u32 w = dr->cp_w, h = dr->cp_h;
++    if (w > r->w - dr->cp_dx) w = r->w - dr->cp_dx;
++    if (h > r->h - dr->cp_dy) h = r->h - dr->cp_dy;
++    if (w > s_d3d.width - dr->cp_sx) w = s_d3d.width - dr->cp_sx;
++    if (h > s_d3d.height - dr->cp_sy) h = s_d3d.height - dr->cp_sy;
++    if (!w || !h) return;
++    off_rt_transition(slot, D3D12_RESOURCE_STATE_COPY_DEST);
++    D3D12_RESOURCE_BARRIER b = {0};
++    b.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
++    b.Transition.pResource   = s_d3d.render_targets[fi];
++    b.Transition.StateBefore = D3D12_RESOURCE_STATE_RENDER_TARGET;
++    b.Transition.StateAfter  = D3D12_RESOURCE_STATE_COPY_SOURCE;
++    b.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
++    s_d3d.cmd_list->lpVtbl->ResourceBarrier(s_d3d.cmd_list, 1, &b);
++    D3D12_TEXTURE_COPY_LOCATION dst = {0}, src = {0};
++    dst.pResource = r->res;                  dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
++    src.pResource = s_d3d.render_targets[fi]; src.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
++    D3D12_BOX box = { dr->cp_sx, dr->cp_sy, 0, dr->cp_sx + w, dr->cp_sy + h, 1 };
++    s_d3d.cmd_list->lpVtbl->CopyTextureRegion(s_d3d.cmd_list, &dst, dr->cp_dx, dr->cp_dy, 0, &src, &box);
++    b.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_SOURCE;
++    b.Transition.StateAfter  = D3D12_RESOURCE_STATE_RENDER_TARGET;
++    s_d3d.cmd_list->lpVtbl->ResourceBarrier(s_d3d.cmd_list, 1, &b);
++    s_dg_rt_lastw[slot] = s_dg_batch_id;   /* diag: the copy wrote this RT in this batch */
++    { static int n = 0; if (n++ < 6)
++        fprintf(stderr, "[sf-fix1797] GPU copy executed: -> slot %d 0x%08X (%u,%u) %ux%u batch=%llu%c",
++                slot, r->off, dr->cp_dx, dr->cp_dy, w, h, s_dg_batch_id, 10); }
++}
++/* ======================================================================== [sf-fix1797] end */
++
+ static void render_frame(void)
+ {
+     double _rf0 = perf_on() ? perf_now() : 0.0;
+@@ -5062,6 +5358,7 @@
+      * polygons). These workloads are a few draws/frame, so full serialisation
+      * costs little. */
+     wait_for_gpu();
++    sf_dg_batch_begin(s_sf_flushing);   /* [sf-diag1796] log-only batch/frame bookkeeping */
+     rdoc_frame_begin(s_d3d.draw_count);
+ 
+     /* Compile the real vertex program once its microcode is captured, and keep
+@@ -5610,6 +5907,10 @@
+     /* Clear color and depth -- [sf-fix1795] only at the start of a guest frame (no partial
+      * batch of this frame has executed yet), or when the guest display-cleared since the last
+      * batch. A batch that continues a flushed frame keeps the surface and the shared depth. */
++    if (s_dg_log_batch)   /* [sf-diag1796] */
++        fprintf(stderr, "[DG-CLEAR] arm=%d frame=%llu batch=%d cont=%d pending=%d -> %s%c", s_dg_arm, s_dg_cur_frame,
++                s_dg_cur_bif, s_sf_cont, s_sf_disp_clear_pending,
++                (!s_sf_cont || s_sf_disp_clear_pending) ? "CLEAR backbuffer+depth" : "keep (skip clear)", 10);
+     if (!s_sf_cont || s_sf_disp_clear_pending) {
+         if (s_sf_cont) s_sf_clear_pending_used++;
+         s_d3d.cmd_list->lpVtbl->ClearRenderTargetView(
+@@ -5824,6 +6125,11 @@
+                             s_d3d.cmd_list, 1, &rtv_handle, FALSE, &dsv_handle);
+                     }
+                 }
++                if (dr->is_clear == 2) {   /* [sf-fix1797] in-order GPU copy (NV3089 out of the display) */
++                    sf_fx_exec_copy(dr, fi);
++                    force_rebind = 1;
++                    continue;
++                }
+                 /* Render-to-texture: retarget when this op's surfaces differ.
+                  * A pass with a depth surface binds its OffDS; one without
+                  * shares a single depth buffer, cleared per switch. */
+@@ -5832,6 +6138,7 @@
+                  * on offset alone and slots share offsets at different sizes,
+                  * so the composite cannot just look the source up by address. */
+                 if (want >= 0) { s_last_drawn_slot = want; s_last_drawn_off = dr->rt_off; }
++                sf_dg_exec_draw(d, dr, want);   /* [sf-diag1796] log-only */
+                 int wantm[3];
+                 for (int _m = 0; _m < 3; _m++)
+                     wantm[_m] = (dr->rt_mrt[_m] && !dr->no_color) ? off_rt_find(dr->rt_mrt[_m]) : -1;
+@@ -8129,6 +8436,7 @@
+         }
+     render_frame();
+     s_sf_flushing = 0;
++    s_dg_call_flushed = 1;   /* [sf-diag1796] */
+     s_sf_flushed_frame = 1;
+     s_present_this_frame = keep_present;
+     busy = 0;
+@@ -8152,6 +8460,7 @@
+                (unsigned long long)s_total, primitive, first, count);
+     }
+     s_total++;
++    s_dg_call_prim = primitive; s_dg_call_first = first; s_dg_call_count = count; s_dg_call_indexed = 0; s_dg_call_flushed = 0;   /* [sf-diag1796] */
+     if (!sf_draw_gate(primitive, count, 0)) return;
+ 
+     if (!s_d3d.pipeline_ready || !s_d3d.vb_mapped) D3D12_DROP(D3D12_DROP_NOT_READY);
+@@ -8262,7 +8571,7 @@
+         }
+         u32 record_offset = s_d3d.vb_offset;
+         u32 emitted = upload_quads_from_rsx(first, count);
+-        if (emitted == 0) D3D12_DROP(D3D12_DROP_UPLOAD_EMPTY);
++        if (emitted == 0) { sf_dg_upload_empty(); D3D12_DROP(D3D12_DROP_UPLOAD_EMPTY); }   /* [sf-diag1796] log */
+         if (s_d3d.draw_count < MAX_DRAWS) {
+             s_d3d.draws[s_d3d.draw_count].vb_byte_offset = record_offset;
+             s_d3d.draws[s_d3d.draw_count].vertex_count   = emitted;
+@@ -8440,6 +8749,7 @@
+         log_count++;
+     }
+     s_d3d12_stats.calls++;
++    s_dg_call_prim = primitive; s_dg_call_first = first; s_dg_call_count = count; s_dg_call_indexed = 1; s_dg_call_flushed = 0;   /* [sf-diag1796] */
+     if (!sf_draw_gate(primitive, count, 1)) return;
+     if (!s_d3d.pipeline_ready) D3D12_DROP(D3D12_DROP_NOT_READY);
+     if (count == 0 || count > MAX_VERTICES) D3D12_DROP(D3D12_DROP_BAD_COUNT);
+@@ -8985,8 +9295,10 @@
+         extern unsigned cellGcm_flip_request_count(void);
+         if (rsx_present_flip_already_rendered(
+                 s_clear_presents, s_last_clear_presented_flip,
+-                cellGcm_flip_request_count()))
++                cellGcm_flip_request_count())) {
++            s_dg_dup_skips++;   /* [sf-diag1796] counted only */
+             return;
++        }
+     }
+ 
+     /* Same display gate as d3d12_present: a batch of offscreen pass work only
+@@ -9009,6 +9321,9 @@
+     { static const char* _sc = (const char*)1; if (_sc == (const char*)1) _sc = getenv("SF_COMPOSITE");
+       if (_sc) s_composite_src = (u32)strtoul(_sc, NULL, 16); }
+     if (s_composite_src) has_display = 1;
++    /* [sf-fix1797] The display draws of this guest frame may have run in an earlier batch that a
++     * VB flush executed (sf_flush_if_full); the flip completes that frame, so present it. */
++    if (!has_display && s_sf_frame_disp) { has_display = 1; s_dg_lost_frames++; }
+     if (has_display && s_d3d.draw_count > 0) s_seen_content = 1;
+     /* The same accounting as d3d12_present: this ticker is the present many
+      * titles reach. A title that renders only to offscreen surfaces had
+@@ -9017,6 +9332,39 @@
+     {
+         const CellGcmDisplayInfo* di = cellGcmGetDisplayBufferByFlipIndex(cellGcmGetCurrentDisplayBufferId());
+         s_d3d12_stats.last_display_offset = di ? di->offset : 0;
++    }
++    /* [sf-diag1796] LOG-ONLY per-flip accounting on the live flip path. lost = a flip whose last
++     * batch has no display draw although an earlier flushed batch of the frame drew the display
++     * (that frame renders without a present). Summary every 300 flips; one line per flip for the
++     * first 60 flips after each arm, and for the first SF_FRAMELOG=<n> flips. */
++    {
++        static long framelog = -1; static unsigned long long fl_n = 0;
++        if (framelog < 0) { const char* e = getenv("SF_FRAMELOG"); framelog = e ? atol(e) : 0; }
++        const int lost = (!has_display && s_sf_frame_disp && s_d3d.draw_count) ? 1 : 0;
++        if (lost) s_dg_lost_frames++;
++        if (s_sf_flush_cur) {
++            s_sf_flips_with_flush++;
++            if (s_sf_flush_cur > s_sf_flush_maxpf) s_sf_flush_maxpf = s_sf_flush_cur;
++        }
++        if ((framelog > 0 && fl_n < (unsigned long long)framelog) || (s_dg_arm && s_dg_flips_logged < 60)) {
++            fl_n++; if (s_dg_arm) s_dg_flips_logged++;
++            fprintf(stderr, "[sf-frame] flip=%llu arm=%d disp_off=0x%X records=%u sfflush=%llu has_display=%d earlier_batch_display=%d lost=%d frame=%llu batches_so_far=%d%c",
++                    (unsigned long long)s_d3d12_stats.flips, s_dg_arm, s_d3d12_stats.last_display_offset,
++                    s_d3d.draw_count, s_sf_flush_cur, has_display, s_sf_frame_disp, lost, s_dg_frame_id, s_dg_bif, 10);
++        }
++        s_sf_flush_cur = 0;
++        if ((s_d3d12_stats.flips % 300u) == 0) {
++            fprintf(stderr, "[sf-frame] flips=%llu rendered=%llu disp_off=0x%X last_draws=%u pending_draws=%u"
++                            " sfflush_total=%llu sfflush_last300=%llu flips_with_flush=%llu max_flush_per_flip=%llu"
++                            " clears_skipped=%llu clears_by_guest_after_flush=%llu lost_frames=%llu dup_flip_skips=%llu"
++                            " guest_frames=%llu batches=%llu arm=%d nv_gpu_copies=%llu nv_skipped=%llu%c",
++                    (unsigned long long)s_d3d12_stats.flips, (unsigned long long)s_d3d12_stats.flips_rendered,
++                    s_d3d12_stats.last_display_offset, s_dbg_last_draws, s_d3d.draw_count,
++                    s_sf_flush_total, s_sf_flush_win, s_sf_flips_with_flush, s_sf_flush_maxpf,
++                    s_sf_clear_skipped, s_sf_clear_pending_used, s_dg_lost_frames, s_dg_dup_skips,
++                    s_dg_frame_id, s_dg_batch_id, s_dg_arm, s_fx_copies, s_fx_skips, 10);
++            s_sf_flush_win = 0;
++        }
+     }
+     if (s_d3d.initialized && has_display) s_d3d12_stats.flips_rendered++;
+     else if (s_d3d.initialized && s_d3d.draw_count) {

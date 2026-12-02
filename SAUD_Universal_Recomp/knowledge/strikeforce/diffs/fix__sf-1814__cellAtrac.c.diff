@@ -1,0 +1,41 @@
+--- a/cellAtrac.c
++++ b/cellAtrac.c
+@@ -63,6 +63,10 @@
+ } AtracSlot;
+ 
+ static AtracSlot s_slots[ATRAC_MAX_SLOTS];
++/* [sf-1814] log-only (SF_ATRAC_LOG): per voice clip, time from SetData to the first Decode and polls in between. */
++#include <time.h>
++static double sf1814_ms(void) { struct timespec t; timespec_get(&t, TIME_UTC); return t.tv_sec * 1000.0 + t.tv_nsec / 1e6; }
++static struct { double t_set; unsigned polls, decodes; int first_done; } s_sf1814[ATRAC_MAX_SLOTS];
+ 
+ /* [sf-blackhang] LOG-ONLY: SF_ATRAC_LOG=1 -> one "[sf-atrac] fn=... key=value" line per
+  * streaming call (atrac-validator/README.md field list). It only reads state and
+@@ -319,6 +323,7 @@
+     if (puiWorkMemByte) vm_write32(puiWorkMemByte, 0x1000);
+     memset(SFA_X(s), 0, sizeof(SfaSlot));   /* [sf-blackhang] log-only */
+     memset(SFZ_X(s), 0, sizeof(SfzSlot));   /* [sf-1808voice] log-only */
++    { int ix = (int)(s - s_slots); memset(&s_sf1814[ix], 0, sizeof s_sf1814[ix]); s_sf1814[ix].t_set = sf1814_ms(); }   /* [sf-1814] */
+     SFA(s, "SetData", "ch=%u ba=%u doff=%u first=%d end=%d ls=%d le=%d buf=0x%08X bufsz=%u read=%u total=%u rc=0x0", t.channels, t.block_align, t.data_off, t.first, t.end, t.loop_start, t.loop_end, pucBufferAddr, s->buf_size, uiReadByte, total);
+     fprintf(stderr, "[cellAtrac] SetData handle=0x%08X ch=%u frames=%u first=%d end=%d loop=[%d,%d) all_on_mem=%d\n",
+             pHandle, t.channels, t.data_bytes / t.block_align, t.first, t.end,
+@@ -404,6 +409,11 @@
+             fprintf(stderr, "[sf-vzero] h=0x%08X ch=%u call=%u pos=%d n=%d nonzero=%u/%u peak=%.5f rms=%.5f allzero=%d\n",
+                     s->handle_ea, ch, z->calls, s->pos, n, nz, (unsigned)n * ch, pk, sqrt(sq / (double)((unsigned)n * ch)), nz == 0);
+     }
++    { int ix = (int)(s - s_slots); s_sf1814[ix].decodes++;   /* [sf-1814] log-only */
++      if (sfa_on() && ch <= 2 && !s_sf1814[ix].first_done) { s_sf1814[ix].first_done = 1;
++          fprintf(stderr, "[sf-1814] voice first decode h=0x%08X ch=%u ms_after_setdata=%.1f polls_before=%u pos=%d\n", s->handle_ea, ch, sf1814_ms() - s_sf1814[ix].t_set, s_sf1814[ix].polls, s->pos); }
++      if (sfa_on() && ch <= 2 && (s_sf1814[ix].decodes % 32) == 0)
++          fprintf(stderr, "[sf-1814] voice decode h=0x%08X n=%u ms_after_setdata=%.1f polls=%u\n", s->handle_ea, s_sf1814[ix].decodes, sf1814_ms() - s_sf1814[ix].t_set, s_sf1814[ix].polls); }
+     s->pos += n;
+     ring_release_consumed(s);
+     if (puiSamples) vm_write32(puiSamples, (u32)n);
+@@ -537,6 +547,7 @@
+             if (ppucWritePointer) vm_write32(ppucWritePointer, s->buf_ea);
+             if (puiWritableByte) vm_write32(puiWritableByte, 0);
+             if (puiReadPosition) vm_write32(puiReadPosition, s->file_total ? s->file_total : s->file_fed);
++            s_sf1814[(int)(s - s_slots)].polls++;   /* [sf-1814] */
+             SFA(s, "GetStreamDataInfo", "wea_given=0x%08X writable=0 readpos=%u rc=0x0 note=onmem_ok", s->buf_ea, s->file_fed);
+             return CELL_OK;
+         }

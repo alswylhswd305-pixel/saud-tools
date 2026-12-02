@@ -1,0 +1,33 @@
+--- a/rsx_commands.c
++++ b/rsx_commands.c
+@@ -460,6 +460,15 @@
+  * kept outside rsx_state like the packer. The legacy path dropped them, so the shadow pass ran
+  * with no depth bias. */
+ volatile unsigned g_sf_poly_fill = 0, g_sf_poly_factor = 0, g_sf_poly_units = 0;
++/* [sf-1803] more registers the legacy path dropped, kept outside rsx_state like the packer:
++ *   0x0B40..0x0B64 SET_TEX_COORD_CONTROL[0..9] (bit0 = coordinate is 2D, bit4 = centroid),
++ *   0x1D88 SET_SHADER_WINDOW (height [11:0], origin [15:12] 0 top / 1 bottom, pixel centre [19:16]),
++ *   0x02B8 SET_WINDOW_OFFSET (x [15:0], y [31:16]),
++ *   0x1710/0x1714 INVALIDATE_VERTEX_CACHE_FILE / INVALIDATE_VERTEX_FILE (a generation counter). */
++volatile unsigned g_sf_texcc[10] = {0};
++volatile unsigned g_sf_shader_window = 0;
++volatile unsigned g_sf_window_offset = 0;
++volatile unsigned g_sf_vtx_inval = 0;
+ int rsx_process_method(rsx_state* state, u32 method, u32 data)
+ {
+     { unsigned _p = g_sf_rsx_ring_pos++ & 511u; g_sf_rsx_ring_m[_p] = method; g_sf_rsx_ring_d[_p] = data; }
+@@ -1028,6 +1037,14 @@
+         return 0;
+     }
+ 
++    /* [sf-1803] TEX_COORD_CONTROL[0..9] / SHADER_WINDOW / WINDOW_OFFSET / CLIP_MIN,MAX / vertex invalidates */
++    if (method >= 0x0B40 && method < 0x0B40 + 10 * 4) { g_sf_texcc[(method - 0x0B40) >> 2] = data; return 0; }
++    if (method == 0x1D88) { g_sf_shader_window = data; return 0; }
++    if (method == 0x02B8) { g_sf_window_offset = data; return 0; }
++    if (method == 0x0394) { memcpy(&state->clip_min, &data, 4); state->viewport_dirty = 1; return 0; }
++    if (method == 0x0398) { memcpy(&state->clip_max, &data, 4); state->viewport_dirty = 1; return 0; }
++    if (method == 0x1714 || method == 0x1710) { g_sf_vtx_inval++; return 0; }
++
+     /* Scissor */
+     if (method == NV4097_SET_SCISSOR_HORIZONTAL) {
+         state->scissor_x = data & 0xFFFF;

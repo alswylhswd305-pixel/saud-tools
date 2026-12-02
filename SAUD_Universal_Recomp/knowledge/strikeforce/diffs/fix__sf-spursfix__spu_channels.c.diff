@@ -1,0 +1,67 @@
+--- a/spu_channels.c
++++ b/spu_channels.c
+@@ -40,6 +40,40 @@
+ #include <time.h>
+ #include "../platform/win32_compat.h"
+ #include "ps3emu/log_first.h"
++/* [sf-blackhang] LOG-ONLY SPU-side queue line watch (SF_LFQ_LOG_MAX set):
++ * queues registered at cellSyncLFQueueInitialize; on each SPU GETLLAR of a
++ * registered queue line, print when the pop (h1 @+0) or push (h5 @+8)
++ * counter differs from what the previous GETLLAR of that line saw. */
++#define SFQ_N 512
++static uint32_t s_sfq_q[SFQ_N], s_sfq_dir[SFQ_N], s_sfq_owner[SFQ_N];
++static uint8_t  s_sfq_last[SFQ_N][16];
++static volatile int s_sfq_n;
++static long s_sfq_max = -1; static volatile long s_sfq_cnt;
++void sf_lfq_spu_register(uint32_t q, uint32_t owner, uint32_t depth, uint32_t dir, long max)
++{
++    (void)depth;
++    s_sfq_max = max;
++    for (int i = 0; i < s_sfq_n; i++) if (s_sfq_q[i] == q) { s_sfq_owner[i] = owner; s_sfq_dir[i] = dir; memset(s_sfq_last[i], 0, 16); return; }
++    if (s_sfq_n < SFQ_N) { int i = s_sfq_n; s_sfq_q[i] = q; s_sfq_owner[i] = owner; s_sfq_dir[i] = dir; memset(s_sfq_last[i], 0, 16); s_sfq_n = i + 1; }
++}
++static void sf_lfq_spu_check(int img, uint32_t pc, uint32_t ea, const uint8_t* line)
++{
++    const uint32_t q = ea & ~127u;
++    for (int i = 0; i < s_sfq_n; i++) if (s_sfq_q[i] == q) {
++        uint8_t* L = s_sfq_last[i];
++        const unsigned oh1 = (L[0] << 8) | L[1], oh5 = (L[8] << 8) | L[9];
++        const unsigned nh1 = (line[0] << 8) | line[1], nh5 = (line[8] << 8) | line[9];
++        if (oh1 != nh1 || oh5 != nh5) {
++            if (s_sfq_max == 0 || s_sfq_cnt++ < s_sfq_max) {
++                const unsigned long tid = (unsigned long)GetCurrentThreadId();
++                if (oh1 != nh1) fprintf(stderr, "[sf-lc] lfq_pop q=0x%08X owner=0x%08X dir=%u img=%d pc=0x%05X htid=%lu h1=%u->%u h5=%u via=spu_getllar\n", q, s_sfq_owner[i], s_sfq_dir[i], img, pc, tid, oh1, nh1, nh5);
++                if (oh5 != nh5) fprintf(stderr, "[sf-lc] lfq_push q=0x%08X owner=0x%08X dir=%u img=%d pc=0x%05X htid=%lu h5=%u->%u h1=%u via=spu_getllar\n", q, s_sfq_owner[i], s_sfq_dir[i], img, pc, tid, oh5, nh5, nh1);
++            }
++            memcpy(L, line, 16);
++        }
++        return;
++    }
++}
+ 
+ #ifdef __cplusplus
+ extern "C" {
+@@ -776,6 +810,7 @@
+          * wakes anybody. Snapshotting from `ls` makes a later store leave BOTH
+          * stale, which is exactly what makes the lost-reservation event fire. */
+         memcpy(ctx->resv_line, ls, MFC_ATOMIC_LINE);   /* snapshot for compare */
++        if (s_sfq_n) sf_lfq_spu_check(ctx->image_id, (uint32_t)(ctx->pc & SPU_LS_MASK), ea, ls);   /* [sf-blackhang] log-only */
+         /* MFC_RdAtomicStat after a GETLLAR reads 4 (GETLLAR complete), not 0:
+          * Havok's SPU allocator (GH3 collide task, LS 0xA66C) re-issues the
+          * GETLLAR until that bit is set, and spun forever on 0. PUTLLUC is 2. */
+@@ -2683,9 +2718,14 @@
+             }
+             yz_lockstep_block_begin(ctx);
+             spu_taskset_parked_add(ts, tid, wobj);
+-            spu_taskset_wait_signal(ts, tid);
++            const int sfx_rc = spu_taskset_wait_signal(ts, tid);
+             spu_taskset_parked_del(ts, tid);
+             yz_lockstep_block_end(ctx);
++            if (sfx_rc == 0x5D) {   /* [sf-spursfix] taskset shut down while parked: end the task */
++                ctx->status = SPU_STATUS_STOPPED_BY_STOP;
++                spu_halt(ctx);
++                return;
++            }
+             spu_ef_deliver_owed(ctx, wobj);
+         }
+         ctx->gpr[3]._u32[0] = 0;

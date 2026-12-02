@@ -1,0 +1,1 @@
+{ "comments": { "lineComment": "#" }, "autoClosingPairs": [{ "open": "\"", "close": "\"" }, { "open": "(", "close": ")" }, { "open": "[", "close": "]" }], "onEnterRules": [{ "beforeText": "^\\s*(if|otherwise|repeat|for each)\\b.*$", "action": { "indent": "indent" } }] }

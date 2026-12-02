@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مساعدي الذكي</title>
+<style>
+:root{--bg:#f4f5f9;--card:#fff;--fg:#1d2230;--mut:#6b7285;--acc:#2f6fd6;--line:#e3e6ee}
+@media (prefers-color-scheme:dark){:root{--bg:#171923;--card:#20232f;--fg:#eceef4;--mut:#9aa1b5;--acc:#4a88ea;--line:#323646}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI","Dubai",Tahoma,sans-serif;display:flex;justify-content:center;padding:28px 14px}
+.win{width:min(520px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.08);overflow:hidden}
+.bar{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.bar h1{font-size:17px;margin:0}.bar small{color:var(--mut);margin-inline-start:auto;font-size:12px}
+.body{padding:18px;display:flex;flex-direction:column;gap:12px}
+.f{display:flex;flex-direction:column;gap:5px}.f span,.cap{font-size:13px;color:var(--mut)}
+input,textarea{font:inherit;font-size:17px;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit}
+input:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+.b{font:inherit;font-size:16px;font-weight:600;padding:11px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+.b:active{transform:translateY(1px)}
+.lbl{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(47,111,214,.08)}
+.lbl output{font-size:24px;font-weight:700;margin-inline-start:auto}
+.box pre{margin:4px 0 0;min-height:60px;padding:10px;border:1px solid var(--line);border-radius:9px;white-space:pre-wrap;font-family:inherit;unicode-bidi:plaintext}
+#say{min-height:20px;font-size:14px;color:var(--mut);text-align:center}
+</style></head><body><div class="win">
+<div class="bar"><h1>مساعدي الذكي</h1><small>مساعدي · الضاد</small></div>
+<div class="body"><label class="f"><span>السؤال</span><textarea data-n="السؤال" dir="auto" rows="6"></textarea></label><button class="b" data-b="اسأل الذكاء">اسأل الذكاء</button><button class="b" data-b="امسح">امسح</button><div class="box"><div class="cap">الجواب</div><pre data-n="الجواب"></pre></div><div id="say"></div></div></div>
+<script>
+const R={}, H={};
+const AD="٠١٢٣٤٥٦٧٨٩";
+function num(s){ if(typeof s==="number") return s; s=String(s??"").trim().replace(/[٠-٩]/g,d=>AD.indexOf(d)).replace("٫",".").replace("،",".");
+  const n=parseFloat(s); return (s!==""&&!isNaN(n)&&/^[-+]?\d*\.?\d+$/.test(s))?n:s; }
+function el(n){ return document.querySelector('[data-n="'+CSS.escape(n)+'"]'); }
+function V(n){ if(n in R && !el(n)) return R[n]; const e=el(n); if(!e) return R[n];
+  const v=("value" in e && e.tagName!=="OUTPUT")?e.value:e.textContent; return num(v==="—"?"":v); }
+function VN(n){ const v=V(n); if(v===""||v===undefined) throw new Error("خانة «"+n+"» فاضية — اكتب فيها رقم"); if(typeof v!=="number") throw new Error("«"+v+"» في خانة «"+n+"» مو رقم"); return v; }
+function NUM(v){ if(typeof v==="number"){ if(isNaN(v)) throw new Error("فيه خانة فاضية أو فيها كلام مو رقم"); if(!isFinite(v)) throw new Error("قسمة على صفر — ما ينفع"); return Math.round(v*1e6)/1e6; }
+  if(typeof v==="string" && v!=="" && isNaN(parseFloat(v))) throw new Error("«"+v+"» مو رقم"); return v; }
+function SET(n,v){ const e=el(n); if(!e) return; if("value" in e && e.tagName!=="OUTPUT") e.value=v; else e.textContent=(v===""?"—":v); if(!el(n)) R[n]=v; }
+function CLEAR(){ document.querySelectorAll("[data-n]").forEach(e=>{ if("value" in e && e.tagName!=="OUTPUT") e.value=""; else e.textContent=(e.tagName==="OUTPUT"?"—":""); }); SAY(""); }
+function SAY(t){ document.getElementById("say").textContent=String(t); }
+function CNT(x){ return Array.isArray(x)?x.length:x; } const SUM=a=>a.reduce((p,c)=>p+c,0), MAX=a=>Math.max(...a), MIN=a=>Math.min(...a);
+H["اسأل الذكاء"]=function(){try{SET("الجواب","الرد");}catch(e){SAY("⚠ "+e.message)}};
+H["امسح"]=function(){try{CLEAR();}catch(e){SAY("⚠ "+e.message)}};
+document.querySelectorAll("[data-b]").forEach(b=>b.addEventListener("click",()=>{ const f=H[b.dataset.b]; if(f) f(); else SAY("الزر «"+b.dataset.b+"» ما له عمل — أضف: عند ضغط \""+b.dataset.b+"\""); }));
+document.querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const b=document.querySelector("[data-b]"); if(b) b.click(); } }));
+
+</script></body></html>

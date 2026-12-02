@@ -1,0 +1,49 @@
+--- a/spu_channels.c
++++ b/spu_channels.c
+@@ -2080,6 +2080,10 @@
+      * repeat: residency fixes the placement, so the delta is part of the answer. */
+     int reloc;
+     int32_t reloc_delta;
++    /* [sf-spuneg] negative entry: the full resolver returned NULL for exactly these keys (code that is not lifted
++     * runs in the interpreter, which asks again at every block). neg_left counts down; at 0 the entry is resolved
++     * again, so code that becomes lifted later is picked up within 256 lookups. */
++    uint16_t neg, neg_left;
+ } spu_dcache_ent;
+ #define SPU_DCACHE_ENTRIES 512u
+ static SPU_TLS spu_dcache_ent t_dcache[SPU_DCACHE_ENTRIES];
+@@ -2121,7 +2125,16 @@
+      * a count newer than the registry it saw. */
+     const uint32_t rgen = __atomic_load_n(&s_registry_count, __ATOMIC_ACQUIRE);
+     spu_dcache_ent* e = &t_dcache[((lsa >> 2) ^ (id * 0x9E3779B1u)) & (SPU_DCACHE_ENTRIES - 1)];
+-    if (e->fn && e->id == id && e->lsa == lsa && e->rgen == rgen &&
++    if (e->neg && e->id == id && e->lsa == lsa && e->rgen == rgen &&
++        e->residency == c->dcache_residency && e->image == c->image_id &&
++        e->ovl == c->resident_ovl && e->task == c->resident_task && e->neg_left) {
++        e->neg_left--;
++        if (mode != 2) return NULL;
++        if (spu_lifted_lookup_full(ctx, lsa, NULL) == NULL) return NULL;   /* shadow: verify the negative */
++        __atomic_fetch_add(&s_dcache_shadow_bad, 1, __ATOMIC_RELAXED);
++        e->neg = 0;                                                       /* fall through to a fresh resolve */
++    }
++    if (e->fn && !e->neg && e->id == id && e->lsa == lsa && e->rgen == rgen &&
+         e->residency == c->dcache_residency && e->image == c->image_id &&
+         e->ovl == c->resident_ovl && e->task == c->resident_task) {
+         if (e->reloc) c->reloc_delta = e->reloc_delta;
+@@ -2153,6 +2166,17 @@
+         e->residency = c->dcache_residency; e->image = c->image_id;
+         e->ovl = c->resident_ovl; e->task = c->resident_task;
+         e->reloc = reloc; e->reloc_delta = c->reloc_delta;
++        e->neg = 0;
++    } else {
++        static int neg_on = -1;   /* [sf-spuneg] SPU_NEG_CACHE=0 = old behaviour (misses never cached) */
++        if (neg_on < 0) { const char* ev = getenv("SPU_NEG_CACHE"); neg_on = (ev && ev[0] == '0') ? 0 : 1;
++                          fprintf(stderr, "[sf-spuneg] negative dispatch cache %s%c", neg_on ? "ON" : "OFF", 10); }
++        if (neg_on) {
++            e->fn = NULL; e->id = id; e->lsa = lsa; e->rgen = rgen;
++            e->residency = c->dcache_residency; e->image = c->image_id;
++            e->ovl = c->resident_ovl; e->task = c->resident_task;
++            e->reloc = 0; e->reloc_delta = 0; e->neg = 1; e->neg_left = 255;
++        }
+     }
+     return fn;
+ }

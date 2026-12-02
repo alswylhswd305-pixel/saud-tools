@@ -1,0 +1,15 @@
+{
+  "workspace": "workspaces/default",
+  "lm_studio": {
+    "base_url": "http://localhost:1234/v1",
+    "model": "auto",
+    "timeout": 90
+  },
+  "permissions_level": 2,
+  "max_active_workers": 8,
+  "logical_agent_capacity": 100,
+  "autonomous_mode": false,
+  "voice_enabled": false,
+  "search_enabled": true,
+  "ai_eyes_port": 5000
+}

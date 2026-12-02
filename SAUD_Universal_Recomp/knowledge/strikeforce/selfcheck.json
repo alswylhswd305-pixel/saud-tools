@@ -1,0 +1,914 @@
+[
+ {
+  "info": "}",
+  "kind": "command",
+  "name": "saud fixdb stats",
+  "ok": true
+ },
+ {
+  "info": "]",
+  "kind": "command",
+  "name": "saud tools --json",
+  "ok": true
+ },
+ {
+  "info": "  --resume",
+  "kind": "command",
+  "name": "saud find-spu --help",
+  "ok": true
+ },
+ {
+  "info": "  --timeout TIMEOUT",
+  "kind": "command",
+  "name": "saud formal --help",
+  "ok": true
+ },
+ {
+  "info": "  --profile PROFILE",
+  "kind": "command",
+  "name": "saud pipeline --help",
+  "ok": true
+ },
+ {
+  "info": "  --ini INI",
+  "kind": "command",
+  "name": "saud prompts --help",
+  "ok": true
+ },
+ {
+  "info": "  --compile-only",
+  "kind": "command",
+  "name": "saud build --help",
+  "ok": true
+ },
+ {
+  "info": "  --quick",
+  "kind": "command",
+  "name": "saud kb --help",
+  "ok": true
+ },
+ {
+  "info": "1 missing [('platform.firmware-dependency', 'play_logs/native_n31_20261130-013519_stdout.log')]",
+  "kind": "evidence",
+  "name": "Fix DB evidence paths exist",
+  "ok": false
+ },
+ {
+  "info": "sfauto\\exe_copies\\1786_movie_v5\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1805\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_1805.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1806\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_1806.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1806voice\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_1806voice.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1807trace\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_1807trace.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1810frametime\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_1810frametime.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1810frametimec\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_1810frametimec.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1811combined\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_1811combined.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1812shadercache\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_1812shadercache.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1813shaderwarm\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_1813shaderwarm.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1814audiotiming\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_1814audiotiming.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1809attr1\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_ATTR1EXP.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1809attr1\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_ATTR1RDC.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1806voice\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_ATTR1TRACE.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1801_audio\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_AUDIO1801.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1786_blackhang\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_BLACKHANG.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1786_blackhang\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_BLACKHANG_PAD.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1787_bundle\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_BUNDLE1787.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1787_bundle\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_BUNDLE1787_PAD.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\candidate_g8\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_CANDIDATE_G8.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\candidate_g8a\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_CANDIDATE_G8a.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\candidate_g8b\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_CANDIDATE_G8b.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\candidate_g9\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_CANDIDATE_G9.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1776_clothv2_arl\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_CLOTHV2ARL_1776.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1775_clothv2\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_CLOTHV2_1775.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1799_combo\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_COMBO1799.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1796_diag\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_DIAG1796.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\diag_mtc\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_DIAG_MTC.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\diag_n14_gputime\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_DIAG_N14_GPUTIME.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\diag_n19_iq\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_DIAG_N19_IQ.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\diag_n4b_mtc\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_DIAG_N4B_MTC.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\diag_n4b_probe\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_DIAG_N4B_PROBE.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\diag_n4b_probe2\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_DIAG_N4B_PROBE2.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\diag_n4b_vbd\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_DIAG_N4B_VBD.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1740_halt_diag\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_DMAWATCH1740.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1760_faces_fix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_FACES1760.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1545_lfqsize\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_FIX1545.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1650_ovl1\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_FIX1650.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1795_fix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_FIX1795.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1797_fix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_FIX1797.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1784_frontface\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_FRONTFACE1784.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1801_gamma\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_GAMMA1801.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1785_mixfix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_GATE1785.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1793_gatefix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_GATEFIX1793.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1793_gatefix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_GATEFIX1793_PAD.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\golden_g1\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_GOLDEN_G1.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\golden_g2\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_GOLDEN_G2.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\golden_g3\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_GOLDEN_G3.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\golden_g4b\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_GOLDEN_G4b.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\golden_g5\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_GOLDEN_G5.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\golden_g6\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_GOLDEN_G6.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\golden_g7\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_GOLDEN_G7.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1740_halt_diag\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_HALTDIAG1740.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1794_hidpi\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_HIDPI1794_BLACKDIAG.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1794_hidpi\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_HIDPI1794_PAD.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1798_light\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_LIGHT1798.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1801_lwc\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_LWC1801.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1785_mixfix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_MIXDIAG1785.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1786_movie_v5\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_MOVIE1786_TEST.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1786_movie_v5\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_MOVIEV5_PAD.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n1\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N1.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n10\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N10.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n14\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N14.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n16\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N16.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n17\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N17.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n18\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N18.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n19\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N19.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n2\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N2.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n20\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N20.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n21\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N21.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n22\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N22.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n23\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N23.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n24\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N24.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n25\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N25.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n26\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N26.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n27\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N27.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n28\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N28.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n29\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N29.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n2b\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N2B.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n3\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N3.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n30\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N30.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n31\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N31.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n3b\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N3B.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n4\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N4.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n4b\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N4B.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n4bf\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N4BF.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n5\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N5.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n6\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N6.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n8\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N8.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n8f\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N8F.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n9\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N9.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n9b\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_NATIVE_N9B.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1801_pacing\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_PACING1801.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1802_pacing\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_PACING1802.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1760_putinputs\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_PUTINPUTS1760.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1750_putwatch\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_PUTWATCH1750.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc1\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC1.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc10\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC10.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc12\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC12.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc13\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC13.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc14\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC14.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc15\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC15.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc16diag\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC16diag.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc16ip\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC16ip.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc17\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC17.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc2\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC2.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc2b\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC2B.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc3\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC3.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc3s\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC3S.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc4\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC4.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc4b\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC4B.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc4c\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC4C.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc5\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC5.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc6\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC6.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc7\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC7.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\rc8\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RC8.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n19\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RELEASE_N19.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\native_n22\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RELEASE_N22.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1760_faces_fix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RINGLIMIT1760.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1760_putinputs\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RINGWATCH1760.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1760_putinputs\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RINGWATCHB1760.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1760_faces_fix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RUNC1760.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1760_faces_fix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RUND1760.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1760_faces_fix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_RUNE1760.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1803_scissor\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_SCISSOR1803.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1810scoped\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_SCOPED1810_RDC.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1786_sfrace\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_SFRACE.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1780_shadowfix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_SHADOW1780.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1800_shadow\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_SHADOW1800.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1791_spursfix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_SPURSFIX1791.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1791_spursfix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_SPURSFIX1791_PAD.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1792_stubs\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_STUBS1792.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1792_stubs\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_STUBS1792_PAD.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1804_sys\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_SYS1804.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1785_mixfix\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_TEST1785.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\trace_t1\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_TRACE_T1.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\trace_t2\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_TRACE_T2.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1786_voicediag\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_VOICEDIAG1786.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1786_voicediag\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_VOICEDIAG1786_PAD.bat",
+  "ok": true
+ },
+ {
+  "info": "sfauto\\exe_copies\\1808voice\\MyGameRecomp.exe",
+  "kind": "launcher",
+  "name": "PLAY_Strikeforce_VOICETRACE.bat",
+  "ok": true
+ },
+ {
+  "info": "OK",
+  "kind": "tests",
+  "name": "unit tests (tests/)",
+  "ok": true
+ },
+ {
+  "info": "21 pass, 1 fail ['fixN32_atomicsave:atomicsave'], 29 legacy without input",
+  "kind": "patches",
+  "name": "registered patches replay",
+  "ok": false
+ },
+ {
+  "info": "",
+  "kind": "knowledge",
+  "name": "knowledge files up to date",
+  "ok": true
+ }
+]

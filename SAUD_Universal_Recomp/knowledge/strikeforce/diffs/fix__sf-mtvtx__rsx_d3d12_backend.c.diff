@@ -1,0 +1,166 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -6366,6 +6366,7 @@
+ /* ======================================================================== [sf-fix1797] end */
+ 
+ static void render_frame_impl(void);
++static void mtv_barrier(void);   /* [sf-mtvtx] defined with the vertex fetch code */
+ static int s_sf_flushing;   /* [sf-ft1810] forward declaration (defined with the flush code, or by 1802's forward decl) */
+ static int s_sf_flushing_ft_get(void) { return s_sf_flushing; }
+ static void render_frame(void)   /* [sf-ft1810] timing wrapper */
+@@ -6394,6 +6395,7 @@
+      * (gcm/cube: triangles mixing stale and new vertices -> missing/sliver
+      * polygons). These workloads are a few draws/frame, so full serialisation
+      * costs little. */
++    mtv_barrier();   /* [sf-mtvtx] worker-converted vertices complete before anything is recorded or submitted */
+     wait_for_gpu();
+     sf_dg_batch_begin(s_sf_flushing);   /* [sf-diag1796] log-only batch/frame bookkeeping */
+     rdoc_frame_begin(s_d3d.draw_count);
+@@ -8948,6 +8950,121 @@
+                  fprintf(stderr, "[sf-wcfix] staged vertex writes %s%c", v ? "ON" : "OFF", 10); }
+     return v;
+ }
++/* [sf-mtvtx] worker-thread vertex conversion for the strip/fan path (see fixN6_mtdraw/patch_mtvtx.py). */
++typedef struct { int ne; VFAttr a[16]; VPSlot tmpl[16]; } MtvPlan;
++typedef struct { MtvPlan plan; VPSlot* dst; const u32* vix; u32 n; } MtvJob;
++#define MTV_CAP 4096u
++static struct {
++    int init, on, verify, nthreads;
++    MtvJob* jobs; u32* vix;
++    volatile LONG64 published, claimed, done, verified;
++    SRWLOCK lk; CONDITION_VARIABLE cv;
++    unsigned long long n_jobs, n_verts, n_bad, n_helped;
++} s_mtv;
++static void vf_read_plan(const MtvPlan* pl, u32 vi, VPSlot* out16)
++{
++    memcpy(out16, pl->tmpl, sizeof pl->tmpl);
++    for (int k = 0; k < pl->ne; k++) {
++        const VFAttr* f = &pl->a[k];
++        const u8* p = f->base + (size_t)vi * f->stride;
++        float* out = out16[f->slot].v; u32 n = f->n;
++        switch (f->type) {
++        case 2: for (u32 c = 0; c < n; c++) out[c] = vf_bef(p + c * 4); break;
++        case 3: for (u32 c = 0; c < n; c++) out[c] = vf_half(p + c * 2); break;
++        case 4: for (u32 c = 0; c < n; c++) out[c] = p[c] / 255.0f; break;
++        case 1: for (u32 c = 0; c < n; c++) { s16 s = (s16)((p[c*2] << 8) | p[c*2+1]); out[c] = (float)s / 32767.0f; } break;
++        case 5: for (u32 c = 0; c < n; c++) out[c] = (float)(s16)((p[c*2] << 8) | p[c*2+1]); break;
++        case 6: { const u32 w = ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | p[3];
++                  s32 x = (s32)(w & 0x7FF);          if (x & 0x400) x -= 0x800;
++                  s32 y = (s32)((w >> 11) & 0x7FF); if (y & 0x400) y -= 0x800;
++                  s32 z = (s32)((w >> 22) & 0x3FF); if (z & 0x200) z -= 0x400;
++                  out[0] = (float)x / 1023.0f; out[1] = (float)y / 1023.0f; out[2] = (float)z / 511.0f; out[3] = 1.0f; n = 4; } break;
++        case 7: for (u32 c = 0; c < n; c++) out[c] = (float)p[c]; break;
++        default: for (u32 c = 0; c < n; c++) out[c] = vf_bef(p + c * 4); break;
++        }
++        if (n < 4) out[3] = 1.0f;
++        if (n < 3) out[2] = 0.0f;
++        if (n < 2) out[1] = 0.0f;
++    }
++}
++static void mtv_run(const MtvJob* j)
++{
++    for (u32 i = 0; i < j->n; i++) { VPSlot tmp[16]; vf_read_plan(&j->plan, j->vix[i], tmp); memcpy(&j->dst[(u64)i * 16], tmp, sizeof tmp); }
++}
++static int mtv_try_one(void)   /* claim and run one job; 0 = nothing to claim */
++{
++    for (;;) {
++        const LONG64 c = s_mtv.claimed, pub = s_mtv.published;
++        if (c >= pub) return 0;
++        if (InterlockedCompareExchange64(&s_mtv.claimed, c + 1, c) == c) {
++            mtv_run(&s_mtv.jobs[c % MTV_CAP]); InterlockedIncrement64(&s_mtv.done); return 1;
++        }
++    }
++}
++static DWORD WINAPI mtv_worker(void* arg)
++{
++    (void)arg;
++    for (;;) {
++        if (mtv_try_one()) continue;
++        AcquireSRWLockExclusive(&s_mtv.lk);
++        while (s_mtv.claimed >= s_mtv.published) SleepConditionVariableSRW(&s_mtv.cv, &s_mtv.lk, INFINITE, 0);
++        ReleaseSRWLockExclusive(&s_mtv.lk);
++    }
++}
++static int mtv_enabled(void)
++{
++    if (!s_mtv.init) {
++        s_mtv.init = 1;
++        const char* e = getenv("SF_MTVTX_OFF"); s_mtv.on = (e && atoi(e)) ? 0 : 1;
++        const char* t = getenv("SF_MTVTX_THREADS"); s_mtv.nthreads = t ? atoi(t) : 6;
++        if (s_mtv.nthreads < 1) s_mtv.on = 0; if (s_mtv.nthreads > 16) s_mtv.nthreads = 16;
++        s_mtv.verify = getenv("SF_MTVTX_VERIFY") ? 1 : 0;
++        if (s_mtv.on) {
++            s_mtv.jobs = (MtvJob*)calloc(MTV_CAP, sizeof(MtvJob));
++            s_mtv.vix = (u32*)calloc((size_t)2 * MAX_VERTICES, sizeof(u32));
++            InitializeSRWLock(&s_mtv.lk); InitializeConditionVariable(&s_mtv.cv);
++            if (!s_mtv.jobs || !s_mtv.vix) s_mtv.on = 0;
++            for (int i = 0; s_mtv.on && i < s_mtv.nthreads; i++) {
++                HANDLE h = CreateThread(NULL, 0, mtv_worker, NULL, 0, NULL);
++                if (h) { SetThreadDescription(h, L"sf-mtvtx"); CloseHandle(h); }
++            }
++        }
++        fprintf(stderr, "[sf-mtvtx] worker vertex conversion %s (%d threads%s)%c", s_mtv.on ? "ON" : "OFF", s_mtv.nthreads,
++                s_mtv.verify ? ", VERIFY" : "", 10);
++    }
++    return s_mtv.on;
++}
++static void mtv_submit(VPSlot* dst, const u32* vix, u32 n)
++{
++    /* slot reuse guard: jobs claimed earlier than claimed-17 are finished (at most 16 workers + this thread run at once),
++     * so keep the slot being written (published % CAP) outside [claimed-32, published). */
++    while (s_mtv.published - s_mtv.claimed + 32 >= (LONG64)MTV_CAP) { if (!mtv_try_one()) SwitchToThread(); s_mtv.n_helped++; }
++    MtvJob* j = &s_mtv.jobs[s_mtv.published % MTV_CAP];
++    j->plan.ne = s_vf.ne; memcpy(j->plan.a, s_vf.a, sizeof s_vf.a); memcpy(j->plan.tmpl, s_vf.tmpl, sizeof s_vf.tmpl);
++    j->dst = dst; j->vix = vix; j->n = n;
++    AcquireSRWLockExclusive(&s_mtv.lk); InterlockedIncrement64(&s_mtv.published); ReleaseSRWLockExclusive(&s_mtv.lk);
++    WakeConditionVariable(&s_mtv.cv);
++    s_mtv.n_jobs++; s_mtv.n_verts += n;
++}
++static void mtv_barrier(void)   /* every queued job finished; the caller helps */
++{
++    if (!s_mtv.init || !s_mtv.on) return;
++    while (s_mtv.done < s_mtv.published) { if (!mtv_try_one()) SwitchToThread(); }
++    if (s_mtv.verify) {
++        LONG64 q0 = s_mtv.verified; if (s_mtv.published - q0 > (LONG64)MTV_CAP - 64) q0 = s_mtv.published - ((LONG64)MTV_CAP - 64);   /* older slots reused */
++        for (LONG64 q = q0; q < s_mtv.published; q++) {
++            const MtvJob* j = &s_mtv.jobs[q % MTV_CAP];
++            for (u32 i = 0; i < j->n; i++) { VPSlot ref[16]; vf_read_plan(&j->plan, j->vix[i], ref);
++                if (memcmp(ref, &j->dst[(u64)i * 16], sizeof ref)) s_mtv.n_bad++; }
++        }
++        s_mtv.verified = s_mtv.published;
++    }
++    { static unsigned long long last = 0;
++      if (s_mtv.n_jobs - last >= 500000ull) { last = s_mtv.n_jobs;
++          fprintf(stderr, "[sf-mtvtx] jobs %llu, vertices %llu, producer helped %llu, verify mismatches %llu%s%c",
++                  s_mtv.n_jobs, s_mtv.n_verts, s_mtv.n_helped, s_mtv.n_bad, s_mtv.verify ? "" : " (verify off)", 10); } }
++}
++
+ static inline void vtx_out(int vfast, const rsx_state* st, u32 vi, VPSlot* dst)
+ {
+     if (!wcfix_on()) { if (vfast) vf_read(vi, dst); else read_vp_vertex(st, vi, dst); return; }
+@@ -9763,6 +9880,8 @@
+     VPSlot* vb = (VPSlot*)((u8*)s_d3d.vp_vb_mapped + (u64)s_d3d.vp_parity * MAX_VERTICES * VP_VERT_STRIDE);
+     u32* ib = (u32*)s_d3d.vp_ib_mapped + (u64)s_d3d.vp_parity * VP_MAX_INDICES + s_d3d.vp_ib_offset;
+     const int vfast = vf_plan(state);   /* [sf-vfetch] */
++    const int mt = vfast && mtv_enabled();   /* [sf-mtvtx] */
++    u32* mtvix = mt ? s_mtv.vix + (u64)s_d3d.vp_parity * MAX_VERTICES : NULL;
+     u32 n = 0, o = 0;
+     for (u32 k = 0; k < count; k++) {
+         const u32 ix = read_guest_index(state, first + k);
+@@ -9778,13 +9897,14 @@
+             }
+             if (s_ix_stamp[g] != s_ix_gen) {
+                 s_ix_stamp[g] = s_ix_gen; s_ix_slot[g] = n;
+-                vtx_out(vfast, state, g, &vb[(u64)(vbase + n) * 16]);   /* [sf-vfetch][sf-wcfix] */
++                if (mt) mtvix[vbase + n] = g; else vtx_out(vfast, state, g, &vb[(u64)(vbase + n) * 16]);   /* [sf-vfetch][sf-wcfix][sf-mtvtx] */
+                 n++;
+             }
+             ib[o++] = s_ix_slot[g];
+         }
+     }
+-    if (!o) { s_strip_run = saved; return 0; }                    /* no triangle: let the old path decide */
++    if (!o) { s_strip_run = saved; return 0; }
++    if (mt && n) mtv_submit(&vb[(u64)vbase * 16], mtvix + vbase, n);   /* [sf-mtvtx] accepted: convert on the workers */                    /* no triangle: let the old path decide */
+     s_ix_vbase = vbase; s_ix_nverts = n;                          /* the record below reads these, like the TRIANGLES run */
+     s_d3d.vp_vb_offset += n * VP_VERT_STRIDE;
+     s_d3d.vp_ib_offset += o;

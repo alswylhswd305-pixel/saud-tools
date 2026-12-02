@@ -1,0 +1,44 @@
+--- a/rsx_commands.c
++++ b/rsx_commands.c
+@@ -469,6 +469,20 @@
+ volatile unsigned g_sf_shader_window = 0;
+ volatile unsigned g_sf_window_offset = 0;
+ volatile unsigned g_sf_vtx_inval = 0;
++/* [sf-1805] registers the legacy path dropped, kept outside rsx_state like the packer (PSL1GHT nv40.h names):
++ *   0x0100 NV40TCL_NOP (the hardware does nothing; counted),
++ *   0x0194/0x018C/0x01B4/0x01B8 DMA_COLOR0..3, 0x0198 DMA_ZETA: surface location, CELL_GCM_CONTEXT_DMA_MEMORY_FRAME_BUFFER
++ *     0xFEED0000 = local, 0xFEED0001 = HOST_BUFFER (main memory by IO offset),
++ *   0x0368 SHADE_MODEL (0x1D00 flat, 0x1D01 smooth), 0x036C BLEND_ENABLE_MRT (bit1..3 = colour target B..D),
++ *   0x1828/0x182C POLYGON_MODE_FRONT/BACK (0x1B00 point, 0x1B01 line, 0x1B02 fill). */
++volatile unsigned g_sf1805_ctxdma[5] = {0xFEED0000u, 0xFEED0000u, 0xFEED0000u, 0xFEED0000u, 0xFEED0000u};   /* A B C D ZETA */
++volatile unsigned g_sf1805_shade = 0x1D01u, g_sf1805_blend_mrt = 0, g_sf1805_poly_mode[2] = {0x1B02u, 0x1B02u};
++volatile unsigned g_sf1805_nop_n = 0;
++static void sf1805_note(u32 method, u32 old, u32 data)
++{
++    static int n = 0;
++    if (old != data && n < 48) { n++; fprintf(stderr, "[sf-1805] m=0x%04X 0x%08X -> 0x%08X%c", method, old, data, 10); }
++}
+ int rsx_process_method(rsx_state* state, u32 method, u32 data)
+ {
+     { unsigned _p = g_sf_rsx_ring_pos++ & 511u; g_sf_rsx_ring_m[_p] = method; g_sf_rsx_ring_d[_p] = data; }
+@@ -486,6 +500,20 @@
+           if (*r != data && _n < 24) { _n++; float f; memcpy(&f, &data, 4);
+               fprintf(stderr, "[sf-poly1800] m=0x%04X = 0x%08X (%g)%c", method, data, (double)f, 10); } }
+         *r = data;
++    }
++    /* [sf-1805] */
++    if (method == 0x0100) { g_sf1805_nop_n++; }
++    else if (method == 0x0194 || method == 0x018C || method == 0x01B4 || method == 0x01B8 || method == 0x0198) {
++        const int k = method == 0x0194 ? 0 : method == 0x018C ? 1 : method == 0x01B4 ? 2 : method == 0x01B8 ? 3 : 4;
++        sf1805_note(method, g_sf1805_ctxdma[k], data);
++        if (g_sf1805_ctxdma[k] != data) state->surface_dirty = 1;
++        g_sf1805_ctxdma[k] = data;
++    }
++    else if (method == 0x0368) { sf1805_note(method, g_sf1805_shade, data); g_sf1805_shade = data; }
++    else if (method == 0x036C) { sf1805_note(method, g_sf1805_blend_mrt, data); g_sf1805_blend_mrt = data; state->blend_dirty = 1; }
++    else if (method == 0x1828 || method == 0x182C) {
++        const int k = method == 0x182C;
++        sf1805_note(method, g_sf1805_poly_mode[k], data); g_sf1805_poly_mode[k] = data;
+     }
+     /* SF_METHLOG=1 (diagnostic): value changes of registers the legacy path
+      * ignores today -- vertex base offset/index (0x1738/0x173C), ZMIN_MAX_CONTROL

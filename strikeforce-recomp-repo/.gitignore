@@ -1,0 +1,74 @@
+# ---- NEVER COMMIT GAME DATA, FIRMWARE, KEYS OR BUILDS ----
+# disc / firmware / filesystem roots
+vfs/
+**/dev_bdvd/
+**/dev_flash/
+**/dev_hdd0/
+**/dev_hdd1/
+PS3_GAME/
+firmware/
+*.pup
+*.PUP
+*.pkg
+*.iso
+*.ISO
+*.rap
+*.edat
+*.sdat
+*.sprx
+*.self
+*.SELF
+*.elf
+*.ELF
+*.bin
+*.BIN
+EBOOT*
+*.key
+keys/
+**/*.keys
+# local lift output (generated from the game binary)
+out/
+**/recompiled/
+**/spu/
+**/generated_spu/
+ppu_recomp*.cpp
+ppu_recomp*.h
+spu_recomp*.c
+spu_recomp*.h
+ppu_hle_nids.cpp
+EBOOT.*.json
+funcidx.json
+# builds
+bld/
+build/
+**/bld_src/
+*.exe
+*.obj
+*.lib
+*.pdb
+*.ilk
+*.dll
+.ninja_*
+CMakeCache.txt
+CMakeFiles/
+# runs, logs, state, screenshots (contain game data/output)
+logs/
+*.log
+runs/
+local-runs/
+state/
+screens/
+*.png
+!docs/title-screen.png
+*.jpg
+findings*.json
+corpus.json
+feedback/
+trace/*.csv
+# local config / secrets
+scripts/env.local.ps1
+.env
+*.zip
+*.tgz
+__pycache__/
+*.pyc

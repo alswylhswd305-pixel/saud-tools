@@ -1,0 +1,351 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -168,6 +168,12 @@
+     /* [sf-fix1797] is_clear == 2: an in-order GPU copy (NV3089 1:1 blit out of the display
+      * surface) into the off_rt at rt_off. Read only for such records (memset on creation). */
+     u32   cp_sx, cp_sy, cp_dx, cp_dy, cp_w, cp_h;
++    /* [sf-1803] guest scissor (0x08C0/0x08C4), depth clip range (0x0394/0x0398), window offset
++     * (0x02B8), SHADER_WINDOW (0x1D88) and the TEX_COORD_CONTROL 2D bits, at draw time. */
++    u32   sc_x, sc_y, sc_w, sc_h;
++    float cmin, cmax;
++    u32   winofs, shwin, texcc2d;
++    u32   fpk1803;      /* extra FP pipeline key: texcc 2D bits + WPOS window convention */
+ } D3D12DrawRecord;
+ /* An indexed run (upload_tris_vp_ix) may take the next batch; cleared with the records. */
+ static int s_ix_run_valid;
+@@ -278,6 +284,7 @@
+     u64 zs;                 /* depth/stencil state, rsx_zs_key (PSO key) */
+     u32 shadow_mask;        /* depth-comparison units (PSO key) */
+     rsx_fp_shadow_desc shadow[16];  /* their compare func/filter (PSO key) */
++    u32 k1803;              /* [sf-1803] texcc 2D bits + WPOS convention (PSO key) */
+     ID3D12PipelineState* pso;
+ } VPFPEntry;
+ /* Guest-FP PSO cache. 16 entries thrashed badly: this title needs far more
+@@ -434,6 +441,205 @@
+ } D3D12State;
+ 
+ static D3D12State s_d3d;
++/* ---- [sf-1803] scissor / attrib masks / tex coord control / viewport xform / clip range /
++ * window offset / shader window / vertex invalidate. Each has an off switch (=1 restores 1801). */
++extern volatile unsigned g_sf_texcc[10], g_sf_shader_window, g_sf_window_offset, g_sf_vtx_inval;
++static int sf1803_off(const char* name, int* cache)
++{
++    if (*cache < 0) { const char* e = getenv(name); *cache = (e && e[0] == '1') ? 1 : 0;
++        fprintf(stderr, "[sf-1803] %s=%d%c", name, *cache, 10); }
++    return *cache;
++}
++static int s_off_scissor = -1, s_off_attrmask = -1, s_off_texcc = -1, s_off_vpxform = -1,
++           s_off_cliprange = -1, s_off_winofs = -1, s_off_winorigin = -1, s_off_vtxinv = -1;
++static u32 s_sf1803_fpk;   /* the draw's fpk1803, set before vp_get_fp_pso (part of the FP key) */
++static void sf1803_rec(D3D12DrawRecord* dr)
++{
++    const rsx_state* st = s_d3d.current_rsx_state;
++    dr->sc_x = st ? st->scissor_x : 0; dr->sc_y = st ? st->scissor_y : 0;
++    dr->sc_w = st ? st->scissor_w : 4096; dr->sc_h = st ? st->scissor_h : 4096;
++    dr->cmin = st ? st->clip_min : 0.0f; dr->cmax = st ? st->clip_max : 1.0f;
++    dr->winofs = g_sf_window_offset;
++    dr->shwin = g_sf_shader_window;
++    u32 m = 0;
++    for (int i = 0; i < 10; i++) if (g_sf_texcc[i] & 1u) m |= 1u << i;
++    dr->texcc2d = m;
++    u32 k = 0;
++    if (!sf1803_off("TEXCC_OFF", &s_off_texcc)) k |= m;
++    if (!sf1803_off("WINORIGIN_OFF", &s_off_winorigin) && ((dr->shwin >> 12) & 0xFu) == 1u && (dr->shwin & 0xFFFu))
++        k |= ((dr->shwin & 0xFFFu) << 10) | ((((dr->shwin >> 16) & 0xFu) == 1u) ? (1u << 22) : 0u) | (1u << 23);
++    dr->fpk1803 = k;
++}
++/* Viewport epilogue x/y from the guest SET_VIEWPORT_SCALE/OFFSET (window = ndc * scale + offset),
++ * expressed in the D3D viewport the replay sets from the guest rect (0x0A00/0x0A04); and the
++ * z lane rebased on the depth clip range so D3D's [MinDepth,MaxDepth] clip equals the guest's. */
++static void sf1803_vpx(const rsx_state* st, const D3D12DrawRecord* dr, float* vpx)
++{
++    if (!st || !dr) return;
++    if (!sf1803_off("VPXFORM_OFF", &s_off_vpxform) && dr->vp_w >= 2 && dr->vp_h >= 2) {
++        const float sx = st->viewport_scale[0], sy = st->viewport_scale[1];
++        const float ox = st->viewport_offset[0], oy = st->viewport_offset[1];
++        if (sx != 0.0f && sy != 0.0f) {
++            const float vw = (float)dr->vp_w, vh = (float)dr->vp_h;
++            float a = 2.0f * sx / vw, c = 2.0f * (ox - (float)dr->vp_x) / vw - 1.0f;
++            float bb = -2.0f * sy / vh, d = 1.0f - 2.0f * (oy - (float)dr->vp_y) / vh;
++            if (fabsf(a - 1.0f) < 1e-5f) a = 1.0f;  if (fabsf(c) < 1e-5f) c = 0.0f;
++            if (fabsf(bb - 1.0f) < 1e-5f) bb = 1.0f; if (fabsf(d) < 1e-5f) d = 0.0f;
++            if (isfinite(a) && isfinite(bb) && isfinite(c) && isfinite(d)) {
++                vpx[0] = a; vpx[4] = c; vpx[1] = bb; vpx[5] = d;
++                if (a != 1.0f || bb != 1.0f || c != 0.0f || d != 0.0f) {
++                    static int _n = 0; static float la = 0, lb = 0, lc = 0, ld = 0;
++                    if (_n < 24 && (a != la || bb != lb || c != lc || d != ld)) { _n++; la = a; lb = bb; lc = c; ld = d;
++                        fprintf(stderr, "[sf-vpxform1803] rect %u,%u %ux%u scale (%g,%g) offset (%g,%g) -> ndc x*%g%+g y*%g%+g%c",
++                                dr->vp_x, dr->vp_y, dr->vp_w, dr->vp_h, (double)sx, (double)sy, (double)ox, (double)oy,
++                                (double)a, (double)c, (double)bb, (double)d, 10); } }
++            }
++        }
++    }
++    if (!sf1803_off("CLIPRANGE_OFF", &s_off_cliprange)) {
++        const float lo = dr->cmin, hi = dr->cmax;
++        if (lo >= 0.0f && hi <= 1.0f && hi > lo && !(lo == 0.0f && hi == 1.0f)) {
++            const float r = hi - lo;
++            vpx[2] = vpx[2] / r; vpx[6] = (vpx[6] - lo) / r;
++            static int _n = 0; if (_n < 8) { _n++;
++                fprintf(stderr, "[sf-cliprange1803] depth clip [%g,%g]%c", (double)lo, (double)hi, 10); }
++        }
++    }
++}
++/* Per-draw viewport/scissor: window offset, depth clip range, and the guest scissor intersected
++ * with the viewport rect and the target. */
++static void sf1803_fix_rect(const D3D12DrawRecord* dr, int guest_rect, float tw, float th,
++                            D3D12_VIEWPORT* dvp, D3D12_RECT* dsc)
++{
++    long ox = 0, oy = 0;
++    if (!sf1803_off("WINOFS_OFF", &s_off_winofs) && dr->winofs) {
++        ox = (long)(dr->winofs & 0xFFFFu); oy = (long)(dr->winofs >> 16);
++        if (guest_rect) {
++            dvp->TopLeftX += (float)ox; dvp->TopLeftY += (float)oy;
++            dsc->left += ox; dsc->right += ox; dsc->top += oy; dsc->bottom += oy;
++        }
++    }
++    if (!sf1803_off("CLIPRANGE_OFF", &s_off_cliprange)) {
++        if (dr->cmin >= 0.0f && dr->cmax <= 1.0f && dr->cmax > dr->cmin) {
++            dvp->MinDepth = dr->cmin; dvp->MaxDepth = dr->cmax;
++        }
++    }
++    if (!sf1803_off("SCISSOR_OFF", &s_off_scissor)) {
++        long l = (long)dr->sc_x + ox, t = (long)dr->sc_y + oy;
++        long r = l + (long)dr->sc_w, btm = t + (long)dr->sc_h;
++        if (l < dsc->left) l = dsc->left;
++        if (t < dsc->top) t = dsc->top;
++        if (r > dsc->right) r = dsc->right;
++        if (btm > dsc->bottom) btm = dsc->bottom;
++        if (l < 0) l = 0;
++        if (t < 0) t = 0;
++        if (r > (long)tw) r = (long)tw;
++        if (btm > (long)th) btm = (long)th;
++        if (r <= l || btm <= t) { l = t = r = btm = 0; }
++        if (l != dsc->left || t != dsc->top || r != dsc->right || btm != dsc->bottom) {
++            static int _n = 0; static long pl = -1, pt = -1, pr = -1, pb = -1;
++            if (_n < 40 && (l != pl || t != pt || r != pr || btm != pb)) { _n++; pl = l; pt = t; pr = r; pb = btm;
++                fprintf(stderr, "[sf-scissor1803] target %gx%g vp-rect (%ld,%ld)-(%ld,%ld) guest scissor x=%u y=%u w=%u h=%u -> (%ld,%ld)-(%ld,%ld)%c",
++                        (double)tw, (double)th, (long)dsc->left, (long)dsc->top, (long)dsc->right, (long)dsc->bottom,
++                        dr->sc_x, dr->sc_y, dr->sc_w, dr->sc_h, l, t, r, btm, 10); }
++        }
++        dsc->left = l; dsc->top = t; dsc->right = r; dsc->bottom = btm;
++    }
++}
++/* VS: SET_VERTEX_ATTRIB_INPUT_MASK (0x1FF0, bit i = attribute i is fetched) and
++ * SET_VERTEX_ATTRIB_OUTPUT_MASK (0x1FF4: bit0/2 front/back diffuse, 1/3 front/back specular,
++ * 4 fog, 12/13 TEX8/9, 14..21 TEX0..7). An attribute that is not fetched reads as the
++ * decompiler's unset value (0,0,0,1); an output that is not sent to the FP reads as an unwritten
++ * output does (0,0,0,1). */
++static u32 sf1803_vs_key(const rsx_state* st)
++{
++    if (!st || sf1803_off("ATTRMASK_OFF", &s_off_attrmask)) return 0;
++    static int out_on = -1; if (out_on < 0) { const char* e = getenv("ATTRMASK_OUT"); out_on = (e && e[0] == '1') ? 1 : 0; }
++    return (st->vertex_attrib_input_mask & 0xFFFFu) ^ (out_on ? st->vertex_attrib_output_mask * 2654435761u : 0u) ^ 0x18030000u;
++}
++static void sf1803_vs_patch(const rsx_state* st, char* hlsl, size_t cap)
++{
++    if (!st || sf1803_off("ATTRMASK_OFF", &s_off_attrmask)) return;
++    const u32 im = st->vertex_attrib_input_mask & 0xFFFFu, om = st->vertex_attrib_output_mask;
++    char ins[1024]; int n = 0; ins[0] = 0;
++    if (im) for (u32 a = 0; a < 16; a++)
++        if (!(im & (1u << a))) n += snprintf(ins + n, sizeof ins - (size_t)n, "    v[%u]=float4(0,0,0,1);\n", a);
++    static const char at_in[] = "    float4 r[32]; float4 o[16];\n";
++    char* p = strstr(hlsl, at_in);
++    size_t len = strlen(hlsl);
++    if (n > 0 && p && len + (size_t)n + 1 < cap) {
++        memmove(p + n, p, len - (size_t)(p - hlsl) + 1); memcpy(p, ins, (size_t)n); len += (size_t)n;
++    }
++    char outs[1024]; int m = 0; outs[0] = 0;
++    /* Output mask zeroing is opt-in (ATTRMASK_OUT=1): with it on the title menu drew nothing in the
++     * 1803 test (03:18 run), so the bit layout or its timing is not proven on this title. */
++    static int out_on = -1; if (out_on < 0) { const char* e = getenv("ATTRMASK_OUT"); out_on = (e && e[0] == '1') ? 1 : 0; }
++    if (om && out_on) {
++        if (!(om & 0x5u)) m += snprintf(outs + m, sizeof outs - (size_t)m, "    Out.col0=float4(0,0,0,1);\n");
++        if (!(om & 0xAu)) m += snprintf(outs + m, sizeof outs - (size_t)m, "    Out.col1=float4(0,0,0,1);\n");
++        if (!(om & 0x10u)) m += snprintf(outs + m, sizeof outs - (size_t)m, "    Out.fog=float4(0,0,0,1);\n");
++        for (u32 t = 0; t < 8; t++) if (!(om & (1u << (14 + t))))
++            m += snprintf(outs + m, sizeof outs - (size_t)m, "    Out.t%u=float4(0,0,0,1);\n", t);
++        if (!(om & (1u << 12))) m += snprintf(outs + m, sizeof outs - (size_t)m, "    Out.t8=float4(0,0,0,1);\n");
++        if (!(om & (1u << 13))) m += snprintf(outs + m, sizeof outs - (size_t)m, "    Out.t9=float4(0,0,0,1);\n");
++    }
++    static const char at_ret[] = "    return Out;\n";
++    char* r = NULL; for (char* q = strstr(hlsl, at_ret); q; q = strstr(q + 1, at_ret)) r = q;
++    if (m > 0 && r && len + (size_t)m + 1 < cap) {
++        memmove(r + m, r, len - (size_t)(r - hlsl) + 1); memcpy(r, outs, (size_t)m);
++    }
++    { static int _n = 0; if (_n < 16 && (n > 0 || m > 0)) { _n++;
++        fprintf(stderr, "[sf-attrmask1803] in 0x%04X out 0x%08X: %d unfetched attrib(s) defaulted, %s outputs masked%c",
++                im, om, n / 26, m > 0 ? "some" : "no", 10); } }
++}
++/* FP: TEX_COORD_CONTROL 2D bit -> that texcoord's r,q read as 0,1; SHADER_WINDOW origin BOTTOM
++ * -> WPOS.y counted from the bottom edge (height - y), INTEGER centres -> -0.5. Both come in
++ * through s_sf1803_fpk (already gated by TEXCC_OFF / WINORIGIN_OFF at record time). */
++static void sf1803_fp_patch(char* hlsl, size_t cap, u32 fpk)
++{
++    if (!fpk) return;
++    size_t len = strlen(hlsl);
++    if (fpk & (1u << 23)) {
++        static const char old[] = "#define _rsx_wpos(p) (p)\n";
++        char* p = strstr(hlsl, old);
++        if (p) {
++            char nw[192];
++            const u32 h = (fpk >> 10) & 0xFFFu; const char* cb = (fpk & (1u << 22)) ? " - 0.5" : "";
++            int k = snprintf(nw, sizeof nw, "#define _rsx_wpos(p) float4((p).x%s, (%u.0 - (p).y)%s, (p).z, (p).w)\n", cb, h, cb);
++            const size_t ol = sizeof old - 1;
++            if (len - ol + (size_t)k + 1 < cap) {
++                memmove(p + k, p + ol, len - (size_t)(p - hlsl) - ol + 1); memcpy(p, nw, (size_t)k);
++                len = len - ol + (size_t)k;
++                static int _n = 0; if (_n < 12) { _n++;
++                    fprintf(stderr, "[sf-winorigin1803] WPOS bottom-origin h=%u%s%c", h, cb, 10); }
++            }
++        }
++    }
++    const u32 m = fpk & 0x3FFu;
++    if (m) {
++        static const char* const entries[] = { "main(PSInput input) : SV_TARGET {\n", "main(PSInput input) {\n" };
++        char* e = NULL; size_t el = 0;
++        for (int i = 0; i < 2 && !e; i++) { e = strstr(hlsl, entries[i]); el = strlen(entries[i]); }
++        if (e) {
++            char ins[512]; int n = 0; ins[0] = 0;
++            const int has89 = strstr(hlsl, "tc8:TEXCOORD8") != NULL;
++            for (u32 i = 0; i < 10; i++) {
++                if (!(m & (1u << i))) continue;
++                if (i >= 8 && !has89) continue;
++                char nm[16]; snprintf(nm, sizeof nm, "input.tc%u", i);
++                if (!strstr(hlsl, nm)) continue;   /* not read: nothing to do */
++                n += snprintf(ins + n, sizeof ins - (size_t)n, "    input.tc%u.zw = float2(0.0, 1.0);\n", i);
++            }
++            char* at = e + el;
++            if (n > 0 && len + (size_t)n + 1 < cap) {
++                memmove(at + n, at, len - (size_t)(at - hlsl) + 1); memcpy(at, ins, (size_t)n);
++                static int _n = 0; if (_n < 12) { _n++;
++                    fprintf(stderr, "[sf-texcc1803] 2D texcoord mask 0x%03X applied%c", m, 10); }
++            }
++        }
++    }
++}
++/* ---- end [sf-1803] helpers ---- */
+ char g_rsx_title_base[128] = "ps3recomp";
+ static u32 s_dbg_last_draws = 0;
+ static u64 s_req_verts = 0, s_req_draws = 0, s_drop_draws = 0;
+@@ -2211,6 +2417,8 @@
+     u32 hash = vp_hash_ucode(vuc, vlen);
+     const u32 ucode_hash = hash;
+     const u32 vp_bb = vp_branch_key_bits(st, vuc, vlen);
++    { const u32 mk = sf1803_vs_key(st);   /* [sf-attrmask1803] masks are part of the VS identity */
++      if (mk) { for (int k = 0; k < 4; k++) { hash ^= (mk >> (8 * k)) & 0xFFu; hash *= 16777619u; } if (!hash) hash = 1u; } }
+     if (vp_bb) {   /* fold the tested bits into the cache key (and the PSO's vs_hash) */
+         for (int k = 0; k < 4; k++) { hash ^= (vp_bb >> (8 * k)) & 0xFFu; hash *= 16777619u; }
+         if (!hash) hash = 1u;
+@@ -2277,6 +2485,7 @@
+             at += n;
+         }
+     }
++    sf1803_vs_patch(st, hlsl, sizeof hlsl);   /* [sf-attrmask1803] */
+     ID3DBlob* vb = NULL; ID3DBlob* e = NULL;
+     HRESULT hr = D3DCompile(hlsl, strlen(hlsl), "guest_vp2", NULL, NULL,
+                             "main", "vs_5_0", 0, 0, &vb, &e);
+@@ -2808,7 +3017,7 @@
+             s_d3d.vp_fp[i].cube_mask == cube_mask && s_d3d.vp_fp[i].zs == zs &&
+             s_d3d.vp_fp[i].unnorm_mask == unnorm_mask &&
+             (!unnorm_mask || memcmp(s_d3d.vp_fp[i].unnorm_dim, unnorm_dim, sizeof(s_d3d.vp_fp[i].unnorm_dim)) == 0) &&
+-            s_d3d.vp_fp[i].shadow_mask == shadow_mask &&
++            s_d3d.vp_fp[i].shadow_mask == shadow_mask && s_d3d.vp_fp[i].k1803 == s_sf1803_fpk &&
+             (!shadow_mask || memcmp(s_d3d.vp_fp[i].shadow, shadow, sizeof(s_d3d.vp_fp[i].shadow)) == 0))
+             return s_d3d.vp_fp[i].pso;
+     s_perf_pso_miss++;      /* falls through to a full decompile + D3DCompile */
+@@ -3152,6 +3361,7 @@
+             }
+         }
+     }
++    sf1803_fp_patch(hlsl, sizeof(hlsl), s_sf1803_fpk);   /* [sf-texcc1803][sf-winorigin1803] */
+     ID3DBlob* pb = NULL; ID3DBlob* e = NULL;
+     HRESULT hr = D3DCompile(hlsl, strlen(hlsl), "guest_fp", NULL, NULL,
+                             "main", "ps_5_0", 0, 0, &pb, &e);
+@@ -3307,6 +3517,7 @@
+         memset(s_d3d.vp_fp[s_d3d.vp_fp_n].unnorm_dim, 0, sizeof(s_d3d.vp_fp[s_d3d.vp_fp_n].unnorm_dim));
+     s_d3d.vp_fp[s_d3d.vp_fp_n].zs      = zs;
+     s_d3d.vp_fp[s_d3d.vp_fp_n].shadow_mask = shadow_mask;
++    s_d3d.vp_fp[s_d3d.vp_fp_n].k1803 = s_sf1803_fpk;   /* [sf-1803] */
+     if (shadow_mask)
+         memcpy(s_d3d.vp_fp[s_d3d.vp_fp_n].shadow, shadow, sizeof(s_d3d.vp_fp[s_d3d.vp_fp_n].shadow));
+     else
+@@ -4159,6 +4370,7 @@
+     vpx[4] = vpx[5] = vpx[7] = 0.0f;
+     if (vs_[2] != 0.0f) { vpx[2] = vs_[2]; vpx[6] = vo_[2]; }
+     else                { vpx[2] = 1.0f;   vpx[6] = 0.0f;   }
++    sf1803_vpx(st, dr, vpx);   /* [sf-vpxform1803][sf-cliprange1803] */
+     /* DBG_ZOOM=<k> with DBG_CENTER="cx,cy": a debug camera applied in CLIP space,
+      * not a framebuffer crop -- the geometry is re-rasterized at full resolution.
+      * The shader epilogue already computes
+@@ -6040,6 +6252,7 @@
+         double _ps0 = perf_on() ? perf_now() : 0.0;
+         u32 unnorm_dim[16][3];
+         u32 unnorm_mask = dr_unnorm_units(dr, unnorm_dim);
++        s_sf1803_fpk = dr->fpk1803;   /* [sf-1803] */
+         if (dr->fp_addr) vp_get_fp_pso(dr->vs_idx, dr->fp_addr, dr->blend_key,
+                                        dr_num_rts(dr),
+                                        dr->rt_off ? rsx_surface_dxgi(dr->rt_fmt)
+@@ -6512,6 +6725,7 @@
+                  * back to the hardcoded atlas/colour PS pair. */
+                 u32 unnorm_dim[16][3];
+                 u32 unnorm_mask = dr_unnorm_units(dr, unnorm_dim);
++                s_sf1803_fpk = dr->fpk1803;   /* [sf-1803] */
+                 ID3D12PipelineState* dpso =
+                     dr->fp_addr ? vp_get_fp_pso(dr->vs_idx, dr->fp_addr, dr->blend_key,
+                                                 dr_num_rts(dr),
+@@ -6537,6 +6751,7 @@
+                         th = (float)s_d3d.off_ds[cur_z].h;
+                     }
+                     D3D12_VIEWPORT dvp = {0, 0, tw, th, 0.0f, 1.0f};
++                    int _sf_guest = 0;
+                     if (dr->vp_w >= 2 && dr->vp_h >= 2 &&
+                         (float)(dr->vp_x + dr->vp_w) <= tw + 0.5f &&
+                         (float)(dr->vp_y + dr->vp_h) <= th + 0.5f) {
+@@ -6544,10 +6759,12 @@
+                         dvp.TopLeftY = (float)dr->vp_y;
+                         dvp.Width    = (float)dr->vp_w;
+                         dvp.Height   = (float)dr->vp_h;
++                        _sf_guest = 1;
+                     }
+                     D3D12_RECT dsc = {(LONG)dvp.TopLeftX, (LONG)dvp.TopLeftY,
+                                       (LONG)(dvp.TopLeftX + dvp.Width),
+                                       (LONG)(dvp.TopLeftY + dvp.Height)};
++                    sf1803_fix_rect(dr, _sf_guest, tw, th, &dvp, &dsc);   /* [sf-scissor1803] */
+                     dvp_x = dvp.TopLeftX; dvp_y = dvp.TopLeftY;
+                     dvp_w = dvp.Width;    dvp_h = dvp.Height;
+                     s_d3d.cmd_list->lpVtbl->RSSetViewports(s_d3d.cmd_list, 1, &dvp);
+@@ -7869,6 +8086,10 @@
+ static void read_vp_vertex_cached(const rsx_state* state, u32 vi, VPSlot* out16)
+ {
+     if (!s_vc || !s_vc_cur) { read_vp_vertex(state, vi, out16); return; }
++    { static unsigned seen = 0;   /* [sf-vtxinv1803] INVALIDATE_VERTEX_(CACHE_)FILE: drop cached vertices */
++      if (g_sf_vtx_inval != seen && !sf1803_off("VTXINV_OFF", &s_off_vtxinv)) {
++          seen = g_sf_vtx_inval;
++          if (++s_vc_cur == 0) { memset(s_vc_gen, 0, sizeof s_vc_gen); s_vc_cur = 1; } } }
+     u32 h = vi & (VC_N - 1);
+     if (s_vc_gen[h] != s_vc_cur || s_vc_tag[h] != vi) {
+         read_vp_vertex(state, vi, s_vc[h]);
+@@ -8794,6 +9015,7 @@
+                     dr->vp_w = s_d3d.current_rsx_state->viewport_w;
+                     dr->vp_h = s_d3d.current_rsx_state->viewport_h;
+                 } else { dr->vp_x = dr->vp_y = dr->vp_w = dr->vp_h = 0; }
++        sf1803_rec(dr);   /* [sf-1803] */
+                 dr->cb_slot = s_d3d.draw_count;
+                 vp_record_cb(s_d3d.draw_count, dr->vs_idx, dr);
+                 s_d3d.draw_count++;
+@@ -8923,6 +9145,7 @@
+                 dr->vp_w = s_d3d.current_rsx_state->viewport_w;
+                 dr->vp_h = s_d3d.current_rsx_state->viewport_h;
+             } else { dr->vp_x = dr->vp_y = dr->vp_w = dr->vp_h = 0; }
++        sf1803_rec(dr);   /* [sf-1803] */
+             dr->cb_slot = s_d3d.draw_count;
+                 vp_record_cb(s_d3d.draw_count, dr->vs_idx, dr);
+             s_d3d.draw_count++;
+@@ -9117,6 +9340,7 @@
+             dr->vp_w = s_d3d.current_rsx_state->viewport_w;
+             dr->vp_h = s_d3d.current_rsx_state->viewport_h;
+         } else { dr->vp_x = dr->vp_y = dr->vp_w = dr->vp_h = 0; }
++        sf1803_rec(dr);   /* [sf-1803] */
+         dr->cb_slot = s_d3d.draw_count;
+                 vp_record_cb(s_d3d.draw_count, dr->vs_idx, dr);
+         s_d3d.draw_count++;

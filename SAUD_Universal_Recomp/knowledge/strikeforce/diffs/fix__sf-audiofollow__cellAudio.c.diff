@@ -1,0 +1,79 @@
+--- a/cellAudio.c
++++ b/cellAudio.c
+@@ -240,6 +240,7 @@
+ static IAudioRenderClient*  s_wasapi_render = NULL;
+ static HANDLE               s_wasapi_event  = NULL;
+ static UINT32               s_wasapi_buf_frames = 0;
++static WCHAR                s_dev_id[256];      /* [sf-audiofollow] endpoint id of the open stream */
+ 
+ static int audio_backend_init(void)
+ {
+@@ -268,6 +269,9 @@
+         return -1;
+     }
+ 
++    { LPWSTR id = NULL;   /* [sf-audiofollow] remember which endpoint we opened */
++      if (SUCCEEDED(device->lpVtbl->GetId(device, &id)) && id) { wcsncpy(s_dev_id, id, 255); s_dev_id[255] = 0; CoTaskMemFree(id); }
++      else s_dev_id[0] = 0; }
+     hr = device->lpVtbl->Activate(device, &IID_IAudioClient, CLSCTX_ALL,
+                                    NULL, (void**)&s_wasapi_client);
+     device->lpVtbl->Release(device);
+@@ -395,11 +399,58 @@
+ }
+ 
+ /* Frames the device can take right now; -1 with no device open. */
++/* [sf-audiofollow] Follow the Windows default output device (SF_AUDIO_FOLLOW_OFF=1 = old behaviour).
++ * The stream is opened on the default endpoint once. When that endpoint goes away (Bluetooth earbuds switched off:
++ * GetCurrentPadding -> AUDCLNT_E_DEVICE_INVALIDATED 0x88890004, seen in candidate_g8_20261129-021820) the old code
++ * paced on the clock forever and the game stayed silent for the rest of the session. Now, on the mixer thread
++ * (the only thread that touches the device): if the stream failed, or the default endpoint id changed (earbuds
++ * connected or removed), close it and reopen on the current default; retried every 500 ms while no device works. */
++static int audio_follow_on(void)
++{
++    static int v = -1;
++    if (v < 0) { const char* e = getenv("SF_AUDIO_FOLLOW_OFF"); v = (e && atoi(e)) ? 0 : 1;
++                 fprintf(stderr, "[sf-audiofollow] follow default audio device %s%c", v ? "ON" : "OFF", 10); }
++    return v;
++}
++static void audio_follow_reopen(const char* why)
++{
++    audio_backend_shutdown();
++    const int rc = audio_backend_init();
++    fprintf(stderr, "[sf-audiofollow] %s: reopened default device -> %s%c", why, rc == 0 ? "OK" : "no device yet (will retry)", 10);
++    fflush(stderr);
++}
++static int audio_follow_default_changed(void)
++{
++    IMMDeviceEnumerator* en = NULL; IMMDevice* d = NULL; LPWSTR id = NULL; int changed = 0;
++    if (FAILED(CoCreateInstance(&CLSID_MMDeviceEnumerator, NULL, CLSCTX_ALL, &IID_IMMDeviceEnumerator, (void**)&en)) || !en) return 0;
++    if (SUCCEEDED(en->lpVtbl->GetDefaultAudioEndpoint(en, eRender, eConsole, &d)) && d) {
++        if (SUCCEEDED(d->lpVtbl->GetId(d, &id)) && id) { changed = wcscmp(id, s_dev_id) != 0; CoTaskMemFree(id); }
++        d->lpVtbl->Release(d);
++    }
++    en->lpVtbl->Release(en);
++    return changed;
++}
+ static int audio_backend_room(void)
+ {
++    if (audio_follow_on()) {
++        static ULONGLONG last_try = 0, last_check = 0;
++        const ULONGLONG now = GetTickCount64();
++        if (!s_wasapi_client) {                                  /* lost earlier and not reopened yet */
++            if (now - last_try >= 500) { last_try = now; audio_follow_reopen("no stream"); }
++            if (!s_wasapi_client) return -1;
++        } else if (now - last_check >= 1000) {                   /* default device switched (earbuds on/off) */
++            last_check = now;
++            if (audio_follow_default_changed()) { last_try = now; audio_follow_reopen("default device changed"); if (!s_wasapi_client) return -1; }
++        }
++    }
+     if (!s_wasapi_client) return -1;
+     UINT32 padding = 0;
+     const HRESULT hr = s_wasapi_client->lpVtbl->GetCurrentPadding(s_wasapi_client, &padding);
++    if (FAILED(hr) && audio_follow_on()) {                       /* device invalidated: reopen now */
++        fprintf(stderr, "[sf-audiofollow] stream failed 0x%08lX%c", (unsigned long)hr, 10);
++        audio_follow_reopen("stream failed");
++        return -1;                                               /* this block paces on the clock; next call uses the new stream */
++    }
+     if (FAILED(hr)) {
+         /* Device gone (AUDCLNT_E_DEVICE_INVALIDATED on a default-device
+          * change, sleep, ...): pace on the clock rather than spin. */

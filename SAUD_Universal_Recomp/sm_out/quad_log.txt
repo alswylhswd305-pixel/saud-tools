@@ -1,0 +1,41 @@
+pixel (1000,470) eid 33440: preMod.depth=0.995215 shaderOut.depth=0.955455 postMod.depth=0.955455  depthTestFailed=False
+pixel (1000,470) eid 33491: preMod.depth=0.955455 shaderOut.depth=0.999999 postMod.depth=0.955455  depthTestFailed=True
+pixel (1060,500) eid 33440: preMod.depth=0.994835 shaderOut.depth=0.949718 postMod.depth=0.949718  depthTestFailed=False
+pixel (1060,500) eid 33491: preMod.depth=0.949718 shaderOut.depth=0.999999 postMod.depth=0.949718  depthTestFailed=True
+pixel (900,470) eid 33440: preMod.depth=0.994964 shaderOut.depth=0.955019 postMod.depth=0.955019  depthTestFailed=False
+pixel (900,470) eid 33491: preMod.depth=0.955019 shaderOut.depth=0.999999 postMod.depth=0.955019  depthTestFailed=True
+
+=== eid 33440
+ blend read failed 'renderdoc.ColorBlend' object has no attribute 'source'
+ depthEnable=True depthWrite=True depthFunc=CompareFunction.LessEqual
+ raster: cull=CullMode.Back depthBias=0.0 slopeBias=0.0 clamp=0.0 frontCCW=True
+ PS resources: see below
+   PS srv slot0: ResourceId::29390 512x512 BC3_UNORM
+   PS srv slot1: ResourceId::29283 1024x1024 D24S8_TYPELESS
+ postVS clip positions (x,y,z,w):
+   (0.002, 1793.773, 5808.6514, 5853.810)  ndc=(0.000,0.306,0.9923)
+   (0.002, 1656.490, 5309.6260, 5355.201)  ndc=(0.000,0.309,0.9915)
+   (892.012, 1862.955, 5805.7842, 5850.945)  ndc=(0.152,0.318,0.9923)
+   (0.002, 1656.490, 5309.6260, 5355.201)  ndc=(0.000,0.309,0.9915)
+   (892.012, 1656.490, 5309.6260, 5355.201)  ndc=(0.167,0.309,0.9915)
+   (892.012, 1862.955, 5805.7842, 5850.945)  ndc=(0.152,0.318,0.9923)
+   (892.012, 1862.955, 5805.7842, 5850.945)  ndc=(0.152,0.318,0.9923)
+   (892.012, 1656.490, 5309.6260, 5355.201)  ndc=(0.167,0.309,0.9915)
+   (892.012, 1656.490, 5309.6260, 5355.201)  ndc=(0.167,0.309,0.9915)
+   (892.012, 1656.490, 5309.6260, 5355.201)  ndc=(0.167,0.309,0.9915)
+   (892.012, -215.343, 1349.4863, 1398.361)  ndc=(0.638,-0.154,0.9650)
+   (892.012, 1656.490, 5309.6260, 5355.201)  ndc=(0.167,0.309,0.9915)
+
+=== eid 33491
+ blend read failed 'renderdoc.ColorBlend' object has no attribute 'source'
+ depthEnable=True depthWrite=False depthFunc=CompareFunction.LessEqual
+ raster: cull=CullMode.NoCull depthBias=0.0 slopeBias=0.0 clamp=0.0 frontCCW=True
+ PS resources: see below
+ postVS clip positions (x,y,z,w):
+   (-1.000, 1.000, 1.0000, 1.000)  ndc=(-1.000,1.000,1.0000)
+   (1.000, 1.000, 1.0000, 1.000)  ndc=(1.000,1.000,1.0000)
+   (-1.000, -1.000, 1.0000, 1.000)  ndc=(-1.000,-1.000,1.0000)
+   (1.000, 1.000, 1.0000, 1.000)  ndc=(1.000,1.000,1.0000)
+   (1.000, -1.000, 1.0000, 1.000)  ndc=(1.000,-1.000,1.0000)
+   (-1.000, -1.000, 1.0000, 1.000)  ndc=(-1.000,-1.000,1.0000)
+DONE

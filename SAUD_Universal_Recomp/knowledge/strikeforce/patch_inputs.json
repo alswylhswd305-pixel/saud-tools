@@ -1,0 +1,66 @@
+{
+ "fixN10_vmask:vmask": {
+  "built_source": "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+  "input": "sfauto/fixN8_srv/src/rsx_d3d12_backend.c"
+ },
+ "fixN11_vbdiag:vbdiag": {
+  "built_source": "sfauto/fixN11_vbdiag/src/cellGcmSys.c",
+  "input": "sfauto/fix1797/src/cellGcmSys.c"
+ },
+ "fixN12_mtcprobe:mtcprobe": {
+  "built_source": "sfauto/fixN12_mtcprobe/src/ppu_loader.cpp",
+  "input": "sfauto/fixN7_mtc/src/ppu_loader.cpp"
+ },
+ "fixN13_flipcatch:flipcatch": {
+  "built_source": "sfauto/fixN13_flipcatch/src/cellGcmSys.c",
+  "input": "sfauto/fix1797/src/cellGcmSys.c"
+ },
+ "fixN16_maxdraws:maxdraws": {
+  "built_source": "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+  "input": "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c"
+ },
+ "fixN19_spuentry:smclog": {
+  "built_source": "sfauto/fixN19_spuentry/src/spu_channels.c",
+  "input": "sfauto/fixN1_native/src/spu_channels.c"
+ },
+ "fixN20_d3ddbg:iqsummary": {
+  "built_source": "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+  "input": "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c"
+ },
+ "fixN21_sdl3pad:sdl3pad": {
+  "built_source": "sfauto/fixN21_sdl3pad/src/cellPad.c",
+  "input": "sfauto/fixN1_native/src/cellPad.c"
+ },
+ "fixN22_rscale:rscale": {
+  "built_source": "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+  "input": "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c"
+ },
+ "fixN23_fpbuf:fpbuf": {
+  "built_source": "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+  "input": "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c"
+ },
+ "fixN24_kbm:kbm": {
+  "built_source": "sfauto/fixN24_kbm/src/cellPad.c",
+  "input": "sfauto/fixN21_sdl3pad/src/cellPad.c"
+ },
+ "fixN32_atomicsave:atomicsave": {
+  "built_source": "sfauto/fixN32_atomicsave/src/cellSaveData.c",
+  "input": "ps3recomp/libs/system/cellSaveData.c"
+ },
+ "fixN34_bindings:bindings": {
+  "built_source": "sfauto/fixN34_bindings/src/cellPad.c",
+  "input": "sfauto/fixN30_osk/src/cellPad.c"
+ },
+ "fixN5_draw:wcfix": {
+  "built_source": "sfauto/fixN5_draw/src/rsx_d3d12_backend.c",
+  "input": "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c"
+ },
+ "fixN9_cb:cbrange": {
+  "built_source": "sfauto/fixN9_cb/src/rsx_d3d12_backend.c",
+  "input": "sfauto/fixN8_srv/src/rsx_d3d12_backend.c"
+ },
+ "fixN9b_cb:cbrange": {
+  "built_source": "sfauto/fixN9b_cb/src/rsx_d3d12_backend.c",
+  "input": "sfauto/fixN8_srv/src/rsx_d3d12_backend.c"
+ }
+}

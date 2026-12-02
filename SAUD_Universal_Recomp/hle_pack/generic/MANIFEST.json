@@ -1,0 +1,6 @@
+{
+ "about": "SAUD generic HLE (always compiled into every project by saud.autoconv, independent of the optional HLE pack). Registered before the pack, so the pack overrides the same NIDs when it is on.",
+ "include_order": ["saud_spurs_lfq.inc"],
+ "register_calls": ["saud_register_generic_lfq"],
+ "added": "2026-12-02 (spurs autolift: inFamous NPUA80480 red cellSpurs imports 0x73E06F91, 0x8A85674D)"
+}

@@ -1,0 +1,17 @@
+{
+ "about": "Strikeforce-only signatures (test-robot routes and this title's menus). Harness problems are INCONCLUSIVE: they say nothing about the build (saud pipeline judge).",
+ "signatures": [
+  {"id": "harness-route", "generic": false, "severity": "info",
+   "regex": "(Noticeboard menu did not open|battle start not reached|replay did not reach|stage did not start|game selected|board approach retry)",
+   "title": "Test robot did not reach the scene (harness, not the build)",
+   "cause": "closed-loop walk / menu detection timing in the village route",
+   "solution": "result is INCONCLUSIVE; sf_mission_sweep / sf_crowd_ab retry with walk_to_board + fresh screen baseline",
+   "fix": null, "tags": [], "recipe": {"type": "manual", "steps": "rerun the sweep with --skip-passed"}},
+  {"id": "harness-desync", "generic": false, "severity": "info",
+   "regex": "desync",
+   "title": "Replay desync (harness)",
+   "cause": "open-loop replay drift on walking routes",
+   "solution": "use sf_devwalk closed-loop walking (player position at guest 0x008D3800)",
+   "fix": null, "tags": [], "recipe": {"type": "manual", "steps": "sf_devwalk.py walk"}}
+ ]
+}

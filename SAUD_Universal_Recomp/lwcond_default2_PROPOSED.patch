@@ -1,0 +1,13 @@
+diff --git a/sfauto/fix1806/src/ppu_lwcond_1801.inc b/sfauto/fix1806/src/ppu_lwcond_1801.inc
+index f16291a..f5f85c4 100644
+--- a/sfauto/fix1806/src/ppu_lwcond_1801.inc
++++ b/sfauto/fix1806/src/ppu_lwcond_1801.inc
+@@ -59,7 +59,7 @@ static int lwc_enabled(void)
+     static int v = -1;
+     if (v < 0) {
+         const char* e = getenv("SF_LWCOND");
+-        v = 1;
++        v = 2;   /* proposed: real wait for every cond (was 1 = hybrid); see SF_LWCOND=2 test */
+         if (e && e[0] == '0' && e[1] == 0) v = 0;
+         else if (e && e[0] == '2' && e[1] == 0) v = 2;
+         fprintf(stderr, "[sf-lwc] 1801_audio SF_LWCOND=%d (%s)\n", v,

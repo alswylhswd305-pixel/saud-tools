@@ -1,0 +1,95 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -2733,6 +2733,84 @@
+     return st->transform_branch_bits & rsx_vp_branch_bits_mask(vuc, vlen);
+ }
+ 
++/* ---- [sf-vslin] straight-line rewrite of the decompiled vertex program (SF_VSLIN_OFF=1 = old behaviour).
++ * The decompiler emits every guest VP as a program-counter dispatch loop:
++ *   [loop] for (int _it = 0; _it < 16384 && _pc >= 0; _it++) { if (_pc == A) { BODY_A _pc = <t>; } if (_pc == B) {...} }
++ * With the branch bits baked in, every _pc assignment of this title's programs is a constant ("_pc = 40;" or
++ * "_pc = true ? 48 : 40;"), so the blocks that run, and their order, are fixed: block 0, then its target, ... until -1.
++ * FXC spends 0.3-2.2 s per program on the loop (measured offline on the 29 cached programs: 16.5 s -> 4.6 s for the
++ * 19 that qualify, bytecode 30-70 % smaller, 0 compile failures). This rewrite emits exactly that sequence of block
++ * bodies, without the loop and the _pc assignments. It changes nothing and returns 0 unless ALL of these hold:
++ * no call/return (_cs[_csp]), every block ends in exactly one constant assignment and has no other _pc use, every
++ * target exists, no block is reached twice, and the result fits the buffer. */
++static int sf_vslin_on(void)
++{
++    static int v = -1;
++    if (v < 0) { const char* e = getenv("SF_VSLIN_OFF"); v = (e && atoi(e)) ? 0 : 1;
++                 fprintf(stderr, "[sf-vslin] straight-line VS rewrite %s%c", v ? "ON" : "OFF (SF_VSLIN_OFF=1)", 10); }
++    return v;
++}
++static const char* vl_brace(const char* s, const char* end)   /* *s == '{' -> matching '}' or NULL */
++{
++    int d = 0;
++    for (; s < end; s++) { if (*s == '{') d++; else if (*s == '}') { if (--d == 0) return s; } }
++    return NULL;
++}
++static int vl_target(const char* a, const char* end, int* tgt)   /* a -> text after "_pc = " */
++{
++    char* q; long v;
++    if (!strncmp(a, "true ? ", 7) || !strncmp(a, "false ? ", 8)) {
++        const int t = (a[0] == 't'); a += t ? 7 : 8;
++        long x = strtol(a, &q, 10); if (q == a || strncmp(q, " : ", 3)) return 0; a = q + 3;
++        long y = strtol(a, &q, 10); if (q == a) return 0; v = t ? x : y;
++    } else { v = strtol(a, &q, 10); if (q == a) return 0; }
++    if (*q != ';') return 0;
++    for (q++; q < end; q++) if (*q != ' ' && *q != '\n' && *q != '\r' && *q != '\t') return 0;   /* nothing after it */
++    *tgt = (int)v; return 1;
++}
++static int sf_vslin(char* hlsl, size_t cap)
++{
++    static const char hdr[] = "[loop] for (int _it = 0; _it < 16384 && _pc >= 0; _it++) {";
++    static int n_ok = 0, n_no = 0;
++    if (!sf_vslin_on()) return 0;
++    char* h = strstr(hlsl, hdr);
++    if (!h || strstr(hlsl, "_cs[_csp]")) { n_no++; return 0; }
++    const char* lo = h + sizeof hdr - 2; const size_t len = strlen(hlsl); const char* end = hlsl + len;
++    const char* hi = vl_brace(lo, end); if (!hi) { n_no++; return 0; }
++    enum { MAXB = 512 };
++    static int num[MAXB], tgt[MAXB]; static const char* bs[MAXB]; static const char* be[MAXB];
++    int nb = 0; const char* p = lo + 1;
++    for (;;) {
++        while (p < hi && (*p == ' ' || *p == '\n' || *p == '\r' || *p == '\t')) p++;
++        if (p >= hi) break;
++        if (strncmp(p, "if (_pc == ", 11) || nb >= MAXB) { n_no++; return 0; }
++        char* q; long b = strtol(p + 11, &q, 10); if (strncmp(q, ") {", 3)) { n_no++; return 0; }
++        const char* ob = q + 2; const char* cb = vl_brace(ob, hi + 1); if (!cb) { n_no++; return 0; }
++        const char* a = NULL; int uses = 0;                     /* the single "_pc" use must be the last statement */
++        for (const char* s = ob; (s = strstr(s, "_pc")) && s < cb; s += 3) { uses++; a = s; }
++        if (uses != 1 || strncmp(a, "_pc = ", 6) || !vl_target(a + 6, cb, &tgt[nb])) { n_no++; return 0; }
++        num[nb] = (int)b; bs[nb] = ob + 1; be[nb] = a; nb++; p = cb + 1;
++    }
++    static char out[262144]; size_t o = 0; static unsigned char seen[MAXB];
++    memset(seen, 0, sizeof seen);
++#define VL_PUT(ptr, n) do { size_t _n = (size_t)(n); if (o + _n + 1 >= sizeof out) { n_no++; return 0; } memcpy(out + o, (ptr), _n); o += _n; } while (0)
++    VL_PUT(hlsl, h - hlsl);
++    { static const char open[] = "{ /* [sf-vslin] straight-line */\n"; VL_PUT(open, sizeof open - 1); }
++    int pc = 0, steps = 0;
++    while (pc >= 0) {
++        int k = -1; for (int i = 0; i < nb; i++) if (num[i] == pc) { k = i; break; }
++        if (k < 0 || seen[k] || ++steps > nb) { n_no++; return 0; }
++        seen[k] = 1; VL_PUT(bs[k], be[k] - bs[k]); VL_PUT("\n", 1); pc = tgt[k];
++    }
++    { static const char close[] = "    }"; VL_PUT(close, sizeof close - 1); }
++    VL_PUT(hi + 1, end - (hi + 1));
++#undef VL_PUT
++    if (o + 1 > cap) { n_no++; return 0; }
++    memcpy(hlsl, out, o); hlsl[o] = 0; n_ok++;
++    if (n_ok <= 8 || (n_ok % 50) == 0) fprintf(stderr, "[sf-vslin] rewrote VS (%d blocks run of %d): rewritten %d, kept %d%c", steps, nb, n_ok, n_no, 10);
++    return 1;
++}
++/* ---- end [sf-vslin] */
+ static int vp_get_vs_impl(const rsx_state* st);
+ static int vp_get_vs(const rsx_state* st)   /* [sf-ft1810] timing wrapper */
+ {
+@@ -2837,6 +2915,7 @@
+         }
+     }
+     sf1803_vs_patch(st, hlsl, sizeof hlsl);   /* [sf-attrmask1803] */
++    sf_vslin(hlsl, sizeof hlsl);              /* [sf-vslin] default ON, SF_VSLIN_OFF=1 = old */
+     ID3DBlob* vb = NULL; ID3DBlob* e = NULL;
+     HRESULT hr = D3DCompile(hlsl, strlen(hlsl), "guest_vp2", NULL, NULL,
+                             "main", "vs_5_0", 0, 0, &vb, &e);

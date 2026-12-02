@@ -1,0 +1,66 @@
+{
+ "comment": "Strikeforce button-prompt textures, identified by eye from the SF_TEXDUMP run on native_n27 (2026-11-29, village/board/prep/battle). Hash = 64-bit FNV-1a of the guest texture bytes, as the backend names them. More icons (circle, square, start, select, L2/R2) appear on screens not yet dumped.",
+ "dump_dir": "../../../sfauto/ui_work/texdump_n27",
+ "out_dir": "../../../sfauto/ui_work/prompts",
+ "icons": {
+  "7950B6DFD43EA834": {
+   "button": "cross",
+   "kind": "round"
+  },
+  "9B51EB123F97FBA7": {
+   "button": "cross",
+   "kind": "round"
+  },
+  "ABE55AA211340A86": {
+   "button": "cross",
+   "kind": "round"
+  },
+  "B3F4D39FA416103B": {
+   "button": "triangle",
+   "kind": "round"
+  },
+  "346E1F6558BB644E": {
+   "button": "l1",
+   "kind": "tab"
+  },
+  "D575A5C445EA380F": {
+   "button": "r1",
+   "kind": "tab"
+  },
+  "32A3C2E8B451700A": {
+   "button": "l2",
+   "kind": "tab",
+   "source": "texdump_rc13 (game Controls page, 2026-11-30)"
+  },
+  "3397537F33558452": {
+   "button": "l1",
+   "kind": "tab",
+   "source": "texdump_rc13 (game Controls page, 2026-11-30)"
+  },
+  "4432AC8BFB8E2C91": {
+   "button": "circle",
+   "kind": "round",
+   "source": "texdump_rc13 (game Controls page, 2026-11-30)"
+  },
+  "4E58107E8189CB13": {
+   "button": "r3",
+   "kind": "tab",
+   "source": "texdump_rc13 (game Controls page, 2026-11-30)"
+  },
+  "69EBADB221424F58": {
+   "button": "r2",
+   "kind": "tab",
+   "source": "texdump_rc13 (game Controls page, 2026-11-30)"
+  },
+  "97687B2D8F61BDF4": {
+   "button": "square",
+   "kind": "round",
+   "source": "texdump_rc13 (game Controls page, 2026-11-30)"
+  },
+  "A70CAF0B7D8D6072": {
+   "button": "r1",
+   "kind": "tab",
+   "source": "texdump_rc13 (game Controls page, 2026-11-30)"
+  }
+ }
+}

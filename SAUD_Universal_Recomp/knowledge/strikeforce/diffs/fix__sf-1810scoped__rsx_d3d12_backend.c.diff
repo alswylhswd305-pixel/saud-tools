@@ -1,0 +1,75 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -7817,8 +7817,64 @@
+ /* ---- end FACES_CTL */
+ static void sf_draw_gate_frame(void);
+ static int s_sf_list_frames = 0; /* frames left to list (-1 = not started) */
++/* ---- [sf-1810scoped] EXPERIMENT, default OFF (SF_ATTR1_SCOPED=1 enables).
++ * Rigid shadow casters are drawn with the skinning vertex program: attribute 1 (blend weight) and attribute 7 (bone ids)
++ * are disabled, c467.x == 0 selects the constant bone ids c466 = (0,3,6,9), and the program blends
++ * v1.x * M[c466.x] + (1 - v1.x) * M[c466.y]. The port feeds a disabled attribute the reset value (0,0,0,1), i.e. weight 0
++ * for the model matrix, so the caster lands outside the light volume. This rule feeds weight x = 1 ONLY when ALL hold:
++ *   attribute 1 and 7 arrays are disabled, c467.x == 0, c466.y != 0, and the bound vertex program really reads
++ *   v[1], v[7], c466 and c467 (decided once per program from its decompiled text).  Every other draw is untouched. */
++static unsigned s_sf1810_serial;
++static int sf1810_on(void)
++{
++    static int v = -1;
++    if (v < 0) { const char* e = getenv("SF_ATTR1_SCOPED"); v = (e && *e && *e != '0') ? 1 : 0;
++                 if (v) fprintf(stderr, "[sf1810] SF_ATTR1_SCOPED=1: scoped attribute-1 weight rule active%c", 10); }
++    return v;
++}
++static int sf1810_vp_skin(const rsx_state* st)
++{
++    extern int rsx_vp_decompile(const uint8_t*, u32, char*, u32);
++    extern u32 rsx_vp_program_size_instrs(const u8*, u32);
++    extern void rsx_vp_set_branch_bits(u32);
++    static struct { u32 h; int f; } tab[256]; static int n;
++    if (!st || st->vp_ucode_bytes < 16) return 0;
++    u32 vstart = st->transform_program_start * 16u;
++    if (vstart >= st->vp_ucode_bytes) vstart = 0;
++    const u8* vuc = st->vp_ucode + vstart;
++    u32 vlen = st->vp_ucode_bytes - vstart;
++    { const u32 ins = rsx_vp_program_size_instrs(vuc, vlen); if (ins) vlen = ins * 16u; }
++    u32 h = vp_hash_ucode(vuc, vlen);
++    const u32 bb = vp_branch_key_bits(st, vuc, vlen);
++    h ^= bb * 2654435761u; if (!h) h = 1u;
++    for (int i = 0; i < n; i++) if (tab[i].h == h) return tab[i].f;
++    static char buf[262144];
++    rsx_vp_set_branch_bits(bb);
++    const int ni = rsx_vp_decompile(vuc, vlen, buf, sizeof buf);
++    rsx_vp_set_branch_bits(0);
++    int f = 0;
++    if (ni > 0) f = strstr(buf, "(v[1])") && strstr(buf, "(v[7])") && strstr(buf, "vp_c[466]") && strstr(buf, "vp_c[467]");
++    if (n < 256) { tab[n].h = h; tab[n].f = f; n++; }
++    fprintf(stderr, "[sf1810] vp 0x%08X bits 0x%X: skinning-with-fallback=%d%c", h, bb, f, 10);
++    return f;
++}
++static int sf1810_apply(const rsx_state* st)
++{
++    if (!sf1810_on() || !st) return 0;
++    if (st->vertex_attribs[1].enabled || st->vertex_attribs[7].enabled) return 0;
++    if (st->vertex_constants[467][0] != 0.0f || st->vertex_constants[466][1] == 0.0f) return 0;
++    static unsigned memo_serial = ~0u; static int memo;
++    if (memo_serial != s_sf1810_serial) {
++        memo_serial = s_sf1810_serial; memo = sf1810_vp_skin(st);
++        static unsigned applied, seen;
++        seen++; if (memo) applied++;
++        if ((seen & 0x3FFF) == 1) fprintf(stderr, "[sf1810] candidate draws %u, rule applied %u%c", seen, applied, 10);
++    }
++    return memo;
++}
+ static int sf_draw_gate(u32 primitive, u32 count, int indexed)
+ {
++    s_sf1810_serial++;
+     static int init = 0; static long rr[16][2]; static int nr = 0; static int list_at = -1;
+     static long aa = -1, ab = -1;
+     { extern unsigned cellGcm_flip_request_count(void); static unsigned last_fc = 0xFFFFFFFFu;
+@@ -8362,6 +8418,7 @@
+             rsx_vtx_pos_dbg(state, out16[0].v, n);
+         }
+     }
++    if (sf1810_apply(state)) out16[1].v[0] = 1.0f;   /* [sf-1810scoped] default OFF */
+ }
+ 
+ /* Per-draw vertex cache for the paths that expand one guest vertex into

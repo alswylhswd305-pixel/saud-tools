@@ -1,0 +1,10 @@
+09:46:34.865 MARK  PACE_START
+09:46:37.587 pacing: display 144 Hz, game sync 1 -> present interval 1
+09:46:39.520 stats: native present 41.56 fps | frame 24.06 ms (sd 8.34, max 37.27) | sync 0/117/91 | game CPU 42% of one core | limiter waits 208 (860.4 ms/s) | display 144.1 Hz
+09:46:44.537 stats: native present 60.00 fps | frame 16.67 ms (sd 0.79, max 25.91) | sync 0/301/0 | game CPU 48% of one core | limiter waits 301 (828.6 ms/s) | display 144.1 Hz
+09:46:49.555 stats: native present 59.99 fps | frame 16.67 ms (sd 0.37, max 17.77) | sync 0/301/0 | game CPU 40% of one core | limiter waits 301 (837.8 ms/s) | display 144.1 Hz
+09:46:54.561 stats: native present 59.93 fps | frame 16.69 ms (sd 0.47, max 19.36) | sync 0/300/0 | game CPU 48% of one core | limiter waits 300 (836.4 ms/s) | display 144.1 Hz
+09:46:59.565 stats: native present 59.96 fps | frame 16.68 ms (sd 0.37, max 19.72) | sync 0/300/0 | game CPU 42% of one core | limiter waits 300 (830.5 ms/s) | display 144.1 Hz
+09:47:04.568 stats: native present 59.97 fps | frame 16.67 ms (sd 0.37, max 17.75) | sync 0/300/0 | game CPU 48% of one core | limiter waits 300 (829.1 ms/s) | display 144.1 Hz
+09:47:07.062 MARK  PACE_END
+screen (desktop duplication, distinct images): {"seconds": 25.00, "screen": "3840x2160@144050/1000", "updates_per_s": 57.12, "distinct_per_s": 57.12, "timeouts": 0, "gap_ms_hist": {"<6": 0, "6-10": 1, "10-14": 748, "14-20": 63, "20-25": 542, "25-40": 73, "40-70": 0, ">70": 0}}

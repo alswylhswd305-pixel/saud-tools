@@ -1,0 +1,93 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -9577,6 +9577,77 @@
+     return o;
+ }
+ 
++/* [sf-stripix] Indexed TRIANGLE_STRIP / TRIANGLE_FAN / POLYGON without the corner-by-corner expansion
++ * (SF_STRIPIX_OFF=1 = upload_strip_vp_indexed above). Same triangles, same order, same winding: the stream goes
++ * through the very same strip_run_begin/strip_run_push (restart sentinel included), but each distinct guest vertex
++ * is converted ONCE into the vertex buffer and the triangle corners become 32-bit indices (DrawIndexedInstanced),
++ * as upload_tris_vp_ix does for TRIANGLES. Measured 2026-11-29: a crowded battle frame converted 3.2 M vertices
++ * x 256 B (~820 MB) with 66 ms of draw callbacks; most of this title's draws are indexed strips.
++ * Returns the number of indices written; 0 = nothing published, the caller uses the expansion (the strip run
++ * state is restored so the fallback sees exactly what it would have seen). */
++static int sf_stripix_on(void)
++{
++    static int v = -1;
++    if (v < 0) { const char* e = getenv("SF_STRIPIX_OFF"); v = (e && atoi(e)) ? 0 : 1;
++                 fprintf(stderr, "[sf-stripix] indexed strips/fans %s%c", v ? "ON" : "OFF (SF_STRIPIX_OFF=1)", 10); }
++    return v;
++}
++static unsigned long long s_stripix_draws, s_stripix_idx, s_stripix_verts, s_stripix_fallback;
++static u32 upload_strip_vp_ix(const rsx_state* state, u32 first, u32 count, int fan)
++{
++    extern uint8_t* vm_base;
++    if (!state || !vm_base || !s_d3d.vp_vb_mapped || !s_d3d.vp_ib_mapped) return 0;
++    if (!state->vertex_attribs[0].enabled || !count) return 0;
++    if ((unsigned long long)s_d3d.vp_ib_offset + 3ull * count > VP_MAX_INDICES) { s_stripix_fallback++; return 0; }
++    if (!s_ix_stamp) {
++        s_ix_stamp = (u32*)calloc(1u << 20, sizeof(u32));
++        s_ix_slot  = (u32*)malloc((1u << 20) * sizeof(u32));
++        if (!s_ix_stamp || !s_ix_slot) return 0;
++    }
++    const u32 prim = fan ? RSX_PRIMITIVE_TRIANGLE_FAN : RSX_PRIMITIVE_TRIANGLE_STRIP;
++    const __typeof__(s_strip_run) saved = s_strip_run;           /* restored if we give the draw back */
++    strip_run_begin(state, prim, 1, first);
++    s_strip_run.next_first = first + count;
++    const int is_u32 = ((state->index_array_dma >> 4) & 0xF) != 1;
++    const int rs_on = state->restart_index_enable && (is_u32 || state->restart_index <= 0xFFFFu);
++    const u32 rs_ix = state->restart_index;
++    if (++s_ix_gen == 0) { memset(s_ix_stamp, 0, (1u << 20) * sizeof(u32)); s_ix_gen = 1; }
++    const u32 vbase = s_d3d.vp_vb_offset / VP_VERT_STRIDE;
++    VPSlot* vb = (VPSlot*)((u8*)s_d3d.vp_vb_mapped + (u64)s_d3d.vp_parity * MAX_VERTICES * VP_VERT_STRIDE);
++    u32* ib = (u32*)s_d3d.vp_ib_mapped + (u64)s_d3d.vp_parity * VP_MAX_INDICES + s_d3d.vp_ib_offset;
++    u32 n = 0, o = 0;
++    for (u32 k = 0; k < count; k++) {
++        const u32 ix = read_guest_index(state, first + k);
++        if (rs_on && ix == rs_ix) { s_strip_run.n = 0; continue; }
++        u32 tri[3];
++        if (!strip_run_push(fan, ix, tri)) continue;
++        for (int c = 0; c < 3; c++) {
++            const u32 g = tri[c];
++            if (g >= (1u << 20) || vbase + n >= MAX_VERTICES) {    /* out of table range or buffer full: give it back */
++                s_strip_run = saved; s_stripix_fallback++;
++                if (++s_ix_gen == 0) { memset(s_ix_stamp, 0, (1u << 20) * sizeof(u32)); s_ix_gen = 1; }
++                return 0;
++            }
++            if (s_ix_stamp[g] != s_ix_gen) {
++                s_ix_stamp[g] = s_ix_gen; s_ix_slot[g] = n;
++                read_vp_vertex(state, g, &vb[(u64)(vbase + n) * 16]);
++                n++;
++            }
++            ib[o++] = s_ix_slot[g];
++        }
++    }
++    if (!o) { s_strip_run = saved; return 0; }                    /* no triangle: let the old path decide */
++    s_ix_vbase = vbase; s_ix_nverts = n;                          /* the record below reads these, like the TRIANGLES run */
++    s_d3d.vp_vb_offset += n * VP_VERT_STRIDE;
++    s_d3d.vp_ib_offset += o;
++    s_ix_run_valid = 0;                                           /* never merged into a following TRIANGLES run */
++    s_stripix_draws++; s_stripix_idx += o; s_stripix_verts += n;
++    if (s_stripix_draws == 1 || (s_stripix_draws % 500000ull) == 0)
++        fprintf(stderr, "[sf-stripix] draws %llu, indices %llu, converted vertices %llu (the expansion converts one per index), fallbacks %llu%c",
++                s_stripix_draws, s_stripix_idx, s_stripix_verts, s_stripix_fallback, 10);
++    return o;
++}
++
+ static u32 upload_quad_strip_vp_indexed(const rsx_state* state, u32 first, u32 count)
+ {
+     extern uint8_t* vm_base;
+@@ -10004,6 +10075,12 @@
+         emitted = upload_tris_vp_ix(s_d3d.current_rsx_state, first, count, ix_cont);
+         ix_used = emitted != 0;
+     }
++    else if ((primitive == RSX_PRIMITIVE_TRIANGLE_STRIP || primitive == RSX_PRIMITIVE_TRIANGLE_FAN ||
++              primitive == RSX_PRIMITIVE_POLYGON) && ix_on() && sf_stripix_on()) {   /* [sf-stripix] */
++        emitted = upload_strip_vp_ix(s_d3d.current_rsx_state, first, count,
++                                     primitive != RSX_PRIMITIVE_TRIANGLE_STRIP);
++        ix_used = emitted != 0;
++    }
+     if (ix_used) { /* the indexed run took it */ }
+     else if (primitive == RSX_PRIMITIVE_QUADS)        emitted = upload_quads_vp_indexed(s_d3d.current_rsx_state, first, count);
+     else if (primitive == RSX_PRIMITIVE_TRIANGLES)    emitted = upload_tris_vp_indexed(s_d3d.current_rsx_state, first, count);

@@ -1,0 +1,578 @@
+
+Dump of file C:\Program Files (x86)\Steam\steamapps\common\WARRIORS OROCHI 3 Ultimate\WO3U.exe
+
+PE signature found
+
+File Type: EXECUTABLE IMAGE
+
+FILE HEADER VALUES
+            8664 machine (x64)
+               8 number of sections
+        630F13CC time date stamp Wed Aug 31 10:54:52 2022
+               0 file pointer to symbol table
+               0 number of symbols
+              F0 size of optional header
+              22 characteristics
+                   Executable
+                   Application can handle large (>2GB) addresses
+
+OPTIONAL HEADER VALUES
+             20B magic # (PE32+)
+           14.16 linker version
+          780400 size of code
+          827200 size of initialized data
+               0 size of uninitialized data
+          FAC310 entry point (0000000140FAC310)
+            1000 base of code
+       140000000 image base (0000000140000000 to 0000000140FDEFFF)
+            1000 section alignment
+             200 file alignment
+            6.00 operating system version
+            0.00 image version
+            6.00 subsystem version
+               0 Win32 version
+          FDF000 size of image
+             400 size of headers
+          CAF012 checksum
+               2 subsystem (Windows GUI)
+            8160 DLL characteristics
+                   High Entropy Virtual Addresses
+                   Dynamic base
+                   NX compatible
+                   Terminal Server Aware
+          100000 size of stack reserve
+            1000 size of stack commit
+          100000 size of heap reserve
+            1000 size of heap commit
+               0 loader flags
+              10 number of directories
+          B88B60 [      8C] RVA [size] of Export Directory
+          B88BEC [     1B8] RVA [size] of Import Directory
+          F57000 [   462C8] RVA [size] of Resource Directory
+          EFE000 [   4F464] RVA [size] of Exception Directory
+          C9BB18 [    55C8] RVA [size] of Certificates Directory
+          F9E000 [    D574] RVA [size] of Base Relocation Directory
+          AEDA40 [      70] RVA [size] of Debug Directory
+               0 [       0] RVA [size] of Architecture Directory
+               0 [       0] RVA [size] of Global Pointer Directory
+          AEDBB0 [      28] RVA [size] of Thread Storage Directory
+          AEDAB0 [     100] RVA [size] of Load Configuration Directory
+               0 [       0] RVA [size] of Bound Import Directory
+          782000 [     7E8] RVA [size] of Import Address Table Directory
+               0 [       0] RVA [size] of Delay Import Directory
+               0 [       0] RVA [size] of COM Descriptor Directory
+               0 [       0] RVA [size] of Reserved Directory
+
+
+SECTION HEADER #1
+   .text name
+  7803D8 virtual size
+    1000 virtual address (0000000140001000 to 00000001407813D7)
+  780400 size of raw data
+     400 file pointer to raw data (00000400 to 007807FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+60000020 flags
+         Code
+         Execute Read
+
+SECTION HEADER #2
+  .rdata name
+  40874E virtual size
+  782000 virtual address (0000000140782000 to 0000000140B8A74D)
+  408800 size of raw data
+  780800 file pointer to raw data (00780800 to 00B88FFF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+  Debug Directories
+
+        Time Type        Size      RVA  Pointer
+    -------- ------- -------- -------- --------
+    630F13CC cv            5B 00B14EBC   B136BC    Format: RSDS, {6A0C809D-7AE1-4988-9E83-E146297D0726}, 36, C:\Steam_Snake\svn\Snake_trunk\Project\ex_DX11\OROCHI2U_S_DX11.pdb
+    630F13CC feat          14 00B14F18   B13718    Counts: Pre-VC++ 11.00=0, C/C++=729, /GS=727, /sdl=46, guardN=272
+    630F13CC coffgrp      3C0 00B14F2C   B1372C    4C544347 (LTCG)
+    630F13CC iltcg          0 00000000        0
+
+  Section contains the following imports:
+
+    d3d9.dll
+             1407826F8 Import Address Table
+             140B894A0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           A Direct3DCreate9Ex
+                           9 Direct3DCreate9
+
+    DINPUT8.dll
+             140782038 Import Address Table
+             140B88DE0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           0 DirectInput8Create
+
+    GDI32.dll
+             140782048 Import Address Table
+             140B88DF0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                         239 GetStockObject
+
+    VERSION.dll
+             140782680 Import Address Table
+             140B89428 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           F VerQueryValueA
+                           0 GetFileVersionInfoA
+                           4 GetFileVersionInfoSizeA
+
+    WS2_32.dll
+             1407826A0 Import Address Table
+             140B89448 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                             Ordinal    14
+                             Ordinal     8
+                             Ordinal    15
+                             Ordinal     9
+
+    XINPUT1_3.dll
+             1407826C8 Import Address Table
+             140B89470 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                             Ordinal     3
+                             Ordinal     5
+                             Ordinal     2
+
+    steam_api64.dll
+             140782788 Import Address Table
+             140B89530 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                         420 SteamInternal_FindOrCreateUserInterface
+                         41D SteamInternal_ContextInit
+                         398 SteamAPI_Init
+                         41E SteamInternal_CreateInterface
+                         3AA SteamAPI_Shutdown
+                         3A6 SteamAPI_RunCallbacks
+                         402 SteamAPI_UnregisterCallback
+                         3A3 SteamAPI_RegisterCallback
+                         401 SteamAPI_UnregisterCallResult
+                           3 SteamAPI_GetHSteamUser
+                         3A2 SteamAPI_RegisterCallResult
+
+    KERNEL32.dll
+             140782058 Import Address Table
+             140B88E00 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                         1A3 FreeEnvironmentStringsW
+                         22E GetEnvironmentStringsW
+                         1CF GetCommandLineW
+                         1CE GetCommandLineA
+                         1B9 GetCPInfo
+                         28D GetOEMCP
+                         375 IsValidCodePage
+                         183 FindNextFileA
+                         173 FindFirstFileExA
+                         341 HeapSize
+                         452 ReadConsoleW
+                         1F4 GetConsoleMode
+                         33F HeapReAlloc
+                         300 GetTimeZoneInformation
+                         3A5 LeaveCriticalSection
+                         129 EnterCriticalSection
+                         561 Sleep
+                         256 GetLastError
+                         237 GetFileAttributesA
+                         503 SetFileAttributesA
+                          BA CreateFileA
+                         5F1 WriteFile
+                         198 FlushFileBuffers
+                          7F CloseHandle
+                         242 GetFileSize
+                         244 GetFileTime
+                         454 ReadFile
+                         50C SetFilePointerEx
+                         208 GetCurrentDirectoryA
+                         26A GetModuleHandleA
+                         3D4 MultiByteToWideChar
+                          CE CreateMutexA
+                         320 GlobalAlloc
+                         327 GlobalFree
+                         5A6 VerSetConditionMask
+                         5A9 VerifyVersionInfoA
+                         268 GetModuleFileNameA
+                          E7 CreateThread
+                         4AC ResumeThread
+                         158 ExitThread
+                         543 SetThreadPriority
+                         431 QueryPerformanceFrequency
+                         3FC OutputDebugStringA
+                         430 QueryPerformanceCounter
+                         5DD WideCharToMultiByte
+                         162 FileTimeToLocalFileTime
+                         257 GetLocalTime
+                         163 FileTimeToSystemTime
+                         2DB GetSystemTime
+                         4FF SetEvent
+                         214 GetCurrentThreadId
+                         5BB WaitForSingleObject
+                         2F9 GetTickCount
+                         2DD GetSystemTimeAsFileTime
+                         352 InitializeCriticalSectionEx
+                         444 RaiseException
+                         106 DeleteCriticalSection
+                         1A4 FreeLibrary
+                         2A4 GetProcAddress
+                         3A8 LoadLibraryA
+                         494 ReleaseSemaphore
+                          DE CreateSemaphoreA
+                         209 GetCurrentDirectoryW
+                         226 GetDriveTypeW
+                         530 SetStdHandle
+                          C2 CreateFileW
+                         10B DeleteFileW
+                         16E FindClose
+                         179 FindFirstFileW
+                         185 FindNextFileW
+                         243 GetFileSizeEx
+                         4A6 ResetEvent
+                         234 GetExitCodeThread
+                         55A SetWaitableTimer
+                          F3 CreateWaitableTimerA
+                         225 GetDriveTypeA
+                         24D GetFullPathNameA
+                         250 GetFullPathNameW
+                         3AA LoadLibraryExW
+                          B6 CreateEventW
+                         2C5 GetStartupInfoW
+                         26D GetModuleHandleW
+                         5BC WaitForSingleObjectEx
+                         351 InitializeCriticalSectionAndSpinCount
+                         370 IsProcessorFeaturePresent
+                         570 TerminateProcess
+                         210 GetCurrentProcessId
+                         20F GetCurrentProcess
+                         552 SetUnhandledExceptionFilter
+                         592 UnhandledExceptionFilter
+                         4BC RtlVirtualUnwind
+                         4B5 RtlLookupFunctionEntry
+                         4AE RtlCaptureContext
+                         3FD OutputDebugStringW
+                         36A IsDebuggerPresent
+                         354 InitializeSListHead
+                         4BB RtlUnwindEx
+                         4B7 RtlPcToFileHeader
+                         519 SetLastError
+                         125 EncodePointer
+                         582 TlsAlloc
+                         584 TlsGetValue
+                         585 TlsSetValue
+                         1E2 GetConsoleCP
+                         4F9 SetEndOfFile
+                         583 TlsFree
+                         4FC SetEnvironmentVariableA
+                         4F1 SetCurrentDirectoryA
+                         157 ExitProcess
+                         26C GetModuleHandleExW
+                         1A5 FreeLibraryAndExitThread
+                         2C7 GetStdHandle
+                         1AA GetACP
+                         33C HeapFree
+                         338 HeapAlloc
+                         245 GetFileType
+                         2CC GetStringTypeW
+                          93 CompareStringW
+                         399 LCMapStringW
+                         2A9 GetProcessHeap
+                          B3 CreateEventA
+                         5F0 WriteConsoleW
+                         350 InitializeCriticalSection
+
+    USER32.dll
+             140782508 Import Address Table
+             140B892B0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                         350 UnregisterClassA
+                          70 CreateWindowExA
+                         28C RegisterClassExA
+                         11D GetClassInfoExA
+                         226 LoadIconA
+                         222 LoadCursorA
+                         256 MonitorFromWindow
+                         2E5 SetMenu
+                          49 ClientToScreen
+                         1CF GetWindowRect
+                         2B1 ScreenToClient
+                         317 SetWindowPos
+                         27E PtInRect
+                         273 PostMessageA
+                          1D CallWindowProcA
+                         1C7 GetWindowLongPtrA
+                         313 SetWindowLongPtrA
+                          F4 EnumDisplaySettingsA
+                          31 CharNextW
+                         139 GetDesktopWindow
+                         135 GetCursorPos
+                         127 GetClientRect
+                         163 GetMenu
+                         2F9 SetRect
+                         312 SetWindowLongA
+                         176 GetMonitorInfoA
+                         382 wsprintfA
+                         1AC GetSystemMetrics
+                          A0 DefWindowProcA
+                         275 PostQuitMessage
+                          4A ClipCursor
+                         2CF SetCursor
+                          AD DestroyWindow
+                         251 MessageBoxW
+                         323 ShowCursor
+                          B4 DispatchMessageA
+                         347 TranslateMessage
+                         26F PeekMessageA
+                         234 LoadStringW
+                         2DB SetForegroundWindow
+                         328 ShowWindow
+                         206 IsIconic
+                         15C GetLastActivePopup
+                         106 FindWindowA
+                           3 AdjustWindowRectEx
+                         233 LoadStringA
+
+    ADVAPI32.dll
+             140782000 Import Address Table
+             140B88DA8 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                         291 RegQueryValueExA
+                         2A1 RegSetValueExA
+                         25C RegCreateKeyExA
+                         284 RegOpenKeyExA
+
+    SHELL32.dll
+             1407824F0 Import Address Table
+             140B89298 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          95 SHCreateDirectoryExA
+                          F2 SHGetSpecialFolderPathA
+
+    ole32.dll
+             140782748 Import Address Table
+             140B894F0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          53 CoInitialize
+                          7A CoSetProxyBlanket
+                          1E CoCreateInstance
+                          83 CoUninitialize
+                          7F CoTaskMemFree
+                         1C1 PropVariantClear
+                          54 CoInitializeEx
+
+    OLEAUT32.dll
+             1407824D0 Import Address Table
+             140B89278 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                             Ordinal     2
+                             Ordinal     8
+                             Ordinal     6
+
+    d3d11.dll
+             1407826E8 Import Address Table
+             140B89490 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           4 D3D11CreateDevice
+
+    D3DCOMPILER_43.dll
+             140782028 Import Address Table
+             140B88DD0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           D D3DReflect
+
+    dxgi.dll
+             140782720 Import Address Table
+             140B894C8 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           0 CreateDXGIFactory
+
+    dwmapi.dll
+             140782710 Import Address Table
+             140B894B8 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           B DwmGetCompositionTimingInfo
+
+    MF.dll
+             140782438 Import Address Table
+             140B891E0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          51 MFGetService
+
+    MFPlat.DLL
+             140782448 Import Address Table
+             140B891F0 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          20 MFCreateAlignedMemoryBuffer
+                          39 MFCreateMemoryBuffer
+                          55 MFCreateWaveFormatExFromMFMediaType
+                          2F MFCreateMFVideoFormatFromMFMediaType
+                          36 MFCreateMediaType
+                          A8 MFTEnumEx
+                          29 MFCreateFile
+                          87 MFInvokeCallback
+                          21 MFCreateAsyncResult
+                          95 MFPutWorkItem
+                          A5 MFStartup
+                          3F MFCreateSample
+                          22 MFCreateAttributes
+                          A4 MFShutdown
+
+    MFReadWrite.dll
+             1407824C0 Import Address Table
+             140B89268 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           4 MFCreateSourceReaderFromByteStream
+
+    dxva2.dll
+             140782730 Import Address Table
+             140B894D8 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           1 DXVA2CreateDirect3DDeviceManager9
+                           2 DXVA2CreateVideoService
+
+SECTION HEADER #3
+   .data name
+  372894 virtual size
+  B8B000 virtual address (0000000140B8B000 to 0000000140EFD893)
+   34400 size of raw data
+  B89000 file pointer to raw data (00B89000 to 00BBD3FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+C0000040 flags
+         Initialized Data
+         Read Write
+
+SECTION HEADER #4
+  .pdata name
+   4F464 virtual size
+  EFE000 virtual address (0000000140EFE000 to 0000000140F4D463)
+   4F600 size of raw data
+  BBD400 file pointer to raw data (00BBD400 to 00C0C9FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+SECTION HEADER #5
+  _RDATA name
+    8E30 virtual size
+  F4E000 virtual address (0000000140F4E000 to 0000000140F56E2F)
+    9000 size of raw data
+  C0CA00 file pointer to raw data (00C0CA00 to 00C159FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+SECTION HEADER #6
+   .rsrc name
+   462C8 virtual size
+  F57000 virtual address (0000000140F57000 to 0000000140F9D2C7)
+   46400 size of raw data
+  C15A00 file pointer to raw data (00C15A00 to 00C5BDFF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+SECTION HEADER #7
+  .reloc name
+    D574 virtual size
+  F9E000 virtual address (0000000140F9E000 to 0000000140FAB573)
+    D600 size of raw data
+  C5BE00 file pointer to raw data (00C5BE00 to 00C693FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+42000040 flags
+         Initialized Data
+         Discardable
+         Read Only
+
+SECTION HEADER #8
+   .bind name
+   32718 virtual size
+  FAC000 virtual address (0000000140FAC000 to 0000000140FDE717)
+   32718 size of raw data
+  C69400 file pointer to raw data (00C69400 to 00C9BB17)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+60000000 flags
+         Execute Read
+
+  Summary
+
+       33000 .bind
+      373000 .data
+       50000 .pdata
+      409000 .rdata
+        E000 .reloc
+       47000 .rsrc
+      781000 .text
+        9000 _RDATA

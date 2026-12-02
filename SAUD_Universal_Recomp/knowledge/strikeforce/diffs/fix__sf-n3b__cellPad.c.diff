@@ -1,0 +1,28 @@
+--- a/cellPad.c
++++ b/cellPad.c
+@@ -1074,7 +1074,7 @@
+     /* PAD_FILE optional 3rd/4th fields "mask n lx ly": hold the left stick too
+      * for the press (mask 0x10000 = stick only, no buttons). Lets a screen-
+      * guided driver walk the character in hubs where the d-pad does nothing. */
+-    static int g_pf_stick = 0; static unsigned char g_pf_lx = 128, g_pf_ly = 128;
++    static int g_pf_stick = 0; static unsigned char g_pf_lx = 128, g_pf_ly = 128; static int g_pf_stick_end = 0;   /* [sf-n3b] clear the stick AFTER the last held poll applied it */
+     { static int s_pf = -1; static char pf_path[512];
+       static unsigned held_mask = 0; static int held_n = 0;
+       if (s_pf < 0) { const char* e = getenv("PAD_FILE");
+@@ -1100,7 +1100,7 @@
+           }
+           if (held_n > 0) {
+               if (data->len > 0) held_n--;
+-              if (held_n <= 0) g_pf_stick = 0;
++              if (held_n <= 0) g_pf_stick_end = 1;
+               data->button[CELL_PAD_BTN_OFFSET_DIGITAL1] |= (u16)(held_mask & 0xFF);
+               data->button[CELL_PAD_BTN_OFFSET_DIGITAL2] |= (u16)((held_mask >> 8) & 0xFF); }
+       } }
+@@ -1127,6 +1127,7 @@
+                   hs->analog_rx = s_v[2]; hs->analog_ry = s_v[3];
+                   hs->connected = 1; }
+       if (g_pf_stick) { hs->analog_lx = g_pf_lx; hs->analog_ly = g_pf_ly; hs->connected = 1; }
++      if (g_pf_stick_end) { g_pf_stick = 0; g_pf_stick_end = 0; }   /* [sf-n3b] the last poll of a PAD_FILE hold used to lose the stick (buttons were applied) */
+       /* PAD_SWEEP=<seconds per step>: walk the sticks through a fixed set of
+        * deflections instead of holding one. Guessing a single stick position and
+        * re-running costs ~5 minutes a try; a sweep answers "can input move the

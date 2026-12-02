@@ -1,0 +1,78 @@
+--- a/cellGcmSys.c
++++ b/cellGcmSys.c
+@@ -1379,6 +1379,28 @@
+                      s_nv309e.active, 10);
+           }
+       } }
++    /* [sf-diag1796] LOG-ONLY: every blit's geometry, no gate file (first 300 from boot, then 500
++     * after each stage-3 arm in the D3D12 backend). */
++    { extern int sf_dg_nv_ok(void); extern unsigned long long sf_dg_frame(void); extern int sf_dg_armno(void);
++      if (sf_dg_nv_ok()) {
++          int _sl = (s_nv3089.src_dma != 0xFEED0001u), _dl = (s_gcm2d.dst_dma != 0xFEED0001u);
++          fprintf(stderr, "[DG-NV3089] arm=%d frame=%llu fmt=0x%X out=%ux%u at %u,%u in=%ux%u uv=0x%08X ds=0x%X dt=0x%X"
++                          " src_off=0x%08X src_dma=0x%X src=0x%08X pitch=%u dst_off=0x%08X dst_dma=0x%X dst=0x%08X pitch=%u swz=%d%c",
++                  sf_dg_armno(), sf_dg_frame(), s_nv3089.fmt & 0xFF, out_w, out_h, out_x, out_y,
++                  s_nv3089.in_sz & 0xFFFF, s_nv3089.in_sz >> 16, s_nv3089.in_uv, s_nv3089.ds_dx, s_nv3089.dt_dy,
++                  s_nv3089.in_off, s_nv3089.src_dma, cellGcmResolveLocated(_sl, s_nv3089.in_off), in_pitch,
++                  s_gcm2d.dst_offset, s_gcm2d.dst_dma, cellGcmResolveLocated(_dl, s_gcm2d.dst_offset), dst_pitch,
++                  s_nv309e.active, 10);
++      } }
++    /* [sf-fix1797] A 1:1 32-bit copy out of the display surface: the D3D12 backend records it as
++     * an in-order GPU copy into the render target at the destination (the guest-memory copy
++     * below still runs). The backend declines anything else. */
++    if (s_nv3089.ds_dx == 0x100000u && s_nv3089.dt_dy == 0x100000u && s_nv3089.in_uv == 0 &&
++        (s_nv3089.fmt & 0xFF) == 3u && s_nv3089.src_dma != 0xFEED0001u && s_gcm2d.dst_dma != 0xFEED0001u) {
++        extern int rsx_d3d12_nv3089_copy(u32 src_off, u32 src_pitch, u32 dst_off, u32 dst_pitch,
++                                         u32 out_x, u32 out_y, u32 w, u32 h);
++        rsx_d3d12_nv3089_copy(s_nv3089.in_off, in_pitch, s_gcm2d.dst_offset, dst_pitch, out_x, out_y, out_w, out_h);
++    }
+     /* A copy out of a surface the live renderer drew exists only on the GPU;
+      * mirror 1:1 blits there too (the guest-memory copy below still runs). */
+     if (s_nv3089.ds_dx == 0x100000u && s_nv3089.dt_dy == 0x100000u &&
+@@ -2914,26 +2936,26 @@
+                 s_fifo_getoff += 4 + count * 4;
+                 continue;
+             }
+-            /* [sf] Subchannel tripwire (always on, logs once per subchannel+method, max 128 lines):
+-             * remembers each subchannel's SET_OBJECT handle and reports NV4097 state methods
+-             * (0x0300-0x03FC) arriving on a non-zero subchannel not bound to subchannel 0's object. */
+-            { static u32 s_obj[8]; static int s_objset[8]; static unsigned char s_tw[8][0x800 / 8]; static int s_twn;
+-              const u32 sc = subch & 7u;
+-              if ((method & 0x1FFCu) == 0 && count) { const u32 ea0 = gcm_io2ea(s_fifo_getoff + 4);
+-                  if (ea0) { const u32 h = vm_read32(ea0);
+-                      if (!s_objset[sc] || s_obj[sc] != h) { s_objset[sc] = 1; s_obj[sc] = h;
+-                          fprintf(stderr, "[SUBCH-OBJ] subch=%u handle=0x%08X%c", sc, h, 10); } } }
+-              if (sc && count && s_twn < 128) for (u32 i = 0; i < count; i++) {
+-                  const u32 mm = ((type == 0) ? method + i * 4 : method) & 0x1FFCu;
+-                  if (mm >= 0x300u && mm <= 0x3FCu && (!s_objset[sc] || !s_objset[0] || s_obj[sc] != s_obj[0])) {
+-                      const u32 bi = mm >> 2;
+-                      if (!(s_tw[sc][bi >> 3] & (1u << (bi & 7))) && s_twn < 128) {
+-                          s_tw[sc][bi >> 3] |= (unsigned char)(1u << (bi & 7)); s_twn++;
+-                          const u32 ea = gcm_io2ea(s_fifo_getoff + 4 + i * 4);
+-                          fprintf(stderr, "[SUBCH-TRIP] subch=%u method=0x%04X data=0x%08X bound=%s0x%08X sub0=%s0x%08X%c",
+-                                  sc, mm, ea ? vm_read32(ea) : 0, s_objset[sc] ? "" : "(unset)", s_obj[sc],
+-                                  s_objset[0] ? "" : "(unset)", s_obj[0], 10); } }
+-                  if (type != 0) break; } }
++            /* [sf] Subchannel tripwire (always on, logs once per subchannel+method, max 128 lines):
++             * remembers each subchannel's SET_OBJECT handle and reports NV4097 state methods
++             * (0x0300-0x03FC) arriving on a non-zero subchannel not bound to subchannel 0's object. */
++            { static u32 s_obj[8]; static int s_objset[8]; static unsigned char s_tw[8][0x800 / 8]; static int s_twn;
++              const u32 sc = subch & 7u;
++              if ((method & 0x1FFCu) == 0 && count) { const u32 ea0 = gcm_io2ea(s_fifo_getoff + 4);
++                  if (ea0) { const u32 h = vm_read32(ea0);
++                      if (!s_objset[sc] || s_obj[sc] != h) { s_objset[sc] = 1; s_obj[sc] = h;
++                          fprintf(stderr, "[SUBCH-OBJ] subch=%u handle=0x%08X%c", sc, h, 10); } } }
++              if (sc && count && s_twn < 128) for (u32 i = 0; i < count; i++) {
++                  const u32 mm = ((type == 0) ? method + i * 4 : method) & 0x1FFCu;
++                  if (mm >= 0x300u && mm <= 0x3FCu && (!s_objset[sc] || !s_objset[0] || s_obj[sc] != s_obj[0])) {
++                      const u32 bi = mm >> 2;
++                      if (!(s_tw[sc][bi >> 3] & (1u << (bi & 7))) && s_twn < 128) {
++                          s_tw[sc][bi >> 3] |= (unsigned char)(1u << (bi & 7)); s_twn++;
++                          const u32 ea = gcm_io2ea(s_fifo_getoff + 4 + i * 4);
++                          fprintf(stderr, "[SUBCH-TRIP] subch=%u method=0x%04X data=0x%08X bound=%s0x%08X sub0=%s0x%08X%c",
++                                  sc, mm, ea ? vm_read32(ea) : 0, s_objset[sc] ? "" : "(unset)", s_obj[sc],
++                                  s_objset[0] ? "" : "(unset)", s_obj[0], 10); } }
++                  if (type != 0) break; } }
+             static int s1_2d = -1;
+             if (s1_2d < 0) { const char* e = getenv("GCM_SUBCH1_2D"); s1_2d = e ? atoi(e) : 0; }
+             /* A run of 3D methods inside one 1 MB IO page, with no per-word

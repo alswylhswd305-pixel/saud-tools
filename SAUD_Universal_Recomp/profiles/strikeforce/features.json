@@ -1,0 +1,665 @@
+{
+ "about": "SAUD feature registry for the Strikeforce Definitive PC Edition. 'state' is the engineering state (implemented | in_progress | blocked | not_started); 'verify' lists evidence that must be found on disk for the tool to report VERIFIED (log = regex in play_logs/<glob>; file = path exists; fixdb = record with status verified). An implemented feature without passing evidence is reported IMPLEMENTED (not verified). 'module' = universal engine module (generic) or 'strikeforce' (game-specific mapping).",
+ "features": [
+  {
+   "id": "ui.options_menu",
+   "area": "1 Native interface",
+   "title": "In-game Options menu (Esc / View+Menu), live + restart settings, Apply/Back/Defaults",
+   "state": "implemented",
+   "module": "SAUD UI Engine",
+   "verify": [
+    {
+     "log": "\\[sf-options\\] saved",
+     "glob": "rc2*_stderr.log"
+    },
+    {
+     "log": "\\[sf-options\\] \\d+ setting\\(s\\) loaded",
+     "glob": "rc2b_*_stderr.log"
+    }
+   ]
+  },
+  {
+   "id": "ui.options_in_game_menu",
+   "area": "1 Native interface",
+   "title": "Options reachable from the game's own main menu 'Options' entry and pause menu",
+   "state": "not_started",
+   "module": "strikeforce",
+   "note": "the title menu has an Options entry: hook point found 2026-11-30"
+  },
+  {
+   "id": "ui.original_fonts",
+   "area": "1 Native interface",
+   "title": "Menu drawn with the game's own font atlas, animations and menu sounds",
+   "state": "not_started",
+   "module": "SAUD UI Engine",
+   "note": "current panel: game palette, system serif font"
+  },
+  {
+   "id": "ui.mouse_nav",
+   "area": "1 Native interface",
+   "title": "Mouse + controller + keyboard navigation of the PC menus",
+   "state": "implemented",
+   "module": "SAUD UI Engine",
+   "verify": [
+    {
+     "log": "\\[sf-options\\] menu opened",
+     "glob": "rc2*_stderr.log"
+    }
+   ]
+  },
+  {
+   "id": "ui.tooltips",
+   "area": "1 Native interface",
+   "title": "Setting tooltips",
+   "state": "not_started",
+   "module": "SAUD UI Engine"
+  },
+  {
+   "id": "ui.safe_display_recovery",
+   "area": "1 Native interface",
+   "title": "Safe recovery from unsupported display settings (revert timer)",
+   "state": "not_started",
+   "module": "SAUD UI Engine"
+  },
+  {
+   "id": "ui.native_text_entry",
+   "area": "1 Native interface",
+   "title": "Native PC name entry (keyboard, Unicode, mouse, controller)",
+   "state": "implemented",
+   "module": "SAUD Native Platform Services",
+   "verify": [
+    {
+     "log": "\\[sf-osk\\] text entry (confirmed|cancelled)",
+     "glob": "*_stderr.log"
+    }
+   ]
+  },
+  {
+   "id": "gfx.render_scale",
+   "area": "2 Graphics",
+   "title": "True native render resolution 720p / 1080p / 1440p / 4K (colour + depth targets, viewports at the chosen size; not an upscale)",
+   "state": "implemented",
+   "module": "SAUD Graphics Settings Engine",
+   "verify": [
+    {
+     "log": "\\[sf-nativeres\\] verified: game colour target 1920x1080",
+     "glob": "rc3_*_stderr.log"
+    },
+    {
+     "log": "\\[sf-nativeres\\] verified: game colour target 3840x2160",
+     "glob": "rc3_*_stderr.log"
+    },
+    {
+     "file": "SAUD_Universal_Recomp/docs/GRAPHICS_AUDIT.md"
+    }
+   ],
+   "note": "verified through the MENU on the installed exe: 720p -> Apply -> F5 -> 3840x2160 (2026-11-30 06:2x); works windowed (rc8 [sf-display]) and fullscreen; needs Apply + F5 (live change needs renderer resource rework)"
+  },
+  {
+   "id": "gfx.8k",
+   "area": "2 Graphics",
+   "title": "5K / 8K native rendering, box-filtered to the monitor (supersampling)",
+   "state": "implemented",
+   "module": "SAUD Graphics Settings Engine",
+   "verify": [
+    {
+     "log": "\\[sf-nativeres\\] verified: game colour target 7680x4320",
+     "glob": "rc3_*_stderr.log"
+    },
+    {
+     "log": "box-filtered down x0.500",
+     "glob": "rc3_*_stderr.log"
+    }
+   ],
+   "note": "verified on the title movie only; 3D gameplay image + fps at 8K not measured yet"
+  },
+  {
+   "id": "gfx.4k60",
+   "area": "2 Graphics",
+   "title": "4K at 60 fps in crowded battles",
+   "state": "implemented",
+   "module": "strikeforce",
+   "verify": [
+    {
+     "fixdb": "rsx.d3d12.native-render-scale"
+    }
+   ],
+   "note": "n22 gate verified; n31/rc median 58.1 in 3 crowd runs (below 59.5 gate)"
+  },
+  {
+   "id": "gfx.fps_limit",
+   "area": "2 Graphics",
+   "title": "Frame rate limit 30 / 60 / unlimited (menu, live)",
+   "state": "implemented",
+   "module": "SAUD Graphics Settings Engine",
+   "verify": [
+    {
+     "log": "\\[sf-options\\] fps_limit",
+     "glob": "rc2*_stderr.log"
+    }
+   ],
+   "note": "Unlimited removed: the game presents at most 60 frames"
+  },
+  {
+   "id": "gfx.highfps",
+   "area": "2 Graphics",
+   "title": "120/144/165/240 fps with gameplay speed decoupled",
+   "state": "blocked",
+   "module": "SAUD Graphics Settings Engine",
+   "note": "native 120/144 blocked: game logic steps once per presented frame (Fix DB timing.no-high-fps-without-decoupling). Candidate without changing game speed: NVIDIA Smooth Motion (driver frame generation, RTX 50 series, NVIDIA App) - needs the owner to enable + measurement, like RTX HDR."
+  },
+  {
+   "id": "gfx.vsync_vrr",
+   "area": "2 Graphics",
+   "title": "VSync (live) + tearing/VRR present",
+   "state": "implemented",
+   "module": "SAUD Graphics Settings Engine",
+   "verify": [
+    {
+     "log": "\\[sf-options\\] vsync",
+     "glob": "rc2*_stderr.log"
+    }
+   ]
+  },
+  {
+   "id": "gfx.ultrawide",
+   "area": "2 Graphics",
+   "title": "Ultrawide 21:9 / 32:9",
+   "state": "not_started",
+   "module": "SAUD Graphics Settings Engine"
+  },
+  {
+   "id": "gfx.hdr",
+   "area": "2 Graphics",
+   "title": "HDR via NVIDIA RTX HDR (driver AI filter, NVIDIA App) - no own HDR implementation (owner decision 2026-11-30)",
+   "state": "in_progress",
+   "module": "SAUD Graphics Settings Engine",
+   "note": "prerequisites verified on the owner PC (RTX 5080, NVIDIA App 11.0.9.585, nvAIHDR.dll in the driver, HDR display, Windows HDR active). NOT active yet for the game: NVIDIA overlay log IsHdrActive:0, nvAIHDR not loaded; Game Filters active profile = None. Stable exe path SAUD_Strikeforce_Game\\MyGameRecomp.exe created for per-program NVIDIA settings."
+  },
+  {
+   "id": "gfx.aa",
+   "area": "2 Graphics",
+   "title": "Anti-aliasing: FXAA-style edge AA in the present pass (live option, fullscreen); SMAA/MSAA/TAA not implemented",
+   "state": "implemented",
+   "module": "SAUD Graphics Settings Engine",
+   "note": "LIVE menu test 2026-11-30 07:03 (one session, same camera): FXAA changed 6.26% of pixels vs 2.11% noise; edge detail 16.16 -> 14.65 (smoothed). Effect is real but modest at native 4K.",
+   "verify": [
+    {
+     "file": "sfauto/gfx_audit/live_070335/compare_far_ground.png"
+    }
+   ]
+  },
+  {
+   "id": "gfx.upscalers",
+   "area": "2 Graphics",
+   "title": "FSR (MIT) / XeSS / DLSS and frame generation",
+   "state": "not_started",
+   "module": "SAUD Graphics Settings Engine",
+   "note": "DLSS licence = owner decision"
+  },
+  {
+   "id": "gfx.aniso",
+   "area": "2 Graphics",
+   "title": "Texture filtering 2x-16x (live): PC-built mip chains + trilinear/anisotropic; Original keeps the untouched PS3 path",
+   "state": "implemented",
+   "module": "SAUD Graphics Settings Engine",
+   "note": "rc10 live menu test 2026-11-30 15:27 (same camera): AF16 vs Original 2.54 mean diff vs 0.60 noise (5.9% vs 1.5% pixels); distant aliasing and near texel blockiness removed; adds no new detail (needs higher-resolution textures). 60 fps kept (16.63 ms median, GPU 1.19 ms at 1440p).",
+   "verify": [
+    {
+     "file": "sfauto/gfx_audit/live_rc10_152743/compare_post_1to1.png"
+    }
+   ]
+  },
+  {
+   "id": "gfx.quality_knobs",
+   "area": "2 Graphics",
+   "title": "Shadows / textures / lighting / effects / draw distance quality",
+   "state": "not_started",
+   "module": "strikeforce"
+  },
+  {
+   "id": "gfx.shader_cache",
+   "area": "2 Graphics",
+   "title": "Shader precompilation + persistent pipeline cache",
+   "state": "implemented",
+   "module": "SAUD Graphics Settings Engine",
+   "verify": [
+    {
+     "file": "sfauto/shadercache_shared"
+    },
+    {
+     "fixdb": "rsx.d3d12.fp-constant-buffer"
+    }
+   ]
+  },
+  {
+   "id": "gfx.autodetect",
+   "area": "2 Graphics",
+   "title": "Hardware detection + automatic preset",
+   "state": "not_started",
+   "module": "SAUD Graphics Settings Engine"
+  },
+  {
+   "id": "gfx.benchmark",
+   "area": "2 Graphics",
+   "title": "Built-in performance benchmark",
+   "state": "in_progress",
+   "module": "SAUD Graphics Settings Engine",
+   "note": "automated crowd benchmark exists as a tool (sf_crowd_ab), not in the game menu"
+  },
+  {
+   "id": "gfx.presets",
+   "area": "2 Graphics",
+   "title": "Low/Medium/High/Ultra/Custom presets setting resolution + FXAA + AF (rc9)",
+   "state": "implemented",
+   "module": "SAUD Graphics Settings Engine",
+   "verify": [
+    {
+     "log": "\\[sf-options\\] preset",
+     "glob": "rc2*_stderr.log"
+    }
+   ],
+   "note": "resolution and FXAA differences proven; the AF part has no effect yet (see gfx.aniso)"
+  },
+  {
+   "id": "gfx.raytracing",
+   "area": "2 Graphics",
+   "title": "Ray tracing (only if technically justified)",
+   "state": "not_started",
+   "module": "SAUD Graphics Settings Engine"
+  },
+  {
+   "id": "in.controllers",
+   "area": "3 Controls",
+   "title": "Xbox / DualShock 4 / DualSense via SDL3, hot-plug",
+   "state": "implemented",
+   "module": "SAUD Native Platform Services",
+   "verify": [
+    {
+     "fixdb": "input.sdl3-gamepads"
+    }
+   ],
+   "note": "DS4/DualSense not tested with hardware"
+  },
+  {
+   "id": "in.kbm",
+   "area": "3 Controls",
+   "title": "Keyboard + mouse: raw mouse (no smoothing lag), circular WASD; sf_kbm_test 8/8 on rc4c",
+   "state": "implemented",
+   "module": "SAUD Native Platform Services",
+   "verify": [
+    {
+     "log": "\\[sf-input\\] raw mouse input on",
+     "glob": "rc4c_*_stdout.log"
+    }
+   ]
+  },
+  {
+   "id": "in.bindings",
+   "area": "3 Controls",
+   "title": "Keyboard/mouse remapping (launcher) + in-game editor",
+   "state": "in_progress",
+   "module": "SAUD Native Platform Services",
+   "verify": [
+    {
+     "file": "sfauto/fixN34_bindings/test/test_bind.c"
+    }
+   ],
+   "note": "launcher editor done; in-game editor not started"
+  },
+  {
+   "id": "in.pad_remap",
+   "area": "3 Controls",
+   "title": "Controller remapping + Classic/Modern/Custom layouts",
+   "state": "not_started",
+   "module": "SAUD Native Platform Services"
+  },
+  {
+   "id": "in.sens_deadzone_invert",
+   "area": "3 Controls",
+   "title": "Mouse sensitivity, dead zone, invert Y (menu, live)",
+   "state": "implemented",
+   "module": "SAUD Native Platform Services",
+   "verify": [
+    {
+     "log": "\\[sf-options\\] (mouse_sens|deadzone|invert_y)",
+     "glob": "rc2*_stderr.log"
+    }
+   ]
+  },
+  {
+   "id": "in.vibration",
+   "area": "3 Controls",
+   "title": "Controller vibration setting",
+   "state": "not_started",
+   "module": "SAUD Native Platform Services"
+  },
+  {
+   "id": "in.prompts_textures",
+   "area": "3 Controls",
+   "title": "Dynamic prompts: separate button textures (6 icons, xbox/ps5/kbm sets, live switch)",
+   "state": "implemented",
+   "module": "SAUD Dynamic Input Prompt Engine",
+   "verify": [
+    {
+     "log": "\\[sf-texrep\\] prompt set -> 'xbox'",
+     "glob": "rc2*_stderr.log"
+    }
+   ]
+  },
+  {
+   "id": "in.prompts_font",
+   "area": "3 Controls",
+   "title": "Dynamic prompts inside dialogues/tutorials (font glyph page)",
+   "state": "not_started",
+   "module": "SAUD Dynamic Input Prompt Engine",
+   "note": "needs a texture dump run of the font page (game time)"
+  },
+  {
+   "id": "au.master",
+   "area": "4 Audio",
+   "title": "Master volume (process audio session, live)",
+   "state": "implemented",
+   "module": "SAUD Native Platform Services",
+   "verify": [
+    {
+     "log": "\\[sf-options\\] master volume \\d+% set",
+     "glob": "rc2*_stderr.log"
+    }
+   ]
+  },
+  {
+   "id": "au.channels",
+   "area": "4 Audio",
+   "title": "Separate music / dialogue / effects / ambience volumes",
+   "state": "not_started",
+   "module": "SAUD Native Platform Services",
+   "note": "dialogue = ATRAC decode path (feasible); music/effects are mixed by the game"
+  },
+  {
+   "id": "au.device",
+   "area": "4 Audio",
+   "title": "Audio output device selection (device follow exists)",
+   "state": "not_started",
+   "module": "SAUD Native Platform Services"
+  },
+  {
+   "id": "au.at3dll",
+   "area": "4 Audio",
+   "title": "ATRAC3 decoder as replaceable LGPL DLL",
+   "state": "implemented",
+   "module": "SAUD Native Platform Services",
+   "verify": [
+    {
+     "fixdb": "licence.at3-standalone-lgpl-static"
+    },
+    {
+     "file": "sfauto/exe_copies/rc2b/at3.dll"
+    }
+   ]
+  },
+  {
+   "id": "au.restoration",
+   "area": "4 Audio",
+   "title": "Optional audio restoration / high-quality resampling",
+   "state": "not_started",
+   "module": "SAUD Remaster Engine"
+  },
+  {
+   "id": "rm.textures",
+   "area": "5 Remaster",
+   "title": "AI texture enhancement 2x/4x/selective 8x via ncnn-vulkan (local, from the player's copy)",
+   "state": "not_started",
+   "module": "SAUD Remaster Engine",
+   "note": "approved backend; needs install (portable) + texture dump"
+  },
+  {
+   "id": "rm.replace_pipeline",
+   "area": "5 Remaster",
+   "title": "Texture replacement at upload (hash-keyed, epoch reload)",
+   "state": "implemented",
+   "module": "SAUD Remaster Engine",
+   "verify": [
+    {
+     "fixdb": "code.sf-texrep"
+    }
+   ]
+  },
+  {
+   "id": "rm.streaming",
+   "area": "5 Remaster",
+   "title": "Texture streaming, BC7 compression, VRAM budget",
+   "state": "not_started",
+   "module": "SAUD Remaster Engine"
+  },
+  {
+   "id": "rm.compare",
+   "area": "5 Remaster",
+   "title": "Original vs enhanced comparison",
+   "state": "not_started",
+   "module": "SAUD Remaster Engine"
+  },
+  {
+   "id": "qol.fast_loading",
+   "area": "6 Quality of life",
+   "title": "Faster loading",
+   "state": "not_started",
+   "module": "SAUD Quality-of-Life Framework"
+  },
+  {
+   "id": "qol.skip_intro",
+   "area": "6 Quality of life",
+   "title": "Optional intro / logo skipping",
+   "state": "not_started",
+   "module": "SAUD Quality-of-Life Framework"
+  },
+  {
+   "id": "qol.save_protection",
+   "area": "6 Quality of life",
+   "title": "Atomic saves + automatic backups before every launch",
+   "state": "implemented",
+   "module": "SAUD Native Platform Services",
+   "verify": [
+    {
+     "file": "sfauto/fixN32_atomicsave/test/test_atomicsave.c"
+    },
+    {
+     "file": "sfauto/save_backups"
+    }
+   ]
+  },
+  {
+   "id": "qol.save_recovery",
+   "area": "6 Quality of life",
+   "title": "Save recovery from backups (launcher 'Restore backup')",
+   "state": "implemented",
+   "module": "SAUD Native Platform Services",
+   "note": "launcher feature; not exercised in a test"
+  },
+  {
+   "id": "qol.screenshot",
+   "area": "6 Quality of life",
+   "title": "Screenshot key",
+   "state": "not_started",
+   "module": "SAUD Quality-of-Life Framework"
+  },
+  {
+   "id": "qol.photo_mode",
+   "area": "6 Quality of life",
+   "title": "Photo mode",
+   "state": "not_started",
+   "module": "SAUD Quality-of-Life Framework"
+  },
+  {
+   "id": "qol.focus_pause",
+   "area": "6 Quality of life",
+   "title": "Pause on focus loss (input already neutral when unfocused)",
+   "state": "not_started",
+   "module": "SAUD Quality-of-Life Framework"
+  },
+  {
+   "id": "qol.esc_safe",
+   "area": "6 Quality of life",
+   "title": "Esc no longer quits; Alt+F4/close still quit",
+   "state": "implemented",
+   "module": "SAUD Quality-of-Life Framework",
+   "verify": [
+    {
+     "fixdb": "code.sf-esc"
+    }
+   ]
+  },
+  {
+   "id": "qol.hud_camera",
+   "area": "6 Quality of life",
+   "title": "HUD scale and camera options",
+   "state": "not_started",
+   "module": "strikeforce"
+  },
+  {
+   "id": "acc.text_size",
+   "area": "7 Accessibility",
+   "title": "Text / interface size, subtitles, high contrast, colour-blind modes, hold/toggle, shake/flash",
+   "state": "not_started",
+   "module": "SAUD UI Engine"
+  },
+  {
+   "id": "mod.manager",
+   "area": "8 Modding / localisation",
+   "title": "Mod manager (texture/audio/UI packs, conflicts, safe uninstall)",
+   "state": "not_started",
+   "module": "SAUD Game Modification Framework",
+   "note": "texture replacement layer exists (rm.replace_pipeline)"
+  },
+  {
+   "id": "loc.rtl",
+   "area": "8 Modding / localisation",
+   "title": "Translation framework, Unicode, Arabic RTL",
+   "state": "not_started",
+   "module": "SAUD Game Modification Framework"
+  },
+  {
+   "id": "infra.launcher",
+   "area": "9 Infrastructure",
+   "title": "Portable launcher (builds, display, controllers, bindings, prompts, backups)",
+   "state": "implemented",
+   "module": "strikeforce",
+   "verify": [
+    {
+     "file": "SAUD_Strikeforce_Launcher.ps1"
+    }
+   ]
+  },
+  {
+   "id": "infra.offline",
+   "area": "9 Infrastructure",
+   "title": "Offline operation (0 game sockets)",
+   "state": "implemented",
+   "module": "SAUD Native Platform Services",
+   "verify": [
+    {
+     "log": "game sockets seen 0",
+     "glob": "../sfauto/battle_bench/*/native_*_bench.txt"
+    }
+   ]
+  },
+  {
+   "id": "infra.firmware_free",
+   "area": "9 Infrastructure",
+   "title": "No firmware dependency (flashATRAC.pic read)",
+   "state": "in_progress",
+   "module": "SAUD Native Platform Services",
+   "note": "detected by saud kb diagnose; fix not started"
+  },
+  {
+   "id": "infra.crash",
+   "area": "9 Infrastructure",
+   "title": "Crash reporting and recovery",
+   "state": "in_progress",
+   "module": "SAUD Native Platform Services",
+   "note": "[sf-crash] filter installed in builds; no user-facing report"
+  },
+  {
+   "id": "infra.reproducible",
+   "area": "9 Infrastructure",
+   "title": "Reproducible builds + environment lock",
+   "state": "implemented",
+   "module": "SAUD Universal Engine",
+   "verify": [
+    {
+     "file": "SAUD_Universal_Recomp/knowledge/strikeforce/reproduce_rc1.json"
+    },
+    {
+     "file": "SAUD_Universal_Recomp/profiles/strikeforce/env.lock.json"
+    }
+   ]
+  },
+  {
+   "id": "infra.licences",
+   "area": "9 Infrastructure",
+   "title": "Licence audit of dependencies (SDL3 zlib, at3 LGPL as DLL, LLVM tools)",
+   "state": "implemented",
+   "module": "SAUD Universal Engine",
+   "verify": [
+    {
+     "file": "sfauto/exe_copies/rc2b/THIRD_PARTY_NOTICES.txt"
+    }
+   ]
+  },
+  {
+   "id": "eng.knowledge",
+   "area": "10 Engine",
+   "title": "Knowledge Recovery Engine (harvest, diagnose, patch replay, diffs, selfcheck)",
+   "state": "implemented",
+   "module": "SAUD Universal Engine",
+   "verify": [
+    {
+     "file": "SAUD_Universal_Recomp/knowledge/strikeforce/selfcheck.json"
+    }
+   ]
+  },
+  {
+   "id": "mp.online",
+   "area": "Final phase",
+   "title": "Multiplayer / community features",
+   "state": "not_started",
+   "module": "final phase",
+   "note": "deliberately last (owner rule)"
+  },
+  {
+   "id": "in.mouse_direct_camera",
+   "area": "3 Controls",
+   "title": "Direct mouse camera (game camera angle written from the mouse, no stick emulation)",
+   "state": "not_started",
+   "module": "SAUD Native Platform Services",
+   "note": "needs the camera yaw/pitch address (memory search)"
+  },
+  {
+   "id": "in.layouts",
+   "area": "3 Controls",
+   "title": "Native PC / Original (DS3, Xbox 360 only when verified) / Modern layouts + in-game rebinding with conflict detection",
+   "state": "not_started",
+   "module": "SAUD Native Platform Services",
+   "note": "no verified Xbox 360 Strikeforce layout found online; source = the game's own Controls screen"
+  },
+  {
+   "id": "qol.stable_install",
+   "area": "9 Infrastructure",
+   "title": "One stable game folder (SAUD_Strikeforce_Game) updated by saud build install; settings, bindings, screenshots kept; previous exe kept",
+   "state": "implemented",
+   "module": "SAUD Universal Engine",
+   "verify": [
+    {
+     "file": "SAUD_Strikeforce_Game/INSTALLED_BUILD.txt"
+    }
+   ]
+  },
+  {
+   "id": "qol.clean_title",
+   "area": "6 Quality of life",
+   "title": "Clean window title for players (SF_TITLE_CLEAN=1); developer stats only for test launchers",
+   "state": "implemented",
+   "module": "SAUD UI Engine"
+  }
+ ]
+}

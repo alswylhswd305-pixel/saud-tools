@@ -1,0 +1,1095 @@
+{
+ "fixdir": [
+  {
+   "base": "sfauto/fix1800_shadow/src/rsx_commands.c",
+   "bundles": [
+    "sf-1803"
+   ],
+   "diff": "fix__sf-1803__rsx_commands.c.diff",
+   "file": "sfauto/fix1803_scissor/src/rsx_commands.c",
+   "lines": 33,
+   "replays": true,
+   "tag": "sf-1803"
+  },
+  {
+   "base": "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1803",
+    "sf-attrmask1803",
+    "sf-cliprange1803",
+    "sf-scissor1803",
+    "sf-texcc1803",
+    "sf-vpxform1803",
+    "sf-vtxinv1803",
+    "sf-winorigin1803"
+   ],
+   "diff": "fix__sf-1803__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "lines": 351,
+   "replays": true,
+   "tag": "sf-1803"
+  },
+  {
+   "base": "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1804",
+    "sf-pace1801",
+    "sf-ring1802"
+   ],
+   "diff": "fix__sf-1804__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "lines": 328,
+   "replays": true,
+   "tag": "sf-1804"
+  },
+  {
+   "base": "sfauto/fix1795/src/stubs_movie.cpp",
+   "bundles": [
+    "sf-1804"
+   ],
+   "diff": "fix__sf-1804__stubs_movie.cpp.diff",
+   "file": "sfauto/fix1804_sys/src/stubs_movie.cpp",
+   "lines": 18,
+   "replays": true,
+   "tag": "sf-1804"
+  },
+  {
+   "base": "sfauto/fix1803_scissor/src/rsx_commands.c",
+   "bundles": [
+    "sf-1805"
+   ],
+   "diff": "fix__sf-1805__rsx_commands.c.diff",
+   "file": "sfauto/fix1805/src/rsx_commands.c",
+   "lines": 44,
+   "replays": true,
+   "tag": "sf-1805"
+  },
+  {
+   "base": "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1805"
+   ],
+   "diff": "fix__sf-1805__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "lines": 192,
+   "replays": true,
+   "tag": "sf-1805"
+  },
+  {
+   "base": "sfauto/fix1805/src/rsx_commands.c",
+   "bundles": [
+    "sf-1806"
+   ],
+   "diff": "fix__sf-1806__rsx_commands.c.diff",
+   "file": "sfauto/fix1806/src/rsx_commands.c",
+   "lines": 67,
+   "replays": true,
+   "tag": "sf-1806"
+  },
+  {
+   "base": "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1806",
+    "sf-1806b"
+   ],
+   "diff": "fix__sf-1806__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "lines": 88,
+   "replays": true,
+   "tag": "sf-1806"
+  },
+  {
+   "base": "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1806",
+    "sf-1806b"
+   ],
+   "diff": "fix__sf-1806b__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "lines": 88,
+   "replays": true,
+   "tag": "sf-1806b"
+  },
+  {
+   "base": "ps3recomp/runtime/ppu/ppu_fs.cpp",
+   "bundles": [
+    "sf-1807trace"
+   ],
+   "diff": "fix__sf-1807trace__ppu_fs.cpp.diff",
+   "file": "sfauto/fix1807trace/src/ppu_fs.cpp",
+   "lines": 12,
+   "replays": true,
+   "tag": "sf-1807trace"
+  },
+  {
+   "base": "ps3recomp/runtime/ppu/ppu_hle.cpp",
+   "bundles": [
+    "sf-1807trace",
+    "sf-fstrace",
+    "sf-fstrace-fail",
+    "sf-stubhit"
+   ],
+   "diff": "fix__sf-1807trace__ppu_hle.cpp.diff",
+   "file": "sfauto/fix1807trace/src/ppu_hle.cpp",
+   "lines": 393,
+   "replays": true,
+   "tag": "sf-1807trace"
+  },
+  {
+   "base": "ps3recomp/runtime/ppu/ppu_loader.cpp",
+   "bundles": [
+    "sf-1807trace",
+    "sf-port"
+   ],
+   "diff": "fix__sf-1807trace__ppu_loader.cpp.diff",
+   "file": "sfauto/fix1807trace/src/ppu_loader.cpp",
+   "lines": 47,
+   "replays": true,
+   "tag": "sf-1807trace"
+  },
+  {
+   "base": "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1807trace"
+   ],
+   "diff": "fix__sf-1807trace__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "lines": 169,
+   "replays": true,
+   "tag": "sf-1807trace"
+  },
+  {
+   "base": "ps3recomp/libs/codec/cellAtrac.c",
+   "bundles": [
+    "sf-1808voice",
+    "sf-atrac",
+    "sf-blackhang",
+    "sf-vzero"
+   ],
+   "diff": "fix__sf-1808voice__cellAtrac.c.diff",
+   "file": "sfauto/fix1808_voice/src/cellAtrac.c",
+   "lines": 1198,
+   "replays": true,
+   "tag": "sf-1808voice"
+  },
+  {
+   "base": "sfauto/fix1807trace/src/ppu_loader.cpp",
+   "bundles": [
+    "sf-1808voice"
+   ],
+   "diff": "fix__sf-1808voice__ppu_loader.cpp.diff",
+   "file": "sfauto/fix1808_voice/src/ppu_loader.cpp",
+   "lines": 37,
+   "replays": true,
+   "tag": "sf-1808voice"
+  },
+  {
+   "base": "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1810scoped"
+   ],
+   "diff": "fix__sf-1810scoped__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "lines": 75,
+   "replays": true,
+   "tag": "sf-1810scoped"
+  },
+  {
+   "base": "sfauto/fix1808_voice/src/cellAtrac.c",
+   "bundles": [
+    "sf-1814"
+   ],
+   "diff": "fix__sf-1814__cellAtrac.c.diff",
+   "file": "sfauto/fix1814_audiotiming/src/cellAtrac.c",
+   "lines": 41,
+   "replays": true,
+   "tag": "sf-1814"
+  },
+  {
+   "base": "sfauto/fix1805/src/cellAudio.c",
+   "bundles": [
+    "sf-1814"
+   ],
+   "diff": "fix__sf-1814__cellAudio.c.diff",
+   "file": "sfauto/fix1814_audiotiming/src/cellAudio.c",
+   "lines": 65,
+   "replays": true,
+   "tag": "sf-1814"
+  },
+  {
+   "base": "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1814",
+    "sf-ft",
+    "sf-ft1810",
+    "sf-pace1801",
+    "sf-sc1812",
+    "sf-sw1813"
+   ],
+   "diff": "fix__sf-1814__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1814_audiotiming/src/rsx_d3d12_backend.c",
+   "lines": 445,
+   "replays": true,
+   "tag": "sf-1814"
+  },
+  {
+   "base": "ps3recomp/libs/codec/cellAtrac.c",
+   "bundles": [
+    "sf-atrac",
+    "sf-blackhang"
+   ],
+   "diff": "fix__sf-atrac__cellAtrac.c.diff",
+   "file": "sfauto/fix1795/src/cellAtrac.c",
+   "lines": 150,
+   "replays": true,
+   "tag": "sf-atrac"
+  },
+  {
+   "base": "sfauto/fix1805/src/cellAudio.c",
+   "bundles": [
+    "sf-audiofollow"
+   ],
+   "diff": "fix__sf-audiofollow__cellAudio.c.diff",
+   "file": "sfauto/fixAudioFollow/src/cellAudio.c",
+   "lines": 79,
+   "replays": true,
+   "tag": "sf-audiofollow"
+  },
+  {
+   "base": "ps3recomp/libs/codec/cellAtrac.c",
+   "bundles": [
+    "sf-atrac",
+    "sf-blackhang"
+   ],
+   "diff": "fix__sf-blackhang__cellAtrac.c.diff",
+   "file": "sfauto/fix1795/src/cellAtrac.c",
+   "lines": 150,
+   "replays": true,
+   "tag": "sf-blackhang"
+  },
+  {
+   "base": "ps3recomp/libs/spurs/cellSpurs.c",
+   "bundles": [
+    "sf-blackhang",
+    "sf-lc",
+    "sf-spursfix"
+   ],
+   "diff": "fix__sf-blackhang__cellSpurs.c.diff",
+   "file": "sfauto/fix1795/src/cellSpurs.c",
+   "lines": 70,
+   "replays": true,
+   "tag": "sf-blackhang"
+  },
+  {
+   "base": "ps3recomp/runtime/spu/spu_channels.c",
+   "bundles": [
+    "sf-blackhang",
+    "sf-lc",
+    "sf-spursfix"
+   ],
+   "diff": "fix__sf-blackhang__spu_channels.c.diff",
+   "file": "sfauto/fix1795/src/spu_channels.c",
+   "lines": 67,
+   "replays": true,
+   "tag": "sf-blackhang"
+  },
+  {
+   "base": "ps3recomp/runtime/spu/spu_workload.c",
+   "bundles": [
+    "sf-blackhang",
+    "sf-fix",
+    "sf-lc",
+    "sf-spursfix"
+   ],
+   "diff": "fix__sf-blackhang__spu_workload.c.diff",
+   "file": "sfauto/fix1795/src/spu_workload.c",
+   "lines": 268,
+   "replays": true,
+   "tag": "sf-blackhang"
+  },
+  {
+   "base": "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1803",
+    "sf-attrmask1803",
+    "sf-cliprange1803",
+    "sf-scissor1803",
+    "sf-texcc1803",
+    "sf-vpxform1803",
+    "sf-vtxinv1803",
+    "sf-winorigin1803"
+   ],
+   "diff": "fix__sf-cliprange1803__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "lines": 351,
+   "replays": true,
+   "tag": "sf-cliprange1803"
+  },
+  {
+   "base": "ps3recomp/libs/video/cellGcmSys.c",
+   "bundles": [
+    "sf-diag1796",
+    "sf-fix1797"
+   ],
+   "diff": "fix__sf-diag1796__cellGcmSys.c.diff",
+   "file": "sfauto/fix1797/src/cellGcmSys.c",
+   "lines": 78,
+   "replays": true,
+   "tag": "sf-diag1796"
+  },
+  {
+   "base": "sfauto/fix1795/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-diag1796",
+    "sf-fix1797",
+    "sf-frame"
+   ],
+   "diff": "fix__sf-diag1796__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1797/src/rsx_d3d12_backend.c",
+   "lines": 499,
+   "replays": true,
+   "tag": "sf-diag1796"
+  },
+  {
+   "base": "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-esc"
+   ],
+   "diff": "fix__sf-esc__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "lines": 17,
+   "replays": true,
+   "tag": "sf-esc"
+  },
+  {
+   "base": "ps3recomp/runtime/spu/spu_workload.c",
+   "bundles": [
+    "sf-blackhang",
+    "sf-fix",
+    "sf-lc",
+    "sf-spursfix"
+   ],
+   "diff": "fix__sf-fix__spu_workload.c.diff",
+   "file": "sfauto/fix1795/src/spu_workload.c",
+   "lines": 268,
+   "replays": true,
+   "tag": "sf-fix"
+  },
+  {
+   "base": "ps3recomp/libs/video/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-fix1795",
+    "sf-frame",
+    "sf-hidpi"
+   ],
+   "diff": "fix__sf-fix1795__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1795/src/rsx_d3d12_backend.c",
+   "lines": 684,
+   "replays": true,
+   "tag": "sf-fix1795"
+  },
+  {
+   "base": "ps3recomp/libs/video/cellGcmSys.c",
+   "bundles": [
+    "sf-diag1796",
+    "sf-fix1797"
+   ],
+   "diff": "fix__sf-fix1797__cellGcmSys.c.diff",
+   "file": "sfauto/fix1797/src/cellGcmSys.c",
+   "lines": 78,
+   "replays": true,
+   "tag": "sf-fix1797"
+  },
+  {
+   "base": "sfauto/fix1795/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-diag1796",
+    "sf-fix1797",
+    "sf-frame"
+   ],
+   "diff": "fix__sf-fix1797__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1797/src/rsx_d3d12_backend.c",
+   "lines": 499,
+   "replays": true,
+   "tag": "sf-fix1797"
+  },
+  {
+   "base": "ps3recomp/libs/video/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-fix1795",
+    "sf-frame",
+    "sf-hidpi"
+   ],
+   "diff": "fix__sf-frame__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1795/src/rsx_d3d12_backend.c",
+   "lines": 684,
+   "replays": true,
+   "tag": "sf-frame"
+  },
+  {
+   "base": "ps3recomp/runtime/ppu/ppu_hle.cpp",
+   "bundles": [
+    "sf-1807trace",
+    "sf-fstrace",
+    "sf-fstrace-fail",
+    "sf-stubhit"
+   ],
+   "diff": "fix__sf-fstrace__ppu_hle.cpp.diff",
+   "file": "sfauto/fix1807trace/src/ppu_hle.cpp",
+   "lines": 393,
+   "replays": true,
+   "tag": "sf-fstrace"
+  },
+  {
+   "base": "ps3recomp/runtime/ppu/ppu_hle.cpp",
+   "bundles": [
+    "sf-1807trace",
+    "sf-fstrace",
+    "sf-fstrace-fail",
+    "sf-stubhit"
+   ],
+   "diff": "fix__sf-fstrace-fail__ppu_hle.cpp.diff",
+   "file": "sfauto/fix1807trace/src/ppu_hle.cpp",
+   "lines": 393,
+   "replays": true,
+   "tag": "sf-fstrace-fail"
+  },
+  {
+   "base": "ps3recomp/libs/video/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-diag1796",
+    "sf-fix1795",
+    "sf-fix1797",
+    "sf-frame",
+    "sf-gamma1801",
+    "sf-hidpi",
+    "sf-poly1800",
+    "sf-shlog1801",
+    "sf-srgb1798"
+   ],
+   "diff": "fix__sf-gamma1801__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "lines": 18365,
+   "replays": true,
+   "tag": "sf-gamma1801"
+  },
+  {
+   "base": "ps3recomp/libs/spurs/cellSpurs.c",
+   "bundles": [
+    "sf-blackhang",
+    "sf-lc",
+    "sf-spursfix"
+   ],
+   "diff": "fix__sf-lc__cellSpurs.c.diff",
+   "file": "sfauto/fix1795/src/cellSpurs.c",
+   "lines": 70,
+   "replays": true,
+   "tag": "sf-lc"
+  },
+  {
+   "base": "ps3recomp/runtime/spu/spu_channels.c",
+   "bundles": [
+    "sf-blackhang",
+    "sf-lc",
+    "sf-spursfix"
+   ],
+   "diff": "fix__sf-lc__spu_channels.c.diff",
+   "file": "sfauto/fix1795/src/spu_channels.c",
+   "lines": 67,
+   "replays": true,
+   "tag": "sf-lc"
+  },
+  {
+   "base": "ps3recomp/runtime/spu/spu_workload.c",
+   "bundles": [
+    "sf-blackhang",
+    "sf-fix",
+    "sf-lc",
+    "sf-spursfix"
+   ],
+   "diff": "fix__sf-lc__spu_workload.c.diff",
+   "file": "sfauto/fix1795/src/spu_workload.c",
+   "lines": 268,
+   "replays": true,
+   "tag": "sf-lc"
+  },
+  {
+   "base": "sfauto/fixG7_psolib/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1810scoped",
+    "sf-memo",
+    "sf-vfetch"
+   ],
+   "diff": "fix__sf-memo__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "lines": 196,
+   "replays": true,
+   "tag": "sf-memo"
+  },
+  {
+   "base": "ps3recomp/libs/audio/cellAudio.c",
+   "bundles": [
+    "sf-mix1801"
+   ],
+   "diff": "fix__sf-mix1801__cellAudio.c.diff",
+   "file": "sfauto/fix1801_audio/src/cellAudio.c",
+   "lines": 97,
+   "replays": true,
+   "tag": "sf-mix1801"
+  },
+  {
+   "base": "sfauto/fix1801_audio/src/cellAudio.c",
+   "bundles": [
+    "sf-mixpace1805",
+    "sf-mixwatch",
+    "sf-threadwatch",
+    "sf-timer1805"
+   ],
+   "diff": "fix__sf-mixpace1805__cellAudio.c.diff",
+   "file": "sfauto/fix1805/src/cellAudio.c",
+   "lines": 292,
+   "replays": true,
+   "tag": "sf-mixpace1805"
+  },
+  {
+   "base": "sfauto/fix1801_audio/src/cellAudio.c",
+   "bundles": [
+    "sf-mixpace1805",
+    "sf-mixwatch",
+    "sf-threadwatch",
+    "sf-timer1805"
+   ],
+   "diff": "fix__sf-mixwatch__cellAudio.c.diff",
+   "file": "sfauto/fix1805/src/cellAudio.c",
+   "lines": 292,
+   "replays": true,
+   "tag": "sf-mixwatch"
+  },
+  {
+   "base": "sfauto/fixN5_draw/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-mtvtx",
+    "sf-vfetch",
+    "sf-wcfix"
+   ],
+   "diff": "fix__sf-mtvtx__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fixN6_mtdraw/src/rsx_d3d12_backend.c",
+   "lines": 166,
+   "replays": true,
+   "tag": "sf-mtvtx"
+  },
+  {
+   "base": "sfauto/fixG9_spuneg/src/spu_channels.c",
+   "bundles": [
+    "sf-n1",
+    "sf-n2",
+    "sf-n3"
+   ],
+   "diff": "fix__sf-n1__spu_channels.c.diff",
+   "file": "sfauto/fixN1_native/src/spu_channels.c",
+   "lines": 107,
+   "replays": true,
+   "tag": "sf-n1"
+  },
+  {
+   "base": "sfauto/fixG9_spuneg/src/spu_channels.c",
+   "bundles": [
+    "sf-n1",
+    "sf-n2",
+    "sf-n3"
+   ],
+   "diff": "fix__sf-n2__spu_channels.c.diff",
+   "file": "sfauto/fixN1_native/src/spu_channels.c",
+   "lines": 107,
+   "replays": true,
+   "tag": "sf-n2"
+  },
+  {
+   "base": "sfauto/fixG9_spuneg/src/spu_channels.c",
+   "bundles": [
+    "sf-n1",
+    "sf-n2",
+    "sf-n3"
+   ],
+   "diff": "fix__sf-n3__spu_channels.c.diff",
+   "file": "sfauto/fixN1_native/src/spu_channels.c",
+   "lines": 107,
+   "replays": true,
+   "tag": "sf-n3"
+  },
+  {
+   "base": "ps3recomp/libs/input/cellPad.c",
+   "bundles": [
+    "sf-n3b"
+   ],
+   "diff": "fix__sf-n3b__cellPad.c.diff",
+   "file": "sfauto/fixN1_native/src/cellPad.c",
+   "lines": 28,
+   "replays": true,
+   "tag": "sf-n3b"
+  },
+  {
+   "base": "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1804",
+    "sf-pace1801",
+    "sf-ring1802"
+   ],
+   "diff": "fix__sf-pace1801__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "lines": 328,
+   "replays": true,
+   "tag": "sf-pace1801"
+  },
+  {
+   "base": "sfauto/fix1799_combo/src/rsx_commands.c",
+   "bundles": [
+    "sf-poly1800"
+   ],
+   "diff": "fix__sf-poly1800__rsx_commands.c.diff",
+   "file": "sfauto/fix1800_shadow/src/rsx_commands.c",
+   "lines": 27,
+   "replays": true,
+   "tag": "sf-poly1800"
+  },
+  {
+   "base": "sfauto/fix1799_combo/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-poly1800"
+   ],
+   "diff": "fix__sf-poly1800__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1800_shadow/src/rsx_d3d12_backend.c",
+   "lines": 54,
+   "replays": true,
+   "tag": "sf-poly1800"
+  },
+  {
+   "base": "sfauto/fixG6_stripix/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-psolib"
+   ],
+   "diff": "fix__sf-psolib__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fixG7_psolib/src/rsx_d3d12_backend.c",
+   "lines": 32,
+   "replays": true,
+   "tag": "sf-psolib"
+  },
+  {
+   "base": "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1814",
+    "sf-ft",
+    "sf-ft1810",
+    "sf-pace1801",
+    "sf-sc1812",
+    "sf-sw1813"
+   ],
+   "diff": "fix__sf-sc1812__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1814_audiotiming/src/rsx_d3d12_backend.c",
+   "lines": 445,
+   "replays": true,
+   "tag": "sf-sc1812"
+  },
+  {
+   "base": "ps3recomp/libs/video/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-diag1796",
+    "sf-fix1795",
+    "sf-fix1797",
+    "sf-frame",
+    "sf-gamma1801",
+    "sf-hidpi",
+    "sf-poly1800",
+    "sf-shlog1801",
+    "sf-srgb1798"
+   ],
+   "diff": "fix__sf-shlog1801__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "lines": 18365,
+   "replays": true,
+   "tag": "sf-shlog1801"
+  },
+  {
+   "base": "sfauto/fix1795/src/spu_channels.c",
+   "bundles": [
+    "sf-spuneg"
+   ],
+   "diff": "fix__sf-spuneg__spu_channels.c.diff",
+   "file": "sfauto/fixG9_spuneg/src/spu_channels.c",
+   "lines": 49,
+   "replays": true,
+   "tag": "sf-spuneg"
+  },
+  {
+   "base": "ps3recomp/libs/spurs/cellSpurs.c",
+   "bundles": [
+    "sf-blackhang",
+    "sf-lc",
+    "sf-spursfix"
+   ],
+   "diff": "fix__sf-spursfix__cellSpurs.c.diff",
+   "file": "sfauto/fix1795/src/cellSpurs.c",
+   "lines": 70,
+   "replays": true,
+   "tag": "sf-spursfix"
+  },
+  {
+   "base": "ps3recomp/runtime/spu/spu_channels.c",
+   "bundles": [
+    "sf-blackhang",
+    "sf-lc",
+    "sf-spursfix"
+   ],
+   "diff": "fix__sf-spursfix__spu_channels.c.diff",
+   "file": "sfauto/fix1795/src/spu_channels.c",
+   "lines": 67,
+   "replays": true,
+   "tag": "sf-spursfix"
+  },
+  {
+   "base": "ps3recomp/runtime/spu/spu_workload.c",
+   "bundles": [
+    "sf-blackhang",
+    "sf-fix",
+    "sf-lc",
+    "sf-spursfix"
+   ],
+   "diff": "fix__sf-spursfix__spu_workload.c.diff",
+   "file": "sfauto/fix1795/src/spu_workload.c",
+   "lines": 268,
+   "replays": true,
+   "tag": "sf-spursfix"
+  },
+  {
+   "base": "sfauto/fix1795/src/rsx_commands.c",
+   "bundles": [
+    "sf-srgb1798"
+   ],
+   "diff": "fix__sf-srgb1798__rsx_commands.c.diff",
+   "file": "sfauto/fix1799_combo/src/rsx_commands.c",
+   "lines": 78,
+   "replays": true,
+   "tag": "sf-srgb1798"
+  },
+  {
+   "base": "sfauto/fix1797/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-srgb1798"
+   ],
+   "diff": "fix__sf-srgb1798__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1799_combo/src/rsx_d3d12_backend.c",
+   "lines": 116,
+   "replays": true,
+   "tag": "sf-srgb1798"
+  },
+  {
+   "base": "sfauto/fixN5_draw/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-srvdedup"
+   ],
+   "diff": "fix__sf-srvdedup__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fixN8_srv/src/rsx_d3d12_backend.c",
+   "lines": 154,
+   "replays": true,
+   "tag": "sf-srvdedup"
+  },
+  {
+   "base": "sfauto/fixG5_vslin/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-stripix"
+   ],
+   "diff": "fix__sf-stripix__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fixG6_stripix/src/rsx_d3d12_backend.c",
+   "lines": 93,
+   "replays": true,
+   "tag": "sf-stripix"
+  },
+  {
+   "base": "ps3recomp/runtime/ppu/ppu_hle.cpp",
+   "bundles": [
+    "sf-1807trace",
+    "sf-fstrace",
+    "sf-fstrace-fail",
+    "sf-stubhit"
+   ],
+   "diff": "fix__sf-stubhit__ppu_hle.cpp.diff",
+   "file": "sfauto/fix1807trace/src/ppu_hle.cpp",
+   "lines": 393,
+   "replays": true,
+   "tag": "sf-stubhit"
+  },
+  {
+   "base": "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1814",
+    "sf-ft",
+    "sf-ft1810",
+    "sf-pace1801",
+    "sf-sc1812",
+    "sf-sw1813"
+   ],
+   "diff": "fix__sf-sw1813__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1814_audiotiming/src/rsx_d3d12_backend.c",
+   "lines": 445,
+   "replays": true,
+   "tag": "sf-sw1813"
+  },
+  {
+   "base": "sfauto/fix1801_audio/src/cellAudio.c",
+   "bundles": [
+    "sf-mixpace1805",
+    "sf-mixwatch",
+    "sf-threadwatch",
+    "sf-timer1805"
+   ],
+   "diff": "fix__sf-threadwatch__cellAudio.c.diff",
+   "file": "sfauto/fix1805/src/cellAudio.c",
+   "lines": 292,
+   "replays": true,
+   "tag": "sf-threadwatch"
+  },
+  {
+   "base": "sfauto/fix1801_audio/src/cellAudio.c",
+   "bundles": [
+    "sf-mixpace1805",
+    "sf-mixwatch",
+    "sf-threadwatch",
+    "sf-timer1805"
+   ],
+   "diff": "fix__sf-timer1805__cellAudio.c.diff",
+   "file": "sfauto/fix1805/src/cellAudio.c",
+   "lines": 292,
+   "replays": true,
+   "tag": "sf-timer1805"
+  },
+  {
+   "base": "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1803",
+    "sf-attrmask1803",
+    "sf-cliprange1803",
+    "sf-scissor1803",
+    "sf-texcc1803",
+    "sf-vpxform1803",
+    "sf-vtxinv1803",
+    "sf-winorigin1803"
+   ],
+   "diff": "fix__sf-vpxform1803__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "lines": 351,
+   "replays": true,
+   "tag": "sf-vpxform1803"
+  },
+  {
+   "base": "sfauto/fixG4_shadow/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-vslin"
+   ],
+   "diff": "fix__sf-vslin__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fixG5_vslin/src/rsx_d3d12_backend.c",
+   "lines": 95,
+   "replays": true,
+   "tag": "sf-vslin"
+  },
+  {
+   "base": "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "bundles": [
+    "sf-1803",
+    "sf-attrmask1803",
+    "sf-cliprange1803",
+    "sf-scissor1803",
+    "sf-texcc1803",
+    "sf-vpxform1803",
+    "sf-vtxinv1803",
+    "sf-winorigin1803"
+   ],
+   "diff": "fix__sf-vtxinv1803__rsx_d3d12_backend.c.diff",
+   "file": "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "lines": 351,
+   "replays": true,
+   "tag": "sf-vtxinv1803"
+  },
+  {
+   "base": "ps3recomp/libs/codec/cellAtrac.c",
+   "bundles": [
+    "sf-1808voice",
+    "sf-atrac",
+    "sf-blackhang",
+    "sf-vzero"
+   ],
+   "diff": "fix__sf-vzero__cellAtrac.c.diff",
+   "file": "sfauto/fix1808_voice/src/cellAtrac.c",
+   "lines": 1198,
+   "replays": true,
+   "tag": "sf-vzero"
+  }
+ ],
+ "upstream": [
+  {
+   "diff": "upstream__libs__codec__cellAtrac.c.diff",
+   "file": "libs/codec/cellAtrac.c",
+   "lines": 884,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__codec__cellAtrac.h.diff",
+   "file": "libs/codec/cellAtrac.h",
+   "lines": 142,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__codec__cellSail.c.diff",
+   "file": "libs/codec/cellSail.c",
+   "lines": 1199,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__input__cellPad.c.diff",
+   "file": "libs/input/cellPad.c",
+   "lines": 3096,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__spurs__cellSpurs.c.diff",
+   "file": "libs/spurs/cellSpurs.c",
+   "lines": 8422,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__spurs__spurs_pm.c.diff",
+   "file": "libs/spurs/spurs_pm.c",
+   "lines": 259,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__video__cellGcmSys.c.diff",
+   "file": "libs/video/cellGcmSys.c",
+   "lines": 9893,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__video__rsx_commands.c.diff",
+   "file": "libs/video/rsx_commands.c",
+   "lines": 2128,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__video__rsx_commands.h.diff",
+   "file": "libs/video/rsx_commands.h",
+   "lines": 949,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__video__rsx_d3d12_backend.c.diff",
+   "file": "libs/video/rsx_d3d12_backend.c",
+   "lines": 16967,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__video__rsx_fp_decompiler.c.diff",
+   "file": "libs/video/rsx_fp_decompiler.c",
+   "lines": 3991,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__video__rsx_fp_decompiler.h.diff",
+   "file": "libs/video/rsx_fp_decompiler.h",
+   "lines": 548,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__libs__video__rsx_vp_decompiler.c.diff",
+   "file": "libs/video/rsx_vp_decompiler.c",
+   "lines": 1501,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__runtime__ppu__ppu_hle.cpp.diff",
+   "file": "runtime/ppu/ppu_hle.cpp",
+   "lines": 1929,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__runtime__ppu__ppu_loader.cpp.diff",
+   "file": "runtime/ppu/ppu_loader.cpp",
+   "lines": 9024,
+   "replays": true,
+   "tags": [
+    "sf-port"
+   ]
+  },
+  {
+   "diff": "upstream__runtime__spu__spu_channels.c.diff",
+   "file": "runtime/spu/spu_channels.c",
+   "lines": 7062,
+   "replays": true,
+   "tags": [
+    "sf-aimg"
+   ]
+  },
+  {
+   "diff": "upstream__runtime__spu__spu_interp.c.diff",
+   "file": "runtime/spu/spu_interp.c",
+   "lines": 1167,
+   "replays": true,
+   "tags": [
+    "sf-ipc",
+    "sf-isc"
+   ]
+  },
+  {
+   "diff": "upstream__runtime__spu__spu_lifted_job.h.diff",
+   "file": "runtime/spu/spu_lifted_job.h",
+   "lines": 749,
+   "replays": true,
+   "tags": [
+    "sf-r3"
+   ]
+  },
+  {
+   "diff": "upstream__runtime__spu__spu_workload.c.diff",
+   "file": "runtime/spu/spu_workload.c",
+   "lines": 3548,
+   "replays": true,
+   "tags": [
+    "sf-spu"
+   ]
+  },
+  {
+   "diff": "upstream__third_party__at3_standalone__at3_bridge.cpp.diff",
+   "file": "third_party/at3_standalone/at3_bridge.cpp",
+   "lines": 30,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__third_party__at3_standalone__at3_bridge.h.diff",
+   "file": "third_party/at3_standalone/at3_bridge.h",
+   "lines": 39,
+   "replays": true,
+   "tags": []
+  },
+  {
+   "diff": "upstream__third_party__at3_stub__at3_stub.c.diff",
+   "file": "third_party/at3_stub/at3_stub.c",
+   "lines": 31,
+   "replays": true,
+   "tags": []
+  }
+ ],
+ "upstream_base": "e85647a33ce5f9391788f0e3f52ab395a7fe6a89"
+}

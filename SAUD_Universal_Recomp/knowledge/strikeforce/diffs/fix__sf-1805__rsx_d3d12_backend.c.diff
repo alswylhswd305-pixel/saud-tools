@@ -1,0 +1,192 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -2633,16 +2633,68 @@
+  * RSX/GL enums: CULL_FACE FRONT=0x0404 BACK=0x0405 FRONT_AND_BACK=0x0408;
+  * FRONT_FACE CW=0x0900 CCW=0x0901. rsx_commands seeds cull_face/front_face with
+  * plain 1/0 before any register arrives, so treat those defaults as BACK/CW. */
++/* ============================================================== [sf-1805] */
++extern volatile unsigned g_sf1805_ctxdma[5], g_sf1805_shade, g_sf1805_blend_mrt, g_sf1805_poly_mode[2];
++static int sf1805_sw(const char* name, int* cache)
++{
++    if (*cache < 0) { const char* e = getenv(name); *cache = !(e && *e && *e != '0');
++        fprintf(stderr, "[sf-1805] %s -> %s%c", name, *cache ? "ON (1805)" : "OFF (1804 behaviour)", 10); }
++    return *cache;
++}
++static int sf1805_ctxdma_on(void)   { static int v = -1; return sf1805_sw("RSX1805_CTXDMA_OFF", &v); }
++static int sf1805_shade_on(void)    { static int v = -1; return sf1805_sw("RSX1805_SHADE_OFF", &v); }
++static int sf1805_mrtblend_on(void) { static int v = -1; return sf1805_sw("RSX1805_MRTBLEND_OFF", &v); }
++static int sf1805_fill_on(void)     { static int v = -1; return sf1805_sw("RSX1805_FILL_OFF", &v); }
++/* Surface identity: a target the guest placed in main memory (DMA HOST_BUFFER 0xFEED0001) is a different
++ * buffer from a local one at the same offset. Local surfaces keep their raw offset (no change for titles
++ * that only use local memory); main-memory ones get bit 31 (RSX offsets are < 256 MB). */
++#define SF1805_MAIN_TAG 0x80000000u
++static u32 sf1805_surf_key(u32 raw, int which)
++{
++    if (!sf1805_ctxdma_on() || which < 0 || which > 4) return raw;
++    const u32 dma = g_sf1805_ctxdma[which];
++    if (dma == 0xFEED0001u) {
++        static int n = 0; if (n < 8) { n++; fprintf(stderr, "[sf-1805] surface %d at 0x%08X is in MAIN memory (dma 0x%08X)%c", which, raw, dma, 10); }
++        return raw | SF1805_MAIN_TAG;
++    }
++    return raw;
++}
++/* Rasterizer bits added to the cull key (so they are part of the PSO key):
++ * bits 3-4 fill (0 solid, 1 wireframe), bit 5 flat shading. */
++static u32 sf1805_raster_bits(u32 cullk)
++{
++    u32 k = 0;
++    if (sf1805_fill_on()) {
++        /* D3D12 has one fill mode for both faces: take the mode of the faces that survive culling. */
++        const int cull_front = (cullk & 1u) && (cullk & 2u);
++        const u32 m = g_sf1805_poly_mode[cull_front ? 1 : 0];
++        if (m == 0x1B01u) k |= 1u << 3;
++        { static int n = 0;
++          if ((m == 0x1B00u || (!(cullk & 1u) && g_sf1805_poly_mode[0] != g_sf1805_poly_mode[1])) && n < 4) { n++;
++              fprintf(stderr, "[sf-1805] polygon mode front 0x%X back 0x%X: %s%c", g_sf1805_poly_mode[0], g_sf1805_poly_mode[1],
++                      m == 0x1B00u ? "POINT has no D3D12 fill mode, drawn solid" : "split front/back mode, using front", 10); } }
++    }
++    if (sf1805_shade_on() && g_sf1805_shade == 0x1D00u) k |= 1u << 5;
++    return k;
++}
++/* BLEND_ENABLE_MRT bits 1..3 (targets B..D) -> blend key bits 27..29. */
++static u32 sf1805_mrt_bits(void)
++{
++    if (!sf1805_mrtblend_on()) return 0;
++    return ((g_sf1805_blend_mrt >> 1) & 7u) << 27;
++}
++/* ============================================================== [sf-1805] end */
+ static u32 rsx_cull_key(const rsx_state* st)
+ {
+     if (!st) return 0;
+     /* The front face counts with culling off too: two-sided stencil picks its
+      * front and back state by it (shadow volumes are drawn unculled). */
+     u32 k = st->front_face == 0x0901u ? 4u : 0u;                        /* CCW */
+-    if (!st->cull_face_enable) return k;
+-    k |= 1u;
+-    if (st->cull_face == 0x0404u || st->cull_face == 0x0408u) k |= 2u;  /* FRONT */
+-    return k;
++    if (st->cull_face_enable) {
++        k |= 1u;
++        if (st->cull_face == 0x0404u || st->cull_face == 0x0408u) k |= 2u;  /* FRONT */
++    }
++    return k | sf1805_raster_bits(k);   /* [sf-1805] fill mode / flat shading */
+ }
+ 
+ /* NV4097 texture wrap mode -> D3D12. */
+@@ -2811,17 +2863,18 @@
+         if (!f && ns<32) { seen[ns++]=sk;
+             fprintf(stderr, "[BLEND] enable=%d sfactor=0x%X dfactor=0x%X%c", enable,
+                     st?st->blend_sfactor:0, st?st->blend_dfactor:0, 10); } } }
+-    if (!enable) return 0;
++    const u32 _mrt = sf1805_mrt_bits();   /* [sf-1805] */
++    if (!enable && !_mrt) return 0;
+     /* Factors never programmed: keep the legacy straight-alpha behaviour
+      * (dbgfont-style text enables blending without setting factors). */
+     if (!st || (st->blend_sfactor == 0 && st->blend_dfactor == 0))
+-        return 1u
++        return (enable ? 1u : 0u) | _mrt
+              | ((u32)D3D12_BLEND_SRC_ALPHA     << 1)
+              | ((u32)D3D12_BLEND_INV_SRC_ALPHA << 6)
+              | ((u32)D3D12_BLEND_ONE           << 11)
+              | ((u32)D3D12_BLEND_INV_SRC_ALPHA << 16)
+              | ((u32)D3D12_BLEND_OP_ADD << 21) | ((u32)D3D12_BLEND_OP_ADD << 24);
+-    return 1u
++    return (enable ? 1u : 0u) | _mrt
+          | ((u32)gl_blend_factor_d3d(st->blend_sfactor,       0) << 1)
+          | ((u32)gl_blend_factor_d3d(st->blend_dfactor,       0) << 6)
+          | ((u32)gl_blend_factor_d3d(st->blend_sfactor >> 16, 1) << 11)
+@@ -3430,6 +3483,12 @@
+         }
+     }
+     sf1803_fp_patch(hlsl, sizeof(hlsl), s_sf1803_fpk);   /* [sf-texcc1803][sf-winorigin1803] */
++    if (cull & 0x20u) {   /* [sf-1805] SHADE_MODEL FLAT: colours are not interpolated */
++        const int had = strstr(hlsl, "float4 col0 : COLOR0; float4 col1 : COLOR1;") != NULL;
++        hlsl_replace_all(hlsl, sizeof(hlsl), "float4 col0 : COLOR0; float4 col1 : COLOR1;",
++                         "nointerpolation float4 col0 : COLOR0; nointerpolation float4 col1 : COLOR1;");
++        static int n = 0; if (n < 8) { n++; fprintf(stderr, "[sf-1805] flat shading fp=0x%08X %s%c", fp_addr, had ? "applied" : "NOT applied (input layout differs)", 10); }
++    }
+     ID3DBlob* pb = NULL; ID3DBlob* e = NULL;
+     HRESULT hr = D3DCompile(hlsl, strlen(hlsl), "guest_fp", NULL, NULL,
+                             "main", "ps_5_0", 0, 0, &pb, &e);
+@@ -3457,7 +3516,7 @@
+     pd.PS.pShaderBytecode = pb->lpVtbl->GetBufferPointer(pb);
+     pd.PS.BytecodeLength  = pb->lpVtbl->GetBufferSize(pb);
+     pd.InputLayout.pInputElementDescs = il; pd.InputLayout.NumElements = 16;
+-    pd.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID;
++    pd.RasterizerState.FillMode = (((cull >> 3) & 3u) == 1u) ? D3D12_FILL_MODE_WIREFRAME : D3D12_FILL_MODE_SOLID;   /* [sf-1805] */
+     /* Guest face culling. CULL_OFF=1 forces double-sided, the old
+      * unconditional behaviour -- geometry that vanishes under culling is a
+      * winding/front-face problem, not a missing draw. */
+@@ -3475,12 +3534,12 @@
+      * straight alpha; demosaic's effect passes blend OFF; DeferredShading's
+      * light accumulation is additive ONE,ONE. */
+     pd.BlendState.RenderTarget[0].BlendEnable    = (blend & 1) ? TRUE : FALSE;
+-    pd.BlendState.RenderTarget[0].SrcBlend       = (blend & 1) ? (D3D12_BLEND)((blend >> 1)  & 0x1F) : D3D12_BLEND_ONE;
+-    pd.BlendState.RenderTarget[0].DestBlend      = (blend & 1) ? (D3D12_BLEND)((blend >> 6)  & 0x1F) : D3D12_BLEND_ZERO;
+-    pd.BlendState.RenderTarget[0].BlendOp        = (blend & 1) ? (D3D12_BLEND_OP)((blend >> 21) & 0x7) : D3D12_BLEND_OP_ADD;
+-    pd.BlendState.RenderTarget[0].SrcBlendAlpha  = (blend & 1) ? (D3D12_BLEND)((blend >> 11) & 0x1F) : D3D12_BLEND_ONE;
+-    pd.BlendState.RenderTarget[0].DestBlendAlpha = (blend & 1) ? (D3D12_BLEND)((blend >> 16) & 0x1F) : D3D12_BLEND_ZERO;
+-    pd.BlendState.RenderTarget[0].BlendOpAlpha   = (blend & 1) ? (D3D12_BLEND_OP)((blend >> 24) & 0x7) : D3D12_BLEND_OP_ADD;
++    pd.BlendState.RenderTarget[0].SrcBlend       = (blend & 0x38000001u) ? (D3D12_BLEND)((blend >> 1)  & 0x1F) : D3D12_BLEND_ONE;
++    pd.BlendState.RenderTarget[0].DestBlend      = (blend & 0x38000001u) ? (D3D12_BLEND)((blend >> 6)  & 0x1F) : D3D12_BLEND_ZERO;
++    pd.BlendState.RenderTarget[0].BlendOp        = (blend & 0x38000001u) ? (D3D12_BLEND_OP)((blend >> 21) & 0x7) : D3D12_BLEND_OP_ADD;
++    pd.BlendState.RenderTarget[0].SrcBlendAlpha  = (blend & 0x38000001u) ? (D3D12_BLEND)((blend >> 11) & 0x1F) : D3D12_BLEND_ONE;
++    pd.BlendState.RenderTarget[0].DestBlendAlpha = (blend & 0x38000001u) ? (D3D12_BLEND)((blend >> 16) & 0x1F) : D3D12_BLEND_ZERO;
++    pd.BlendState.RenderTarget[0].BlendOpAlpha   = (blend & 0x38000001u) ? (D3D12_BLEND_OP)((blend >> 24) & 0x7) : D3D12_BLEND_OP_ADD;
+     pd.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+     pd.SampleMask = UINT_MAX;
+     pd.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+@@ -3490,7 +3549,12 @@
+         /* Zero-init leaves RenderTargetWriteMask 0 on secondary targets --
+          * every MRT-B write would be masked off. Mirror RT0's blend state. */
+         pd.BlendState.RenderTarget[_r] = pd.BlendState.RenderTarget[0];
+-    }
++        /* [sf-1805] targets B..D blend only when BLEND_ENABLE_MRT says so (blend key bits 27..29). */
++        if (_r > 0 && sf1805_mrtblend_on())
++            pd.BlendState.RenderTarget[_r].BlendEnable = ((blend >> (26 + _r)) & 1u) ? TRUE : FALSE;
++    }
++    /* [sf-1805] without IndependentBlendEnable D3D12 applies RenderTarget[0] (blend AND write mask) to every target. */
++    if (nrt > 1 && sf1805_mrtblend_on()) pd.BlendState.IndependentBlendEnable = TRUE;
+     /* Guest colour write mask (RGBA nibble, already D3D-ordered). cmask is 0xF
+      * by default (unset colour_mask register decodes to all-on); a literal 0
+      * therefore means the guest EXPLICITLY masked every channel -- a depth-only
+@@ -4581,7 +4645,7 @@
+      * shared depth buffer, which is cleared at every target switch and at every
+      * batch start, so later draws (the sky dome) painted over the village. */
+     dr->has_zeta = 1;
+-    dr->zeta_off = st->surface_zeta_offset;
++    dr->zeta_off = sf1805_surf_key(st->surface_zeta_offset, 4);   /* [sf-1805] */
+     dr->no_color = st->color_target == 0;
+ }
+ 
+@@ -4646,7 +4710,8 @@
+     if (w < 16 || w > 2048 || h < 16 || h > 2048) { w = 0; h = 0; }
+     if (out_w) *out_w = w;
+     if (out_h) *out_h = h;
+-    return raw;
++    if (out_mrt) for (int _k = 0; _k < 3; _k++) if (out_mrt[_k]) out_mrt[_k] = sf1805_surf_key(out_mrt[_k], _k + 1);   /* [sf-1805] */
++    return sf1805_surf_key(raw, sel);   /* [sf-1805] surface location is part of its identity */
+ }
+ 
+ /* RSX surface colour format (SET_SURFACE_FORMAT bits [4:0]) -> DXGI. Float
+@@ -4870,6 +4935,10 @@
+     if (!off) return -1;
+     for (int i = 0; i < MAX_OFF_RTS; i++)
+         if (s_d3d.off_rt[i].res && s_d3d.off_rt[i].off == off) return i;
++    /* [sf-1805] a texture names a raw offset: also find a main-memory surface at that offset */
++    if (sf1805_ctxdma_on() && !(off & SF1805_MAIN_TAG))
++        for (int i = 0; i < MAX_OFF_RTS; i++)
++            if (s_d3d.off_rt[i].res && s_d3d.off_rt[i].off == (off | SF1805_MAIN_TAG)) return i;
+     return -1;
+ }
+ 
+@@ -5114,6 +5183,9 @@
+     if (!off) return -1;
+     for (int i = 0; i < MAX_OFF_DS; i++)
+         if (s_d3d.off_ds[i].res && s_d3d.off_ds[i].off == off) return i;
++    if (sf1805_ctxdma_on() && !(off & SF1805_MAIN_TAG))   /* [sf-1805] main-memory depth surface */
++        for (int i = 0; i < MAX_OFF_DS; i++)
++            if (s_d3d.off_ds[i].res && s_d3d.off_ds[i].off == (off | SF1805_MAIN_TAG)) return i;
+     return -1;
+ }
+ 

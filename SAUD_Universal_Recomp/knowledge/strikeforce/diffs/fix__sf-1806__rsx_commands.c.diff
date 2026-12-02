@@ -1,0 +1,67 @@
+--- a/rsx_commands.c
++++ b/rsx_commands.c
+@@ -478,6 +478,41 @@
+ volatile unsigned g_sf1805_ctxdma[5] = {0xFEED0000u, 0xFEED0000u, 0xFEED0000u, 0xFEED0000u, 0xFEED0000u};   /* A B C D ZETA */
+ volatile unsigned g_sf1805_shade = 0x1D01u, g_sf1805_blend_mrt = 0, g_sf1805_poly_mode[2] = {0x1B02u, 0x1B02u};
+ volatile unsigned g_sf1805_nop_n = 0;
++/* [sf-1806] NV4097 methods 1805 still dropped (method names: psdevwiki RSXFIFOCommands):
++ *   0x1D84 SET_ZCULL_EN          nonzero = Zcull/Scull on. Zcull is a conservative early depth/stencil reject:
++ *                                the frame is identical with it on or off, only speed changes. D3D12 depth
++ *                                testing is exact per sample, so the recorded state is the complete behaviour;
++ *                                the only other observable is a ZCULL_STATS report, which this title never asks for.
++ *   0x1EA8 SET_ZCULL_CONTROL1    Zcull configuration (same picture-neutral reasoning; value kept, not decoded).
++ *   0x1EE0 SET_POINT_SIZE        float pixel size of POINTS when PARAMS_ENABLE is 0.
++ *   0x1EE4 SET_POINT_PARAMS_ENABLE  0 = size comes from SET_POINT_SIZE.
++ *   0x1EE8 SET_POINT_SPRITE_CONTROL bit0 enable, bits1-2 R mode, bits8-15 texcoord replace (Mesa nv30-40_3d.xml.h, MIT).
++ * The backend checks the point state at every POINTS draw (D3D12 rasterises 1-pixel points without sprite
++ * coordinates, which is exactly size 1.0 / sprite off / params off) and logs any other combination loudly.
++ * 0x1EF8 SET_TRANSFORM_TIMEOUT is NOT handled: its field layout is not documented in any source we may use,
++ * so it cannot be mapped onto the decompiled vertex program's loop bound faithfully. */
++#define NV4097_SET_ZCULL_EN               0x00001D84
++#define NV4097_SET_ZCULL_CONTROL1         0x00001EA8
++#define NV4097_SET_POINT_SIZE             0x00001EE0
++#define NV4097_SET_POINT_PARAMS_ENABLE    0x00001EE4
++#define NV4097_SET_POINT_SPRITE_CONTROL   0x00001EE8
++#define NV4097_SET_TRANSFORM_TIMEOUT      0x00001EF8
++volatile unsigned g_sf1806_zcull_en = 0, g_sf1806_zcull_ctl1 = 0, g_sf1806_zcull_toggles = 0;
++volatile unsigned g_sf1806_point_size = 0x3F800000u, g_sf1806_point_params = 0, g_sf1806_point_sprite = 0;
++static int sf1806_on(int k)
++{
++    static const char* nm[5] = {"RSX1806_ZCULL_EN_OFF", "RSX1806_ZCULL_CONTROL1_OFF", "RSX1806_POINT_SIZE_OFF",
++                                "RSX1806_POINT_PARAMS_OFF", "RSX1806_POINT_SPRITE_OFF"};
++    static int v[5] = {-1, -1, -1, -1, -1};
++    if (v[k] < 0) { const char* e = getenv(nm[k]); v[k] = !(e && *e && *e != '0');
++        fprintf(stderr, "[sf-1806] %s -> %s%c", nm[k], v[k] ? "ON (1806)" : "OFF (1805 behaviour: method dropped)", 10); }
++    return v[k];
++}
++static void sf1806_note(u32 method, u32 old, u32 data)
++{
++    static int n = 0;
++    if (old != data && n < 32) { n++; fprintf(stderr, "[sf-1806] m=0x%04X 0x%08X -> 0x%08X%c", method, old, data, 10); }
++}
+ static void sf1805_note(u32 method, u32 old, u32 data)
+ {
+     static int n = 0;
+@@ -514,6 +549,22 @@
+     else if (method == 0x1828 || method == 0x182C) {
+         const int k = method == 0x182C;
+         sf1805_note(method, g_sf1805_poly_mode[k], data); g_sf1805_poly_mode[k] = data;
++    }
++    /* [sf-1806] */
++    if (method == NV4097_SET_ZCULL_EN) {
++        if (sf1806_on(0)) { if ((g_sf1806_zcull_en != 0) != (data != 0)) g_sf1806_zcull_toggles++; g_sf1806_zcull_en = data; }
++    }
++    else if (method == NV4097_SET_ZCULL_CONTROL1) {
++        if (sf1806_on(1)) { sf1806_note(method, g_sf1806_zcull_ctl1, data); g_sf1806_zcull_ctl1 = data; }
++    }
++    else if (method == NV4097_SET_POINT_SIZE) {
++        if (sf1806_on(2)) { sf1806_note(method, g_sf1806_point_size, data); g_sf1806_point_size = data; }
++    }
++    else if (method == NV4097_SET_POINT_PARAMS_ENABLE) {
++        if (sf1806_on(3)) { sf1806_note(method, g_sf1806_point_params, data); g_sf1806_point_params = data; }
++    }
++    else if (method == NV4097_SET_POINT_SPRITE_CONTROL) {
++        if (sf1806_on(4)) { sf1806_note(method, g_sf1806_point_sprite, data); g_sf1806_point_sprite = data; }
+     }
+     /* SF_METHLOG=1 (diagnostic): value changes of registers the legacy path
+      * ignores today -- vertex base offset/index (0x1738/0x173C), ZMIN_MAX_CONTROL

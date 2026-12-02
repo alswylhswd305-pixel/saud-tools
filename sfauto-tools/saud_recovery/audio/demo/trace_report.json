@@ -1,0 +1,43 @@
+{
+  "clips": [
+    {
+      "clip": "synthetic_voice_01#1",
+      "first_observed_difference": "mix",
+      "next_check": "Inspect voice routing, gain, channel layout and libmixer notifications.",
+      "stages": [
+        {
+          "stage": "request",
+          "reference": "ok",
+          "native": "ok"
+        },
+        {
+          "stage": "open",
+          "reference": "ok",
+          "native": "ok"
+        },
+        {
+          "stage": "decode",
+          "reference": "ok",
+          "native": "ok"
+        },
+        {
+          "stage": "submit",
+          "reference": "ok",
+          "native": "ok"
+        },
+        {
+          "stage": "mix",
+          "reference": "ok",
+          "native": "silent"
+        },
+        {
+          "stage": "output",
+          "reference": "ok",
+          "native": "not_observed"
+        }
+      ]
+    }
+  ],
+  "native_only": [],
+  "warning": "Missing trace events are not proof of missing audio. Match the same clip instance and capture interval. Mixed events need manual review."
+}

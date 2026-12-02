@@ -1,0 +1,130 @@
+{
+ "about": "SAUD runtime layer: the patched ps3recomp runtime objects linked into the Strikeforce STABLE build native_n22 (sfauto/fixN23_fpbuf/build/link.rsp), in front of ps3recomp_runtime.lib. Game-specific SPU objects (sfn1/sfn4/mixer gatefix) excluded. Originals untouched. 2026-12-02 SAUD Audio Tool: saud_cellAudio.obj replaces cellAudio.obj (kept, link false, as fallback).",
+ "snapshot": "2026-12-02T01:21:32",
+ "source_link": "sfauto/fixN23_fpbuf/build/link.rsp",
+ "objects": [
+  {
+   "obj": "ppu_sysprx.obj",
+   "source": "sfauto\\fixG2_lwcond2\\build\\ppu_sysprx.obj",
+   "replaces": "runtime/ppu/ppu_sysprx.cpp",
+   "kind": "exe_source",
+   "why": "lwcond/lwmutex (golden G2)",
+   "sha256": "b83008f2372b696065a9fdbbf9cce30f8d1373aa06bf2c1cb4971a07aaf5f5db",
+   "identical_to_source": true
+  },
+  {
+   "obj": "spu_channels.obj",
+   "source": "sfauto\\fixN19_spuentry\\build\\spu_channels.obj",
+   "replaces": "runtime/spu/spu_channels.c",
+   "kind": "lib",
+   "why": "SPU channels, SMC/entry handling (n19)",
+   "sha256": "0dfb78f789f4b7a5432e5430bb2888c23752fc26593ed63f072b7c81dae36fe7",
+   "identical_to_source": true
+  },
+  {
+   "obj": "cellSpurs.obj",
+   "source": "sfauto\\fix1797\\build\\cellSpurs.obj",
+   "replaces": "libs/spurs/cellSpurs.c",
+   "kind": "lib",
+   "why": "SPURS kernel/taskset fixes (1797)",
+   "sha256": "d07aebac08728a729b19fe80662d3320a403e60b160cae7bc72b18461b9a6a0f",
+   "identical_to_source": true
+  },
+  {
+   "obj": "spu_workload.obj",
+   "source": "sfauto\\fix1797\\build\\spu_workload.obj",
+   "replaces": "runtime/spu/spu_workload.c",
+   "kind": "lib",
+   "why": "SPU workload dispatch (1797)",
+   "sha256": "ce08fcebfe67cc633f6ab229f6c15046e09ca0a46989c7bffdf7daf862e373ad",
+   "identical_to_source": true
+  },
+  {
+   "obj": "cellGcmSys.obj",
+   "source": "sfauto\\fixN13_flipcatch\\build\\cellGcmSys.obj",
+   "replaces": "libs/video/cellGcmSys.c",
+   "kind": "lib",
+   "why": "GCM flip handling (n13)",
+   "sha256": "1e77282df624f448211dc72952891c04aceea428af785adfd638d1cf4f556c21",
+   "identical_to_source": true
+  },
+  {
+   "obj": "saud_cellAudio.obj",
+   "source": "runtime_layer\\src\\saud_cellAudio.c (copy of sfauto\\fixAudioFollow\\src\\cellAudio.c + SAUD changes; build: runtime_layer\\build_saud_cellAudio.ps1)",
+   "replaces": "libs/audio/cellAudio.c",
+   "kind": "lib",
+   "why": "SAUD Audio Tool 2026-12-02: AudioFollow + mixpace1805 + timer1805 (unchanged, same env switches) + sf-1814 queue cap (SF_AUDIOLAT1814_OFF=1 = old 60 ms buffer) + one notify slot per key (SAUD_NOTIFY_DEDUP_OFF=1 = old) + [saud-audio] measurement (AUDIO_RATE) + [saud-movietap] host movie tap, only while the port output is silent during a movie (SAUD_MOVIE_TAP=0 = observe only)",
+   "sha256": "8dfe89200c6f786f9bce428ac6466a515250addbc4bf8d28852b247a54acbccd",
+   "identical_to_source": false,
+   "added": "2026-12-02T17:39:43"
+  },
+  {
+   "obj": "cellAudio.obj",
+   "source": "sfauto\\fixAudioFollow\\build\\cellAudio.obj",
+   "replaces": "libs/audio/cellAudio.c",
+   "kind": "lib",
+   "why": "audio device follow (AudioFollow)",
+   "sha256": "453ae99167510ab4e5148ab7109928e94c545a39f75aeb44e79221a020f190bd",
+   "identical_to_source": true,
+   "link": false,
+   "fallback_for": "saud_cellAudio.obj",
+   "note": "kept on disk as the fallback (2026-12-02, SAUD Audio Tool); set link true and saud_cellAudio.obj link false to go back"
+  },
+  {
+   "obj": "cellAtrac.obj",
+   "source": "sfauto\\fixG1_voicedefault\\build\\cellAtrac.obj",
+   "replaces": "libs/codec/cellAtrac.c",
+   "kind": "lib",
+   "why": "ATRAC streaming/voice (golden G1)",
+   "sha256": "6edc1011162d7f9f818f069c57dfce2dc97d5e7ba888836972d7a3ab63e8a807",
+   "identical_to_source": true
+  },
+  {
+   "obj": "rsx_commands.obj",
+   "source": "sfauto\\fix1806\\build\\rsx_commands.obj",
+   "replaces": "libs/video/rsx_commands.c",
+   "kind": "lib",
+   "why": "RSX command fixes (1806)",
+   "sha256": "3deac73f4efc3338f61a340f01171b2fa270d39369c4b2c2b37608fef4864444",
+   "identical_to_source": true
+  },
+  {
+   "obj": "rsx_vp_decompiler.obj",
+   "source": "sfauto\\fix1799_combo\\build\\rsx_vp_decompiler.obj",
+   "replaces": "libs/video/rsx_vp_decompiler.c",
+   "kind": "lib",
+   "why": "vertex program decompiler (1799)",
+   "sha256": "57f45b0de189768c79a47bc084b701cfc0f3f85023b3b6e2a9b5614766b30820",
+   "identical_to_source": true
+  },
+  {
+   "obj": "rsx_d3d12_backend.obj",
+   "source": "sfauto\\fixN60_async_pso\\build\\rsx_d3d12_backend.obj (src: fixN23_fpbuf + [sf-async])",
+   "replaces": "libs/video/rsx_d3d12_backend.c",
+   "kind": "lib",
+   "why": "D3D12 backend as in stable n22 + [sf-async] background shader/PSO compilation (PS3_ASYNC_SHADERS=0 = n22 behaviour)",
+   "sha256": "6c044146850cbb7dc69338261de613c9252090e1fbb8a96b86da7ae67741398d",
+   "identical_to_source": true,
+   "changed": "2026-12-02T22:22:30 [sf-async] N60; previous object kept as rsx_d3d12_backend.obj.bak_20261202_pre_async_shader"
+  },
+  {
+   "obj": "sf_pso_library.obj",
+   "source": "sfauto\\fixN60_async_pso\\build\\sf_pso_library.obj (src: fixG7_psolib + thread safety)",
+   "replaces": null,
+   "kind": "new",
+   "why": "PSO/shader cache library used by the backend, thread-safe for the [sf-async] workers",
+   "sha256": "6f10b847ed5b7d0795a5da97a2ec22cd061cc16d238388ed3a66da77198c5fd6",
+   "identical_to_source": true,
+   "changed": "2026-12-02T22:22:30 [sf-async] N60; previous object kept as sf_pso_library.obj.bak_20261202_pre_async_shader"
+  },
+  {
+   "obj": "cellPad.obj",
+   "source": "sfauto\\fixN21_sdl3pad\\build\\cellPad.obj",
+   "replaces": "libs/input/cellPad.c",
+   "kind": "lib",
+   "why": "cellPad with SDL3 pads, XInput fallback (n21)",
+   "sha256": "95894e3bd7653cd5f5d285586245abbaee508e6109a3d23b4d384f50e36c883f",
+   "identical_to_source": true
+  }
+ ]
+}

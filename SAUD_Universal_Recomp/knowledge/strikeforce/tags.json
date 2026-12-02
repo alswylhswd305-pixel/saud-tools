@@ -1,0 +1,4048 @@
+{
+ "sf-1803": {
+  "description": "/* [sf-1803] more registers the legacy path dropped, kept outside rsx_state like the packer:",
+  "env": [
+   "TEX_BINDDBG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1803_scissor/src/rsx_commands.c",
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_commands.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_commands.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_commands.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1803_scissor",
+  "fix_dirs": [
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1809_attr1",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 49,
+  "status": "info"
+ },
+ "sf-1804": {
+  "description": "fprintf(stderr, \"[sf-1804] movie frame re-uploads %llu, of which checksum-equal (were shown stale before) %llu%c\",",
+  "env": [
+   "MOVIETEX_OFF",
+   "TEX_NOCACHE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/stubs_movie.cpp",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c"
+  ],
+  "first_fix_dir": "fix1804_sys",
+  "fix_dirs": [
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 44,
+  "status": "info"
+ },
+ "sf-1805": {
+  "description": "static int n = 0; if (n < 8) { n++; fprintf(stderr, \"[sf-1805] surface %d at 0x%08X is in MAIN memory (dma 0x%08X)%c\", which, raw, dma, 10); }",
+  "env": [
+   "BLENDDBG",
+   "CMASK_FORCE",
+   "CULL_FLIP",
+   "CULL_OFF",
+   "RT_DISPLAY_BY_SIZE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1805/src/rsx_commands.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_commands.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_commands.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1809_attr1/src/rsx_commands.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1805",
+  "fix_dirs": [
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1809_attr1",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 46,
+  "status": "info"
+ },
+ "sf-1806": {
+  "description": "fprintf(stderr, \"[sf-1806] state: zcull_en %u ctl1 0x%08X toggles %u | point draws %llu unrepresentable %llu%c\",",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_commands.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1809_attr1/src/rsx_commands.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c",
+   "sfauto/fix1814_audiotiming/diffsrc/scoped.c",
+   "sfauto/fix1814_audiotiming/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/control/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1806",
+  "fix_dirs": [
+   "fix1806",
+   "fix1809_attr1",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 40,
+  "status": "info"
+ },
+ "sf-1806b": {
+  "description": "fprintf(stderr, \"[sf-1806b] HiDPI upscale filter: %s%c\", s_bil ? \"bilinear (SF1806_HIDPI_BILINEAR=1)\" : \"point (default)\", 10); }",
+  "env": [
+   "SF1806_HIDPI_BILINEAR"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c",
+   "sfauto/fix1814_audiotiming/diffsrc/scoped.c",
+   "sfauto/fix1814_audiotiming/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/control/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fixG5_vslin/src/rsx_d3d12_backend.c",
+   "sfauto/fixG6_stripix/src/rsx_d3d12_backend.c",
+   "sfauto/fixG7_psolib/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1806",
+  "fix_dirs": [
+   "fix1806",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 37,
+  "status": "info"
+ },
+ "sf-1807trace": {
+  "description": "u8    sh_bound[16], sh_src[16];   /* [sf-1807trace] log-only: what the SRV loop bound per unit (0 null,1 tex,2 depth,3 stale / 0 null,1 upload,2 offrt,3 screen,4 subvp,5 dscolor,6 dsr24) */",
+  "env": [
+   "SCREEN_AS_TEX",
+   "SUBVP_DBG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1807trace/src/ppu_fs.cpp",
+   "sfauto/fix1807trace/src/ppu_hle.cpp",
+   "sfauto/fix1807trace/src/ppu_loader.cpp",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1808_voice/src/ppu_loader.cpp"
+  ],
+  "first_fix_dir": "fix1807trace",
+  "fix_dirs": [
+   "fix1807trace",
+   "fix1808_voice"
+  ],
+  "kind": "conversion",
+  "n_files": 5,
+  "status": "info"
+ },
+ "sf-1808voice": {
+  "description": "if (sfz_on() && s->t.channels <= 2) { SfzSlot* z = SFZ_X(s); z->fails++; if (z->fails <= 8) fprintf(stderr, \"[sf-vzero] h=0x%08X ch=%u decode FAILED k=%d pos=%d (rc<0) fed=%u\\n\", s->handle_ea, s->t.channels, k, s->pos, s",
+  "env": [
+   "PS3_ICALL_TRACE",
+   "SF_ATRAC_LOG",
+   "SF_ATRAC_ONMEM_OK",
+   "SF_ENTRYTRACE",
+   "SF_VOICE_ZLOG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1808_voice/src/cellAtrac.c",
+   "sfauto/fix1808_voice/src/ppu_loader.cpp",
+   "sfauto/fix1808_voice/src/ppu_recomp_002.cpp",
+   "sfauto/fix1814_audiotiming/backup_orig/cellAtrac.c",
+   "sfauto/fix1814_audiotiming/src/cellAtrac.c",
+   "sfauto/fixG1_voicedefault/src/cellAtrac.c"
+  ],
+  "first_fix_dir": "fix1808_voice",
+  "fix_dirs": [
+   "fix1808_voice",
+   "fix1814_audiotiming",
+   "fixG1_voicedefault"
+  ],
+  "kind": "conversion",
+  "n_files": 6,
+  "status": "info"
+ },
+ "sf-1810scoped": {
+  "description": "* a 16-slot template holds what every disabled slot reads (vertex_data4f, plus the [sf-1810scoped] weight), and each",
+  "env": [
+   "SF_ATTR1_SCOPED",
+   "SF_SHADOW1814_OFF",
+   "SF_VFETCH_OFF",
+   "VTX_POS",
+   "VTX_STATS"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:62",
+  "files": [
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/diffsrc/scoped.c",
+   "sfauto/fix1814_audiotiming/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fixG5_vslin/src/rsx_d3d12_backend.c",
+   "sfauto/fixG6_stripix/src/rsx_d3d12_backend.c",
+   "sfauto/fixG7_psolib/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8_cpu/test/vfetch_equiv.c",
+   "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1810_scoped",
+  "fix_dirs": [
+   "fix1810_scoped",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 33,
+  "status": "candidate"
+ },
+ "sf-1814": {
+  "description": "fprintf(stderr, \"[sf-1814] voice first decode h=0x%08X ch=%u ms_after_setdata=%.1f polls_before=%u pos=%d\\n\", s->handle_ea, ch, sf1814_ms() - s_sf1814[ix].t_set, s_sf1814[ix].polls, s->pos); }",
+  "env": [
+   "PS3_AUDIO_BUF_MS",
+   "SF_ATRAC_ONMEM_OK",
+   "SF_AUDIOLAT1814_OFF",
+   "SF_AUDIO_TARGET_MS",
+   "SF_SHADOW1814_OFF"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1814_audiotiming/src/cellAtrac.c",
+   "sfauto/fix1814_audiotiming/src/cellAudio.c",
+   "sfauto/fix1814_audiotiming/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1814_audiotiming",
+  "fix_dirs": [
+   "fix1814_audiotiming"
+  ],
+  "kind": "audio",
+  "n_files": 3,
+  "status": "info"
+ },
+ "sf-aa": {
+  "description": "u32 k[4] = { s_hd.ox, s_hd.oy, 0, (u32)s_bil | (sf_aa_on() && s_hd_fs >= 0.999f ? 2u : 0u) }; memcpy(&k[2], &s_hd_fs, 4);   /* [sf-nativeres] float scale, [sf-aa] bit 1 */",
+  "env": [
+   "SF1806_HIDPI_BILINEAR",
+   "SF_AA",
+   "SF_HIDPI",
+   "SF_RENDER_SCALE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN42_controls",
+  "fix_dirs": [
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "graphics",
+  "n_files": 5,
+  "status": "info"
+ },
+ "sf-aimg": {
+  "description": "fprintf(stderr, \"[sf-aimg] img=%d cmd=0x%02X ea=0x%08X eal=0x%08X lsa=0x%05X pc=0x%05X lr=0x%05X RAM=%s\\n\", ctx->image_id, cmd, ea, ctx->mfc_eal, ctx->mfc_lsa, (uint32_t)ctx->pc & SPU_LS_MASK, ctx->gpr[0]._u32[0], b); ff",
+  "env": [
+   "SPU_ATOMTRACE",
+   "SPU_ATOM_IMG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "ps3recomp/runtime/spu/spu_channels.c",
+   "sfauto/fix1795/src/spu_channels.c",
+   "sfauto/fix1797/src/spu_channels.c",
+   "sfauto/fixG9_spuneg/control/spu_channels.c",
+   "sfauto/fixG9_spuneg/src/spu_channels.c",
+   "sfauto/fixN11_vbdiag/src/spu_channels.c",
+   "sfauto/fixN13_flipcatch/src/spu_channels.c",
+   "sfauto/fixN19_spuentry/src/spu_channels.c",
+   "sfauto/fixN1_native/backup_orig/spu_channels_g9.c",
+   "sfauto/fixN1_native/src/spu_channels.c"
+  ],
+  "first_fix_dir": "ps3recomp (shared)",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fixG9_spuneg",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch",
+   "fixN19_spuentry",
+   "fixN1_native",
+   "ps3recomp (shared)"
+  ],
+  "kind": "conversion",
+  "n_files": 10,
+  "status": "info"
+ },
+ "sf-aniso": {
+  "description": "static int pc_aniso = -1;   /* [sf-aniso] SF_ANISO=2..16: PC anisotropic filtering for trilinear (mipmapped) samplers */",
+  "env": [
+   "SF_ANISO"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+   "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+   "sfauto/fixN30_osk/src/rsx_d3d12_backend.c",
+   "sfauto/fixN36_options/src/rsx_d3d12_backend.c",
+   "sfauto/fixN37_nativeres/src/rsx_d3d12_backend.c",
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN26_aniso",
+  "fix_dirs": [
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "graphics",
+  "n_files": 10,
+  "status": "info"
+ },
+ "sf-atomicsave": {
+  "description": "/* test_atomicsave.c -- [sf-atomicsave] unit tests of the patched cellSaveData.c file writes (same harness style as",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN32_atomicsave/src/cellSaveData.c",
+   "sfauto/fixN32_atomicsave/test/test_atomicsave.c",
+   "sfauto/fixN33_at3dll/build/cellSaveData.c"
+  ],
+  "first_fix_dir": "fixN32_atomicsave",
+  "fix_dirs": [
+   "fixN32_atomicsave",
+   "fixN33_at3dll"
+  ],
+  "kind": "system_library",
+  "n_files": 3,
+  "status": "info"
+ },
+ "sf-atrac": {
+  "description": "static int sfa_on(void) { static int v = -1; if (v < 0) { const char* e = getenv(\"SF_ATRAC_LOG\"); v = e ? atoi(e) : 0; if (v) fprintf(stderr, \"[sf-atrac] fn=Armed SF_ATRAC_LOG=%d\\n\", v); } return v; }",
+  "env": [
+   "SF_ATRAC_LOG",
+   "SF_VOICE_ZLOG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1795/src/cellAtrac.c",
+   "sfauto/fix1797/src/cellAtrac.c",
+   "sfauto/fix1801_audio/intake/src/cellAtrac.c",
+   "sfauto/fix1808_voice/src/cellAtrac.c",
+   "sfauto/fix1814_audiotiming/backup_orig/cellAtrac.c",
+   "sfauto/fix1814_audiotiming/src/cellAtrac.c",
+   "sfauto/fixG1_voicedefault/src/cellAtrac.c",
+   "sfauto/fixN11_vbdiag/src/cellAtrac.c",
+   "sfauto/fixN13_flipcatch/src/cellAtrac.c"
+  ],
+  "first_fix_dir": "fix1795",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fix1801_audio",
+   "fix1808_voice",
+   "fix1814_audiotiming",
+   "fixG1_voicedefault",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch"
+  ],
+  "kind": "audio",
+  "n_files": 9,
+  "status": "info"
+ },
+ "sf-attrmask1803": {
+  "description": "fprintf(stderr, \"[sf-attrmask1803] in 0x%04X out 0x%08X: %d unfetched attrib(s) defaulted, %s outputs masked%c\",",
+  "env": [
+   "VP_BYPASS"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c"
+  ],
+  "first_fix_dir": "fix1803_scissor",
+  "fix_dirs": [
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 44,
+  "status": "info"
+ },
+ "sf-audiofollow": {
+  "description": "fprintf(stderr, \"[sf-audiofollow] %s: reopened default device -> %s%c\", why, rc == 0 ? \"OK\" : \"no device yet (will retry)\", 10);",
+  "env": [
+   "PS3_MUTE",
+   "SF_AUDIO_FOLLOW_OFF"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:252",
+  "files": [
+   "sfauto/fixAudioFollow/src/cellAudio.c"
+  ],
+  "first_fix_dir": "fixAudioFollow",
+  "fix_dirs": [
+   "fixAudioFollow"
+  ],
+  "kind": "audio",
+  "n_files": 1,
+  "status": "verified"
+ },
+ "sf-bind": {
+  "description": "printf(\"[cellPad] [sf-bind] %s: %d binding(s), %d ignored, mouse sensitivity %.2f, invert_y %d%c\", path, n, bad, s_bind_sens, s_bind_invert, 10);",
+  "env": [
+   "SAUD_INPUT_INI",
+   "SF_INPUT_DEBUG",
+   "SF_KBM_LEGACY",
+   "SF_MOUSE_ACCEL",
+   "SF_MOUSE_SENS"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:17",
+  "files": [
+   "sfauto/fixN34_bindings/src/cellPad.c",
+   "sfauto/fixN34_bindings/test/test_bind.c",
+   "sfauto/fixN36_options/src/cellPad.bind.c",
+   "sfauto/fixN36_options/src/cellPad.c",
+   "sfauto/fixN39_input/src/cellPad.c",
+   "sfauto/fixN42_controls/src/cellPad.c"
+  ],
+  "first_fix_dir": "fixN34_bindings",
+  "fix_dirs": [
+   "fixN34_bindings",
+   "fixN36_options",
+   "fixN39_input",
+   "fixN42_controls"
+  ],
+  "kind": "input",
+  "n_files": 6,
+  "status": "candidate"
+ },
+ "sf-blackhang": {
+  "description": "SFA(s, \"ResetPlayPosition\", \"sample=%u wb=%u roff=%u fed_before=%u fed_after=%u next_frame_before=%d flushed=0 rc=0x0\", uiSample, uiWriteByte, sfa_roff, sfa_fed0, s->file_fed, sfa_nf0);   /* [sf-blackhang] log-only */",
+  "env": [
+   "SF_ATRAC_LOG",
+   "SF_ATRAC_ONMEM_OK",
+   "SPURS_TASKSET_TRACE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1795/src/cellAtrac.c",
+   "sfauto/fix1795/src/cellSpurs.c",
+   "sfauto/fix1795/src/spu_channels.c",
+   "sfauto/fix1795/src/spu_workload.c",
+   "sfauto/fix1797/src/cellAtrac.c",
+   "sfauto/fix1797/src/cellSpurs.c",
+   "sfauto/fix1797/src/spu_channels.c",
+   "sfauto/fix1797/src/spu_workload.c",
+   "sfauto/fix1801_audio/intake/src/cellAtrac.c",
+   "sfauto/fix1808_voice/src/cellAtrac.c",
+   "sfauto/fix1814_audiotiming/backup_orig/cellAtrac.c",
+   "sfauto/fix1814_audiotiming/src/cellAtrac.c"
+  ],
+  "first_fix_dir": "fix1795",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fix1801_audio",
+   "fix1808_voice",
+   "fix1814_audiotiming",
+   "fixG1_voicedefault",
+   "fixG9_spuneg",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch",
+   "fixN19_spuentry",
+   "fixN1_native"
+  ],
+  "kind": "conversion",
+  "n_files": 26,
+  "status": "info"
+ },
+ "sf-cbrange": {
+  "description": "/* [sf-cbrange] only for a draw that will bind its own VS: a cached blob (else the PSO uses the primary VS) and a",
+  "env": [
+   "SF_CBRANGE_OFF",
+   "VP_MVP"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:28",
+  "files": [
+   "sfauto/fixN9_cb/src/rsx_d3d12_backend.c",
+   "sfauto/fixN9b_cb/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixN9_cb",
+  "fix_dirs": [
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "performance",
+  "n_files": 2,
+  "status": "info"
+ },
+ "sf-cliprange1803": {
+  "description": "fprintf(stderr, \"[sf-cliprange1803] depth clip [%g,%g]%c\", (double)lo, (double)hi, 10); }",
+  "env": [
+   "DBG_ZOOM"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c"
+  ],
+  "first_fix_dir": "fix1803_scissor",
+  "fix_dirs": [
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 44,
+  "status": "info"
+ },
+ "sf-controls": {
+  "description": "else if (!strcmp(r->key, \"pad_layout\")) { s_opt_layout = atoi(v); s_opt_internal = 1; sf_texrep_set_device(s_texrep_cur_base); s_opt_internal = 0; }   /* [sf-controls] prompts follow */",
+  "env": [
+   "SAUD_INPUT_INI",
+   "SF_KBM_LEGACY",
+   "SF_PAD_LAYOUT",
+   "SF_PROMPTS",
+   "SF_TEXDUMP",
+   "SF_TEXREPLACE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN42_controls/src/cellPad.c",
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN42_controls",
+  "fix_dirs": [
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "input",
+  "n_files": 6,
+  "status": "info"
+ },
+ "sf-crash": {
+  "description": "#include \"strikeforce_crash.inc\"     /* [sf-crash] unhandled-exception report */",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1795/src/stubs_movie.cpp",
+   "sfauto/fix1797/src/stubs_movie.cpp",
+   "sfauto/fix1801_audio/intake/src/stubs.cpp",
+   "sfauto/fix1801_audio/intake/src/stubs_movie.cpp",
+   "sfauto/fix1804_sys/src/stubs_movie.cpp",
+   "sfauto/fixN11_vbdiag/src/stubs_movie.cpp",
+   "sfauto/fixN13_flipcatch/src/stubs_movie.cpp"
+  ],
+  "first_fix_dir": "fix1801_audio",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fix1801_audio",
+   "fix1804_sys",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch"
+  ],
+  "kind": "fix",
+  "n_files": 7,
+  "status": "info"
+ },
+ "sf-dhx": {
+  "description": "enum { OPT_LIVE = 0, OPT_RESTART = 1, OPT_NOTYET = 2, OPT_KEYBIND = 3, OPT_ACTION = 4 };   /* [sf-dhx] ACTION = a command row (Exit Game) */   /* [sf-padmap] KEYBIND = keyboard capture row */",
+  "env": [
+   "SF_PAD_LAYOUT"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN51_display_hdr_exit",
+  "fix_dirs": [
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "fix",
+  "n_files": 3,
+  "status": "info"
+ },
+ "sf-diag1796": {
+  "description": "* [sf-diag1796] LOG-ONLY stage-3 diagnostics (stderr, capped). Nothing in this block changes what",
+  "env": [
+   "D3D12_DROP_STATS_EVERY",
+   "RSX_LIVE_FEED_DBG",
+   "RT_DISPLAY_BY_SIZE",
+   "RT_OFFDBG",
+   "SF_ATTRSIG",
+   "SF_FRAMELOG",
+   "SF_RTLIFE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1797/src/cellGcmSys.c",
+   "sfauto/fix1797/src/rsx_d3d12_backend.c",
+   "sfauto/fix1798_bbits/src/rsx_d3d12_backend.c",
+   "sfauto/fix1799_combo/src/rsx_d3d12_backend.c",
+   "sfauto/fix1800_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1797",
+  "fix_dirs": [
+   "fix1797",
+   "fix1798_bbits",
+   "fix1799_combo",
+   "fix1800_shadow",
+   "fix1801_gamma",
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 54,
+  "status": "info"
+ },
+ "sf-display": {
+  "description": "static void opt_restart_now(void)   /* [sf-display] relaunch with the same command line; logs continue (inherited handles) */",
+  "env": [
+   "SF_AA",
+   "SF_HIDPI",
+   "SF_RENDER_SCALE",
+   "SF_WIN_SIZE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN45_pcmips",
+  "fix_dirs": [
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "graphics",
+  "n_files": 4,
+  "status": "info"
+ },
+ "sf-esc": {
+  "description": "/* [sf-esc] Esc used to destroy the window: one accidental key press quit the game with no chance to save.",
+  "env": [
+   "SF_ESC_QUIT"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:138",
+  "files": [
+   "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+   "sfauto/fixN16_maxdraws/build/stage1.c",
+   "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+   "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+   "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+   "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+   "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+   "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+   "sfauto/fixN30_osk/src/rsx_d3d12_backend.c",
+   "sfauto/fixN36_options/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixG8b_esc",
+  "fix_dirs": [
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 24,
+  "status": "candidate"
+ },
+ "sf-exit": {
+  "description": "fprintf(stderr, \"[sf-exit] Exit Game chosen in the Options menu: settings saved, closing the window%c\", 10); fflush(stderr); fflush(stdout);",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN51_display_hdr_exit",
+  "fix_dirs": [
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "fix",
+  "n_files": 3,
+  "status": "info"
+ },
+ "sf-fix": {
+  "description": "fprintf(stderr, \"[sf-fix] down table full, ts=0x%08X not marked\\n\", ea);",
+  "env": [
+   "SF_SPURSFIX"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1795/src/spu_workload.c",
+   "sfauto/fix1797/src/spu_workload.c",
+   "sfauto/fixN11_vbdiag/src/spu_workload.c",
+   "sfauto/fixN13_flipcatch/src/spu_workload.c"
+  ],
+  "first_fix_dir": "fix1795",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch"
+  ],
+  "kind": "conversion",
+  "n_files": 4,
+  "status": "info"
+ },
+ "sf-fix1795": {
+  "description": "s_sf_disp_clear_pending = 1;   /* [sf-fix1795] applied by the next batch even if it continues a flushed frame */",
+  "env": [
+   "FPS_TITLE_OLD",
+   "RSX_ACCUM_FRAME",
+   "SF_FRAMELOG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1795/src/rsx_d3d12_backend.c",
+   "sfauto/fix1797/src/rsx_d3d12_backend.c",
+   "sfauto/fix1798_bbits/src/rsx_d3d12_backend.c",
+   "sfauto/fix1799_combo/src/rsx_d3d12_backend.c",
+   "sfauto/fix1800_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1795",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fix1798_bbits",
+   "fix1799_combo",
+   "fix1800_shadow",
+   "fix1801_gamma",
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 52,
+  "status": "info"
+ },
+ "sf-fix1797": {
+  "description": "static u32 s_fx_rec_disp_raw = 0;   /* [sf-fix1797] display surface the guest last bound for drawing */",
+  "env": [
+   "GCM_GUEST_FB",
+   "SF_COMPOSITE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1797/src/cellGcmSys.c",
+   "sfauto/fix1797/src/rsx_d3d12_backend.c",
+   "sfauto/fix1798_bbits/src/rsx_d3d12_backend.c",
+   "sfauto/fix1799_combo/src/rsx_d3d12_backend.c",
+   "sfauto/fix1800_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1797",
+  "fix_dirs": [
+   "fix1797",
+   "fix1798_bbits",
+   "fix1799_combo",
+   "fix1800_shadow",
+   "fix1801_gamma",
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 54,
+  "status": "info"
+ },
+ "sf-flipcatch": {
+  "description": "fprintf(stderr, \"[sf-flipcatch] flips: presented-stops %llu, catch-ups %llu (old 64 KB rule would have caught up %llu)%c\",",
+  "env": [
+   "GCM_RECDBG",
+   "SF_FLIPCATCH_OFF"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:30",
+  "files": [
+   "sfauto/fixN13_flipcatch/src/cellGcmSys.c"
+  ],
+  "first_fix_dir": "fixN13_flipcatch",
+  "fix_dirs": [
+   "fixN13_flipcatch"
+  ],
+  "kind": "graphics",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-fpbuf": {
+  "description": "fprintf(stderr, \"[sf-fpbuf] fragment constants from the per-draw buffer %s%c\", fb_on ? \"ON\" : \"OFF (SF_FPBUF_OFF)\", 10); }",
+  "env": [
+   "FPK_DBG",
+   "FP_FORCE",
+   "RSX_FP_CTRL_AUTO",
+   "SF_FPBUF_OFF"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:35",
+  "files": [
+   "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+   "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+   "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+   "sfauto/fixN30_osk/src/rsx_d3d12_backend.c",
+   "sfauto/fixN36_options/src/rsx_d3d12_backend.c",
+   "sfauto/fixN37_nativeres/src/rsx_d3d12_backend.c",
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN23_fpbuf",
+  "fix_dirs": [
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "graphics",
+  "n_files": 11,
+  "status": "verified"
+ },
+ "sf-frame": {
+  "description": "fprintf(stderr, \"[sf-frame] flip=%llu arm=%d disp_off=0x%X records=%u sfflush=%llu has_display=%d earlier_batch_display=%d lost=%d frame=%llu batches_so_far=%d%c\",",
+  "env": [
+   "SF_FRAMELOG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1795/src/rsx_d3d12_backend.c",
+   "sfauto/fix1797/src/rsx_d3d12_backend.c",
+   "sfauto/fix1798_bbits/src/rsx_d3d12_backend.c",
+   "sfauto/fix1799_combo/src/rsx_d3d12_backend.c",
+   "sfauto/fix1800_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1795",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fix1798_bbits",
+   "fix1799_combo",
+   "fix1800_shadow",
+   "fix1801_gamma",
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 52,
+  "status": "info"
+ },
+ "sf-fstrace": {
+  "description": "SF1807_P(\"[sf-fstrace] #%llu t=%.3f tid=%u src=%s fn=%s lr=0x%08X caller=%s gpath='%s' hpath='%s' host_exists=%d ret=0x%08X(%s)%s%s%s\\n\",",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1807trace/src/ppu_hle.cpp"
+  ],
+  "first_fix_dir": "fix1807trace",
+  "fix_dirs": [
+   "fix1807trace"
+  ],
+  "kind": "fix",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-fstrace-fail": {
+  "description": "SF1807_P(\"[sf-fstrace-fail] fn=%s gpath='%s' hpath='%s' ret=0x%08X lr=0x%08X caller=%s\\n\", n, c->g, c->h, (uint32_t)ret, c->lr, c->caller[0] ? c->caller : \"-\");",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1807trace/src/ppu_hle.cpp"
+  ],
+  "first_fix_dir": "fix1807trace",
+  "fix_dirs": [
+   "fix1807trace"
+  ],
+  "kind": "fix",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-ft": {
+  "description": "fprintf(stderr, \"[sf-ft] %s SLOW frame n=%llu t=%.0fms dt=%.1f rf=%.1f fence=%.1f vs=%.1f(%u) fp=%.1f(%u) vtx=%.1f other=%.1f batches=%u flush=%u draws=%llu verts=%llu%c\",",
+  "env": [
+   "CMASK_FORCE",
+   "FRAMELOG_FILE",
+   "FRAMELOG_SLOW_MS",
+   "VP_BRANCH_BITS_OFF"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/control/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fixG5_vslin/src/rsx_d3d12_backend.c",
+   "sfauto/fixG6_stripix/src/rsx_d3d12_backend.c",
+   "sfauto/fixG7_psolib/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1811_combined",
+  "fix_dirs": [
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "performance",
+  "n_files": 33,
+  "status": "info"
+ },
+ "sf-ft1810": {
+  "description": "static int s_sf_flushing;   /* [sf-ft1810] forward declaration (defined with the flush code, or by 1802's forward decl) */",
+  "env": [
+   "FPS_CAP",
+   "FRAMELOG",
+   "FRAMELOG_SLOW_MS",
+   "PACE_LOG_OFF",
+   "PERF",
+   "RSX_DBG_TRACK",
+   "RSX_LIVE_FEED_DBG",
+   "VP_BRANCH_BITS_OFF"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:172",
+  "files": [
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/control/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fixG5_vslin/src/rsx_d3d12_backend.c",
+   "sfauto/fixG6_stripix/src/rsx_d3d12_backend.c",
+   "sfauto/fixG7_psolib/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1811_combined",
+  "fix_dirs": [
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 33,
+  "status": "info"
+ },
+ "sf-gamma1801": {
+  "description": "u32 fp_ctrl = ctrl_auto ? RSX_FP_CTRL_AUTO : (ctrl & 0xFFu);   /* [sf-srgb1798][sf-gamma1801] strip host bits (guest bits are 0x4E) */",
+  "env": [
+   "RSX_FP_CTRL_AUTO",
+   "SF_FPBUF_OFF"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c"
+  ],
+  "first_fix_dir": "fix1801_gamma",
+  "fix_dirs": [
+   "fix1801_gamma",
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 45,
+  "status": "info"
+ },
+ "sf-gatefix": {
+  "description": "fprintf(stderr, \"[sf-gatefix] %s voice %u again in group %u (live mask 0x%X, ring page %u) path %d: second allocation %s; hits=%llu passes=%llu dup_passes=%llu\\n\",",
+  "env": [
+   "SF_GATEFIX"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1795/src/spu_recomp_mixer.c",
+   "sfauto/fix1797/src/spu_recomp_mixer.c",
+   "sfauto/fixN11_vbdiag/src/spu_recomp_mixer.c",
+   "sfauto/fixN13_flipcatch/src/spu_recomp_mixer.c"
+  ],
+  "first_fix_dir": "fix1795",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch"
+  ],
+  "kind": "conversion",
+  "n_files": 4,
+  "status": "info"
+ },
+ "sf-gputime": {
+  "description": "fprintf(stderr, \"[sf-gputime] on: GPU timestamp per batch, %llu Hz (SF_GPUTIME_OFF=1 disables)%c\", (unsigned long long)s_gt_freq, 10);",
+  "env": [
+   "D3D12_IQ",
+   "FRAMELOG",
+   "SF_GPUTIME_OFF",
+   "SF_GPUTIME_QUIET"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:39",
+  "files": [
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+   "sfauto/fixN16_maxdraws/build/stage1.c",
+   "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+   "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+   "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+   "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+   "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+   "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+   "sfauto/fixN30_osk/src/rsx_d3d12_backend.c",
+   "sfauto/fixN36_options/src/rsx_d3d12_backend.c",
+   "sfauto/fixN37_nativeres/src/rsx_d3d12_backend.c",
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixN15_gputime",
+  "fix_dirs": [
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "performance",
+  "n_files": 16,
+  "status": "candidate"
+ },
+ "sf-hidpi": {
+  "description": "if (mw < gw || mh < gh) { fprintf(stderr, \"[sf-hidpi] monitor %ux%u smaller than game %ux%u: SF_HIDPI ignored\\n\", mw, mh, gw, gh); return; }",
+  "env": [
+   "SF_HIDPI",
+   "SF_RENDER_SCALE",
+   "SF_WIN_SIZE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1795/src/rsx_d3d12_backend.c",
+   "sfauto/fix1797/src/rsx_d3d12_backend.c",
+   "sfauto/fix1798_bbits/src/rsx_d3d12_backend.c",
+   "sfauto/fix1799_combo/src/rsx_d3d12_backend.c",
+   "sfauto/fix1800_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1795",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fix1798_bbits",
+   "fix1799_combo",
+   "fix1800_shadow",
+   "fix1801_gamma",
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 52,
+  "status": "info"
+ },
+ "sf-input": {
+  "description": "if (!h || !RegisterRawInputDevices(&rd, 1, sizeof rd)) { printf(\"[cellPad] [sf-input] raw mouse unavailable (%lu): cursor fallback%c\", GetLastError(), 10); return 0; }",
+  "env": [
+   "SF_INPUT_DEBUG",
+   "SF_KBM_LEGACY",
+   "SF_MOUSE_ACCEL",
+   "SF_MOUSE_SENS"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN39_input/src/cellPad.c",
+   "sfauto/fixN42_controls/src/cellPad.c",
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN39_input",
+  "fix_dirs": [
+   "fixN39_input",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "input",
+  "n_files": 7,
+  "status": "info"
+ },
+ "sf-inswitch": {
+  "description": "static SDL_GamepadType (SDLCALL *p3_GetGamepadType)(SDL_Gamepad*);   /* [sf-inswitch] optional */",
+  "env": [
+   "PAD_NO_KEYBOARD",
+   "PAD_NO_XINPUT",
+   "SF_KBM_LEGACY",
+   "SF_PROMPTS",
+   "SF_SDL3_OFF"
+  ],
+  "evidence_line": "sfauto/tools/SAUD_TOOLS.md:34",
+  "files": [
+   "sfauto/fixN29_inputswitch/src/cellPad.c",
+   "sfauto/fixN30_osk/src/cellPad.c",
+   "sfauto/fixN34_bindings/src/cellPad.c",
+   "sfauto/fixN36_options/src/cellPad.bind.c",
+   "sfauto/fixN36_options/src/cellPad.c",
+   "sfauto/fixN39_input/src/cellPad.c",
+   "sfauto/fixN42_controls/src/cellPad.c"
+  ],
+  "first_fix_dir": "fixN29_inputswitch",
+  "fix_dirs": [
+   "fixN29_inputswitch",
+   "fixN30_osk",
+   "fixN34_bindings",
+   "fixN36_options",
+   "fixN39_input",
+   "fixN42_controls"
+  ],
+  "kind": "input",
+  "n_files": 7,
+  "status": "info"
+ },
+ "sf-ipc": {
+  "description": "if (_pl && ctx->image_id==_pl) { static volatile long long _pn=0; long long _k=++_pn; if ((_k & 0xFFFFFF)==0 && _k < (1LL<<31)) { fprintf(stderr,\"[sf-ipc] img=%d steps=%lld pc=0x%05X lr=0x%05X r3=%08X\\n\",ctx->image_id,_k",
+  "env": [
+   "SF_INTERP_PCLOG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "ps3recomp/runtime/spu/spu_interp.c"
+  ],
+  "first_fix_dir": "ps3recomp (shared)",
+  "fix_dirs": [
+   "ps3recomp (shared)"
+  ],
+  "kind": "conversion",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-iqsum": {
+  "description": "/* [sf-iqsum] per-id: first 3 printed, all counted; summary every 600 batches */",
+  "env": [
+   "D3D12_IQ"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:557",
+  "files": [
+   "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixN20_d3ddbg",
+  "fix_dirs": [
+   "fixN20_d3ddbg"
+  ],
+  "kind": "graphics",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-isc": {
+  "description": "if (_sl && ctx->image_id==_sl && _sn++ < 200) { fprintf(stderr,\"[sf-isc] img=%d syscall r3=%08X r4=%08X %08X lr=0x%05X\\n\",ctx->image_id,ctx->gpr[3]._u32[0],ctx->gpr[4]._u32[0],ctx->gpr[4]._u32[1],ctx->gpr[0]._u32[0]); ff",
+  "env": [
+   "SF_INTERP_PCLOG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "ps3recomp/runtime/spu/spu_interp.c"
+  ],
+  "first_fix_dir": "ps3recomp (shared)",
+  "fix_dirs": [
+   "ps3recomp (shared)"
+  ],
+  "kind": "conversion",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-kbm": {
+  "description": "if (mode) printf(\"[cellPad] [sf-kbm] keyboard+mouse: WASD move, mouse camera, LMB attack, RMB charge, Space jump, E musou, Q guard (SF_KBM_LEGACY=1 = old keys)%c\", 10); }",
+  "env": [
+   "PAD_NO_KEYBOARD",
+   "SF_INPUT_DEBUG",
+   "SF_KBM_LEGACY"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:34",
+  "files": [
+   "sfauto/fixN24_kbm/src/cellPad.c",
+   "sfauto/fixN29_inputswitch/src/cellPad.c",
+   "sfauto/fixN30_osk/src/cellPad.c",
+   "sfauto/fixN34_bindings/src/cellPad.c",
+   "sfauto/fixN36_options/src/cellPad.bind.c",
+   "sfauto/fixN36_options/src/cellPad.c",
+   "sfauto/fixN39_input/src/cellPad.c",
+   "sfauto/fixN42_controls/src/cellPad.c"
+  ],
+  "first_fix_dir": "fixN24_kbm",
+  "fix_dirs": [
+   "fixN24_kbm",
+   "fixN29_inputswitch",
+   "fixN30_osk",
+   "fixN34_bindings",
+   "fixN36_options",
+   "fixN39_input",
+   "fixN42_controls"
+  ],
+  "kind": "input",
+  "n_files": 8,
+  "status": "info"
+ },
+ "sf-lc": {
+  "description": "if (oh1 != nh1) fprintf(stderr, \"[sf-lc] lfq_pop q=0x%08X owner=0x%08X dir=%u img=%d pc=0x%05X htid=%lu h1=%u->%u h5=%u via=spu_getllar\\n\", q, s_sfq_owner[i], s_sfq_dir[i], img, pc, tid, oh1, nh1, nh5);",
+  "env": [
+   "SF_SPURSFIX_JOIN_MS",
+   "SPURS_TASKSET_TRACE"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:546",
+  "files": [
+   "sfauto/fix1795/src/cellSpurs.c",
+   "sfauto/fix1795/src/spu_channels.c",
+   "sfauto/fix1795/src/spu_workload.c",
+   "sfauto/fix1797/src/cellSpurs.c",
+   "sfauto/fix1797/src/spu_channels.c",
+   "sfauto/fix1797/src/spu_workload.c",
+   "sfauto/fixG9_spuneg/control/spu_channels.c",
+   "sfauto/fixG9_spuneg/src/spu_channels.c",
+   "sfauto/fixN11_vbdiag/src/cellSpurs.c",
+   "sfauto/fixN11_vbdiag/src/spu_channels.c",
+   "sfauto/fixN11_vbdiag/src/spu_workload.c",
+   "sfauto/fixN13_flipcatch/src/cellSpurs.c"
+  ],
+  "first_fix_dir": "fix1795",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fixG9_spuneg",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch",
+   "fixN19_spuentry",
+   "fixN1_native"
+  ],
+  "kind": "conversion",
+  "n_files": 17,
+  "status": "info"
+ },
+ "sf-lrs": {
+  "description": "fprintf(stderr, \"[sf-lrs] render scale x%g -> x%g LIVE: game colour target %llux%u, depth buffer %llux%u (hr=0x%08lX); surface cache flushed: %d colour, %d depth, %d screen copy; image x%.3f at (%u,%u) on %ux%u; %.1f ms%",
+  "env": [
+   "SF_LIVE_RS_FILE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c"
+  ],
+  "first_fix_dir": "fixN52_live_rscale",
+  "fix_dirs": [
+   "fixN52_live_rscale"
+  ],
+  "kind": "fix",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-maxdraws": {
+  "description": "#define MAX_DRAWS         4096  /* [sf-maxdraws] was 2048: a Strikeforce crowd frame is ~2,630 draws. per-frame draw records. Sized from the",
+  "env": [],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:39",
+  "files": [
+   "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+   "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+   "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+   "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+   "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+   "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+   "sfauto/fixN30_osk/src/rsx_d3d12_backend.c",
+   "sfauto/fixN36_options/src/rsx_d3d12_backend.c",
+   "sfauto/fixN37_nativeres/src/rsx_d3d12_backend.c",
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c"
+  ],
+  "first_fix_dir": "fixN16_maxdraws",
+  "fix_dirs": [
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "performance",
+  "n_files": 14,
+  "status": "candidate"
+ },
+ "sf-memo": {
+  "description": "/* [sf-memo] Same program as the previous draw? Exact check: identical program bytes (memcmp over the previous",
+  "env": [
+   "FP_CONSTBUF",
+   "SF_MEMO_OFF",
+   "VP_START_OFF"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:126",
+  "files": [
+   "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+   "sfauto/fixN16_maxdraws/build/stage1.c",
+   "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+   "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+   "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+   "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+   "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+   "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+   "sfauto/fixN30_osk/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixG8_cpu",
+  "fix_dirs": [
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 25,
+  "status": "info"
+ },
+ "sf-menu2": {
+  "description": "if (r->kind == OPT_ACTION) { wcscpy(s_opt_msg, L\"Exit Game: press Enter / A to arm (step 1), then Y / Triangle to exit (step 2).\"); s_opt_dirty = 1; return; }   /* [sf-menu2] */",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN53_menu_redesign/sf_menu_shot.h",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN53_menu_redesign",
+  "fix_dirs": [
+   "fixN53_menu_redesign"
+  ],
+  "kind": "fix",
+  "n_files": 2,
+  "status": "info"
+ },
+ "sf-mips": {
+  "description": "fprintf(stderr, \"[sf-mips] game mipmap chains for DXT textures: %s%c\", on ? \"ON\" : \"OFF (SF_MIPS=0)\", 10); } return on; }",
+  "env": [
+   "SF_MIPS"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN42_controls",
+  "fix_dirs": [
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "graphics",
+  "n_files": 5,
+  "status": "info"
+ },
+ "sf-mix1801": {
+  "description": "fprintf(stderr, \"[sf-mix1801] clip: last10s=%llu samples, total=%llu samples in %llu of %llu blocks (downmix_old=%d)\\n\",",
+  "env": [
+   "SF_DOWNMIX_OLD"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1801_audio/src/cellAudio.c",
+   "sfauto/fix1805/src/cellAudio.c",
+   "sfauto/fix1806/src/cellAudio.c",
+   "sfauto/fix1814_audiotiming/backup_orig/cellAudio.c",
+   "sfauto/fix1814_audiotiming/src/cellAudio.c",
+   "sfauto/fixAudioFollow/src/cellAudio.c"
+  ],
+  "first_fix_dir": "fix1801_audio",
+  "fix_dirs": [
+   "fix1801_audio",
+   "fix1805",
+   "fix1806",
+   "fix1814_audiotiming",
+   "fixAudioFollow"
+  ],
+  "kind": "audio",
+  "n_files": 6,
+  "status": "info"
+ },
+ "sf-mixpace1805": {
+  "description": "/* [sf-mixpace1805] the device pulls in ~10 ms periods while blocks arrive every 5.33 ms: start the queue",
+  "env": [
+   "AUDIO_WAV",
+   "SF_MIXPACE_OFF",
+   "SF_MIXWATCH",
+   "SF_THREADWATCH"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1805/src/cellAudio.c",
+   "sfauto/fix1806/src/cellAudio.c",
+   "sfauto/fix1814_audiotiming/backup_orig/cellAudio.c",
+   "sfauto/fix1814_audiotiming/src/cellAudio.c",
+   "sfauto/fixAudioFollow/src/cellAudio.c"
+  ],
+  "first_fix_dir": "fix1805",
+  "fix_dirs": [
+   "fix1805",
+   "fix1806",
+   "fix1814_audiotiming",
+   "fixAudioFollow"
+  ],
+  "kind": "audio",
+  "n_files": 5,
+  "status": "info"
+ },
+ "sf-mixwatch": {
+  "description": "if (!stall_from) { stall_from = (ULONGLONG)last; fprintf(stderr, \"[sf-mixwatch] mixer thread %lu made no GetPortBlockTag for %llu ms%c\", (unsigned long)tid, now - (ULONGLONG)last, 10); }",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1805/src/cellAudio.c",
+   "sfauto/fix1806/src/cellAudio.c",
+   "sfauto/fix1814_audiotiming/backup_orig/cellAudio.c",
+   "sfauto/fix1814_audiotiming/src/cellAudio.c",
+   "sfauto/fixAudioFollow/src/cellAudio.c"
+  ],
+  "first_fix_dir": "fix1805",
+  "fix_dirs": [
+   "fix1805",
+   "fix1806",
+   "fix1814_audiotiming",
+   "fixAudioFollow"
+  ],
+  "kind": "audio",
+  "n_files": 5,
+  "status": "info"
+ },
+ "sf-modern": {
+  "description": "__declspec(dllexport) int sf_opt_pad_layout(void) { if (s_opt_layout < 0) { const char* e = getenv(\"SF_PAD_LAYOUT\"); s_opt_layout = (e && *e == '0') ? 0 : 1; }   /* [sf-modern] Modern unless asked */ return s_opt_layout;",
+  "env": [
+   "SF_PAD_LAYOUT"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN51_display_hdr_exit",
+  "fix_dirs": [
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "fix",
+  "n_files": 3,
+  "status": "info"
+ },
+ "sf-mtc": {
+  "description": "fprintf(stderr, \"[sf-mtc] Mouse Tail Catcher ON: per-thread syscall wait times, 1 s summaries\\n\"); } }",
+  "env": [
+   "SF_MTC"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:27",
+  "files": [
+   "sfauto/fixN12_mtcprobe/src/ppu_loader.cpp",
+   "sfauto/fixN7_mtc/src/ppu_loader.cpp",
+   "sfauto/fixN7_mtc/src/ppu_loader_from_port_UNUSED.cpp"
+  ],
+  "first_fix_dir": "fixN7_mtc",
+  "fix_dirs": [
+   "fixN12_mtcprobe",
+   "fixN7_mtc"
+  ],
+  "kind": "conversion",
+  "n_files": 3,
+  "status": "info"
+ },
+ "sf-mtcprobe": {
+  "description": "/* [sf-mtcprobe] SF_MTC_PROBE=<func addr>:<gpr> -- histogram a guest register at waits made from that function. */",
+  "env": [
+   "PS3_SCTRACE",
+   "SF_MTC_PROBE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN12_mtcprobe/src/ppu_loader.cpp"
+  ],
+  "first_fix_dir": "fixN12_mtcprobe",
+  "fix_dirs": [
+   "fixN12_mtcprobe"
+  ],
+  "kind": "conversion",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-mtvtx": {
+  "description": "mtv_barrier();   /* [sf-mtvtx] worker-converted vertices complete before anything is recorded or submitted */",
+  "env": [
+   "SF_MTVTX_VERIFY",
+   "SF_WCFIX_OFF"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:77",
+  "files": [
+   "sfauto/fixN6_mtdraw/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixN6_mtdraw",
+  "fix_dirs": [
+   "fixN6_mtdraw"
+  ],
+  "kind": "performance",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-n1": {
+  "description": "/* [sf-n1] SPU_DUMP_UNLIFTED=<dir>: capture run-time loaded SPU code that has no lift, so it can be lifted",
+  "env": [
+   "SPU_DUMP_UNLIFTED",
+   "SPU_INTERP_UNLIFTED"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN19_spuentry/src/spu_channels.c",
+   "sfauto/fixN1_native/src/spu_channels.c"
+  ],
+  "first_fix_dir": "fixN1_native",
+  "fix_dirs": [
+   "fixN19_spuentry",
+   "fixN1_native"
+  ],
+  "kind": "conversion",
+  "n_files": 2,
+  "status": "info"
+ },
+ "sf-n2": {
+  "description": "/* [sf-n2] Content-signature variant of the verified region: the title loads the module from its data files into a",
+  "env": [
+   "SF_N1_OVL_OFF"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:220",
+  "files": [
+   "sfauto/fixN19_spuentry/src/spu_channels.c",
+   "sfauto/fixN1_native/src/sfn1_register.c",
+   "sfauto/fixN1_native/src/sfn1_register_b.c",
+   "sfauto/fixN1_native/src/spu_channels.c"
+  ],
+  "first_fix_dir": "fixN1_native",
+  "fix_dirs": [
+   "fixN19_spuentry",
+   "fixN1_native"
+  ],
+  "kind": "conversion",
+  "n_files": 4,
+  "status": "verified"
+ },
+ "sf-n2b": {
+  "description": "fprintf(stderr, \"[sf-n2b] SF_N1_MODS=%d (1=M1 2=M2 3=both)\\n\", mods);",
+  "env": [
+   "SF_N1_MODS"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN1_native/src/sfn1_register_b.c"
+  ],
+  "first_fix_dir": "fixN1_native",
+  "fix_dirs": [
+   "fixN1_native"
+  ],
+  "kind": "fix",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-n3": {
+  "description": "/* [sf-n3] Never cache a miss inside a resident bounded code span: the answer there depends on the slot's",
+  "env": [
+   "SPU_NEG_CACHE"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:23",
+  "files": [
+   "sfauto/fixN19_spuentry/src/spu_channels.c",
+   "sfauto/fixN1_native/src/spu_channels.c"
+  ],
+  "first_fix_dir": "fixN1_native",
+  "fix_dirs": [
+   "fixN19_spuentry",
+   "fixN1_native"
+  ],
+  "kind": "conversion",
+  "n_files": 2,
+  "status": "verified"
+ },
+ "sf-n3b": {
+  "description": "static int g_pf_stick = 0; static unsigned char g_pf_lx = 128, g_pf_ly = 128; static int g_pf_stick_end = 0;   /* [sf-n3b] clear the stick AFTER the last held poll applied it */",
+  "env": [
+   "PAD_FILE",
+   "PAD_STICK",
+   "PAD_SWEEP"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:24",
+  "files": [
+   "sfauto/fixN1_native/src/cellPad.c",
+   "sfauto/fixN21_sdl3pad/src/cellPad.c",
+   "sfauto/fixN24_kbm/src/cellPad.c",
+   "sfauto/fixN29_inputswitch/src/cellPad.c",
+   "sfauto/fixN30_osk/src/cellPad.c",
+   "sfauto/fixN34_bindings/src/cellPad.c",
+   "sfauto/fixN36_options/src/cellPad.bind.c",
+   "sfauto/fixN36_options/src/cellPad.c",
+   "sfauto/fixN39_input/src/cellPad.c",
+   "sfauto/fixN42_controls/src/cellPad.c"
+  ],
+  "first_fix_dir": "fixN1_native",
+  "fix_dirs": [
+   "fixN1_native",
+   "fixN21_sdl3pad",
+   "fixN24_kbm",
+   "fixN29_inputswitch",
+   "fixN30_osk",
+   "fixN34_bindings",
+   "fixN36_options",
+   "fixN39_input",
+   "fixN42_controls"
+  ],
+  "kind": "input",
+  "n_files": 10,
+  "status": "verified"
+ },
+ "sf-n4": {
+  "description": "void sfn4_main_spu_func_00007CA8(spu_context* ctx) {   /* [sf-n4] overlay window: dynamic call */",
+  "env": [
+   "SF_N4_OFF"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN17_spuseeds/lift_c/sfn4_main/spu_recomp.c",
+   "sfauto/fixN18_spuseeds/lift_d/sfn4_main/spu_recomp.c",
+   "sfauto/fixN19_spuentry/lift_e/sfn4_main/spu_recomp.c",
+   "sfauto/fixN4_spuimg/lift_b/sfn4_main/spu_recomp.c",
+   "sfauto/fixN4_spuimg/src/sfn4_register.c"
+  ],
+  "first_fix_dir": "fixN4_spuimg",
+  "fix_dirs": [
+   "fixN17_spuseeds",
+   "fixN18_spuseeds",
+   "fixN19_spuentry",
+   "fixN4_spuimg"
+  ],
+  "kind": "conversion",
+  "n_files": 5,
+  "status": "info"
+ },
+ "sf-nativeres": {
+  "description": "if (r && atof(r) > 1.0) fprintf(stderr, \"[sf-nativeres] render resolution needs Display mode = Fullscreen: SF_RENDER_SCALE=%s not used in a window%c\", r, 10);",
+  "env": [
+   "SF1806_HIDPI_BILINEAR",
+   "SF_AA",
+   "SF_HIDPI",
+   "SF_LIVE_RS_FILE",
+   "SF_RENDER_SCALE",
+   "SF_WIN_SIZE"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:14",
+  "files": [
+   "sfauto/fixN37_nativeres/src/rsx_d3d12_backend.c",
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN37_nativeres",
+  "fix_dirs": [
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "graphics",
+  "n_files": 6,
+  "status": "verified"
+ },
+ "sf-options": {
+  "description": "extern void sf_opt_toggle(void); extern double sf_opt_mouse_sens(void); extern int sf_opt_invert_y(void); extern int sf_opt_deadzone(void);   /* [sf-options] */",
+  "env": [
+   "D3D12_VSYNC",
+   "SF_INPUT_DEBUG",
+   "SF_KBM_LEGACY",
+   "SF_MOUSE_ACCEL",
+   "SF_MOUSE_SENS",
+   "SF_OSK_STUB",
+   "SF_PAD_DEADZONE",
+   "SF_PROMPTS",
+   "SF_TEXDUMP",
+   "SF_TEXREPLACE"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:16",
+  "files": [
+   "sfauto/fixN36_options/src/cellPad.c",
+   "sfauto/fixN36_options/src/rsx_d3d12_backend.c",
+   "sfauto/fixN37_nativeres/src/rsx_d3d12_backend.c",
+   "sfauto/fixN39_input/src/cellPad.c",
+   "sfauto/fixN42_controls/src/cellPad.c",
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN36_options",
+  "fix_dirs": [
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN39_input",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "input",
+  "n_files": 10,
+  "status": "info"
+ },
+ "sf-osk": {
+  "description": "if (sf_osk_active()) {   /* [sf-osk] free cursor (click the keys), neutral pad; typing goes to the panel */",
+  "env": [
+   "SF_KBM_LEGACY",
+   "SF_OSK_STUB"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN30_osk/src/cellPad.c",
+   "sfauto/fixN30_osk/src/osk_native.c",
+   "sfauto/fixN30_osk/src/osk_native.h",
+   "sfauto/fixN30_osk/src/rsx_d3d12_backend.c",
+   "sfauto/fixN34_bindings/src/cellPad.c",
+   "sfauto/fixN36_options/src/cellPad.bind.c",
+   "sfauto/fixN36_options/src/cellPad.c",
+   "sfauto/fixN36_options/src/rsx_d3d12_backend.c",
+   "sfauto/fixN37_nativeres/src/rsx_d3d12_backend.c",
+   "sfauto/fixN39_input/src/cellPad.c",
+   "sfauto/fixN42_controls/src/cellPad.c",
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixN30_osk",
+  "fix_dirs": [
+   "fixN30_osk",
+   "fixN34_bindings",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN39_input",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "input",
+  "n_files": 16,
+  "status": "info"
+ },
+ "sf-pace1801": {
+  "description": "/* [sf-pace1801] FPS_CAP: hold this present to the even grid if it came early. */",
+  "env": [
+   "FPS_CAP",
+   "FPS_TITLE_OLD",
+   "PACE_LOG_OFF",
+   "PERF",
+   "SF_TITLE_CLEAN"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c",
+   "sfauto/fix1814_audiotiming/diffsrc/scoped.c"
+  ],
+  "first_fix_dir": "fix1804_sys",
+  "fix_dirs": [
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "performance",
+  "n_files": 43,
+  "status": "info"
+ },
+ "sf-padmap": {
+  "description": "enum { OPT_LIVE = 0, OPT_RESTART = 1, OPT_NOTYET = 2, OPT_KEYBIND = 3, OPT_ACTION = 4 };   /* [sf-dhx] ACTION = a command row (Exit Game) */   /* [sf-padmap] KEYBIND = keyboard capture row */",
+  "env": [
+   "SF_PAD_LAYOUT",
+   "SF_PROMPTS",
+   "SF_TEXDUMP",
+   "SF_TEXREPLACE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN51_display_hdr_exit",
+  "fix_dirs": [
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "fix",
+  "n_files": 3,
+  "status": "info"
+ },
+ "sf-pcmips": {
+  "description": "fprintf(stderr, \"[sf-pcmips] %u enhanced textures with mip chains (%.1f MB, %.0f ms CPU total); latest %ux%u %s, %u levels%c\",",
+  "env": [
+   "SF_ANISO",
+   "SF_MIPS",
+   "SF_PCMIPS",
+   "TEX_BUDGET"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN45_pcmips",
+  "fix_dirs": [
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "graphics",
+  "n_files": 4,
+  "status": "info"
+ },
+ "sf-poly1800": {
+  "description": "/* [sf-poly1800] Guest polygon offset -> PSO depth bias. Distinct (factor, units) pairs go in a",
+  "env": [
+   "DEPTH_OFF",
+   "POLY_OFFSET_OFF",
+   "POLY_UNITS_SCALE",
+   "SF_METHLOG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1800_shadow/src/rsx_commands.c",
+   "sfauto/fix1800_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "sfauto/fix1803_scissor/src/rsx_commands.c",
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_commands.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_commands.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_commands.c"
+  ],
+  "first_fix_dir": "fix1800_shadow",
+  "fix_dirs": [
+   "fix1800_shadow",
+   "fix1801_gamma",
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1809_attr1",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 52,
+  "status": "info"
+ },
+ "sf-port": {
+  "description": "/* [sf-port] report what sys_memory.c tracks (213 MB total, available =",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "ps3recomp/runtime/ppu/ppu_loader.cpp",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/ppu_loader.cpp",
+   "sfauto/fix1807trace/src/ppu_loader.cpp",
+   "sfauto/fix1808_voice/src/ppu_loader.cpp",
+   "sfauto/fixN12_mtcprobe/src/ppu_loader.cpp",
+   "sfauto/fixN7_mtc/src/ppu_loader.cpp",
+   "sfauto/fixN7_mtc/src/ppu_loader_from_port_UNUSED.cpp"
+  ],
+  "first_fix_dir": "fix1807trace",
+  "fix_dirs": [
+   "fix1807trace",
+   "fix1808_voice",
+   "fixN12_mtcprobe",
+   "fixN7_mtc",
+   "ps3recomp (shared)"
+  ],
+  "kind": "conversion",
+  "n_files": 7,
+  "status": "info"
+ },
+ "sf-psolib": {
+  "description": "if (sz) fprintf(stderr, \"[sf-psolib] stored library rejected (hr 0x%08lX: other driver/GPU or damaged): starting empty%c\", (unsigned long)hr, 10);",
+  "env": [
+   "DEPTH_OFF",
+   "DRAW_LIST",
+   "SF_PSOCACHE_OFF"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixG7_psolib/src/rsx_d3d12_backend.c",
+   "sfauto/fixG7_psolib/src/sf_pso_library.c",
+   "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8_cpu/src/sf_pso_library.c",
+   "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+   "sfauto/fixN16_maxdraws/build/stage1.c",
+   "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+   "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+   "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+   "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixG7_psolib",
+  "fix_dirs": [
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "performance",
+  "n_files": 28,
+  "status": "info"
+ },
+ "sf-quality": {
+  "description": "if (strcmp(r->key, \"preset\") && (!strcmp(r->key, \"render_scale\") || !strcmp(r->key, \"aniso\") || !strcmp(r->key, \"aa\"))) s_opt_cur[opt_find(\"preset\")] = 4;   /* [sf-quality] custom */",
+  "env": [
+   "SF_AA",
+   "SF_ANISO",
+   "SF_HIDPI"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN45_pcmips",
+  "fix_dirs": [
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "graphics",
+  "n_files": 4,
+  "status": "info"
+ },
+ "sf-r3": {
+  "description": "fprintf(stderr, \"[sf-r3] image=%d path=%s args_ea=0x%08X r3=%08X %08X %08X %08X LS2780=%08X %08X %08X %08X\\n\",",
+  "env": [
+   "SF_R3LOG",
+   "SPURS_TASKSET_TRACE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "ps3recomp/runtime/spu/spu_lifted_job.h"
+  ],
+  "first_fix_dir": "ps3recomp (shared)",
+  "fix_dirs": [
+   "ps3recomp (shared)"
+  ],
+  "kind": "conversion",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-ring1802": {
+  "description": "printf(\"[sf-ring1802] flush batches %s\\n\", s_ring_old ? \"wait for the GPU (FLUSH_WAIT_OLD=1)\" : \"do not wait (fenced segments)\");",
+  "env": [
+   "FLUSH_WAIT_OLD",
+   "PACE_LOG_OFF",
+   "SF_GPUTIME_QUIET"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c",
+   "sfauto/fix1814_audiotiming/diffsrc/scoped.c"
+  ],
+  "first_fix_dir": "fix1804_sys",
+  "fix_dirs": [
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 43,
+  "status": "info"
+ },
+ "sf-rscale": {
+  "description": "fprintf(stderr, \"[sf-rscale] render scale x%u: guest %ux%u rendered natively at %ux%u (SF_RENDER_SCALE)\\n\", s_rs, gw / s_rs, gh / s_rs, gw, gh); }",
+  "env": [
+   "SCREEN_AS_TEX",
+   "SF_AA",
+   "SF_HIDPI",
+   "SF_RENDER_SCALE"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:36",
+  "files": [
+   "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+   "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+   "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+   "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+   "sfauto/fixN30_osk/src/rsx_d3d12_backend.c",
+   "sfauto/fixN36_options/src/rsx_d3d12_backend.c",
+   "sfauto/fixN37_nativeres/src/rsx_d3d12_backend.c",
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN22_rscale",
+  "fix_dirs": [
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "graphics",
+  "n_files": 12,
+  "status": "verified"
+ },
+ "sf-sc1812": {
+  "description": "if (s_sc_hit <= 40 || (s_sc_hit % 200) == 0) fprintf(stderr, \"[sf-sc1812] hit %s %s %.2f ms (hits=%llu misses=%llu)%c\", nm, tg, d, s_sc_hit, s_sc_miss, 10);",
+  "env": [
+   "SF_SHADERCACHE_DIR",
+   "SF_SHADERCACHE_OFF",
+   "SF_SHADERWARM_OFF"
+  ],
+  "evidence_line": "sfauto/tools/SAUD_TOOLS.md:12",
+  "files": [
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/control/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fixG5_vslin/src/rsx_d3d12_backend.c",
+   "sfauto/fixG6_stripix/src/rsx_d3d12_backend.c",
+   "sfauto/fixG7_psolib/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+   "sfauto/fixN16_maxdraws/build/stage1.c"
+  ],
+  "first_fix_dir": "fix1814_audiotiming",
+  "fix_dirs": [
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "performance",
+  "n_files": 32,
+  "status": "info"
+ },
+ "sf-scissor1803": {
+  "description": "fprintf(stderr, \"[sf-scissor1803] target %gx%g vp-rect (%ld,%ld)-(%ld,%ld) guest scissor x=%u y=%u w=%u h=%u -> (%ld,%ld)-(%ld,%ld)%c\",",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c"
+  ],
+  "first_fix_dir": "fix1803_scissor",
+  "fix_dirs": [
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 44,
+  "status": "info"
+ },
+ "sf-sdl3": {
+  "description": "#define P3(f, n) *(void**)&f = (void*)GetProcAddress(m, n); if (!f) { printf(\"[cellPad] [sf-sdl3] SDL3.dll lacks %s: XInput pads only%c\", n, 10); return 0; }",
+  "env": [
+   "PAD_NO_XINPUT",
+   "SF_SDL3_OFF"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:37",
+  "files": [
+   "sfauto/fixN21_sdl3pad/src/cellPad.c",
+   "sfauto/fixN24_kbm/src/cellPad.c",
+   "sfauto/fixN29_inputswitch/src/cellPad.c",
+   "sfauto/fixN30_osk/src/cellPad.c",
+   "sfauto/fixN34_bindings/src/cellPad.c",
+   "sfauto/fixN36_options/src/cellPad.bind.c",
+   "sfauto/fixN36_options/src/cellPad.c",
+   "sfauto/fixN39_input/src/cellPad.c",
+   "sfauto/fixN42_controls/src/cellPad.c"
+  ],
+  "first_fix_dir": "fixN21_sdl3pad",
+  "fix_dirs": [
+   "fixN21_sdl3pad",
+   "fixN24_kbm",
+   "fixN29_inputswitch",
+   "fixN30_osk",
+   "fixN34_bindings",
+   "fixN36_options",
+   "fixN39_input",
+   "fixN42_controls"
+  ],
+  "kind": "input",
+  "n_files": 9,
+  "status": "verified"
+ },
+ "sf-settings": {
+  "description": "{ \"refresh\", \"Refresh rate (Fullscreen)\", OPT_LIVE, \"SF_REFRESH\", 1, { \"Desktop setting\" }, { \"0\" }, 0 },   /* [sf-settings] filled from the monitor at start */",
+  "env": [
+   "SF_AA",
+   "SF_HIDPI",
+   "SF_RENDER_SCALE",
+   "SF_TEXREPLACE",
+   "SF_WIN_SIZE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN51_display_hdr_exit",
+  "fix_dirs": [
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "fix",
+  "n_files": 3,
+  "status": "info"
+ },
+ "sf-shlog1801": {
+  "description": "/* [sf-shlog1801] SF_SHLOG=<max lines> (1 = 20000): one line per executed batch about the depth-only",
+  "env": [
+   "SF_SHLOG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c"
+  ],
+  "first_fix_dir": "fix1801_gamma",
+  "fix_dirs": [
+   "fix1801_gamma",
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 45,
+  "status": "info"
+ },
+ "sf-shot": {
+  "description": "fprintf(stderr, \"[sf-shot] %s: internal %ux%u (render scale x%g, aniso %dx) GPU '%s' local VRAM in use %.0f MB%c\",",
+  "env": [
+   "SF_ANISO"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN42_controls",
+  "fix_dirs": [
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "graphics",
+  "n_files": 5,
+  "status": "info"
+ },
+ "sf-smclog": {
+  "description": "{ /* [sf-smclog] once per distinct (image, entry); entry = pc - 4*steps (the microstep runs straight lines only) */",
+  "env": [],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:38",
+  "files": [
+   "sfauto/fixN19_spuentry/src/spu_channels.c"
+  ],
+  "first_fix_dir": "fixN19_spuentry",
+  "fix_dirs": [
+   "fixN19_spuentry"
+  ],
+  "kind": "conversion",
+  "n_files": 1,
+  "status": "candidate"
+ },
+ "sf-spu": {
+  "description": "if (_v == image_id) { fprintf(stderr, \"[sf-spu] SPU_FORCE_INTERP_IMG: image %d -> interpreter\\n\", image_id); fn = NULL; break; }",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "ps3recomp/runtime/spu/spu_workload.c",
+   "sfauto/fix1795/src/spu_workload.c",
+   "sfauto/fix1797/src/spu_workload.c",
+   "sfauto/fixN11_vbdiag/src/spu_workload.c",
+   "sfauto/fixN13_flipcatch/src/spu_workload.c"
+  ],
+  "first_fix_dir": "ps3recomp (shared)",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch",
+   "ps3recomp (shared)"
+  ],
+  "kind": "conversion",
+  "n_files": 5,
+  "status": "info"
+ },
+ "sf-spuneg": {
+  "description": "/* [sf-spuneg] negative entry: the full resolver returned NULL for exactly these keys (code that is not lifted",
+  "env": [
+   "SPU_NEG_CACHE"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:148",
+  "files": [
+   "sfauto/fixG9_spuneg/src/spu_channels.c",
+   "sfauto/fixN19_spuentry/src/spu_channels.c",
+   "sfauto/fixN1_native/backup_orig/spu_channels_g9.c",
+   "sfauto/fixN1_native/src/spu_channels.c"
+  ],
+  "first_fix_dir": "fixG9_spuneg",
+  "fix_dirs": [
+   "fixG9_spuneg",
+   "fixN19_spuentry",
+   "fixN1_native"
+  ],
+  "kind": "conversion",
+  "n_files": 4,
+  "status": "verified"
+ },
+ "sf-spursfix": {
+  "description": "{ extern void spu_taskset_recreate(uint32_t);   /* [sf-spursfix] old tasks out before the rewrite */",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1795/src/cellSpurs.c",
+   "sfauto/fix1795/src/spu_channels.c",
+   "sfauto/fix1795/src/spu_workload.c",
+   "sfauto/fix1797/src/cellSpurs.c",
+   "sfauto/fix1797/src/spu_channels.c",
+   "sfauto/fix1797/src/spu_workload.c",
+   "sfauto/fixG9_spuneg/control/spu_channels.c",
+   "sfauto/fixG9_spuneg/src/spu_channels.c",
+   "sfauto/fixN11_vbdiag/src/cellSpurs.c",
+   "sfauto/fixN11_vbdiag/src/spu_channels.c",
+   "sfauto/fixN11_vbdiag/src/spu_workload.c",
+   "sfauto/fixN13_flipcatch/src/cellSpurs.c"
+  ],
+  "first_fix_dir": "fix1795",
+  "fix_dirs": [
+   "fix1795",
+   "fix1797",
+   "fixG9_spuneg",
+   "fixN11_vbdiag",
+   "fixN13_flipcatch",
+   "fixN19_spuentry",
+   "fixN1_native"
+  ],
+  "kind": "conversion",
+  "n_files": 17,
+  "status": "info"
+ },
+ "sf-srgb1798": {
+  "description": "/* [sf-srgb1798] SHADER_PACKER sRGB output: encode RGB linear->sRGB as the ROP does. */",
+  "env": [
+   "FP_DUMP",
+   "FP_LIST",
+   "RSX_FP_CTRL_AUTO",
+   "SF_FPBUF_OFF",
+   "SF_METHLOG",
+   "SRGB_PACK_OFF"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1799_combo/src/rsx_commands.c",
+   "sfauto/fix1799_combo/src/rsx_d3d12_backend.c",
+   "sfauto/fix1800_shadow/src/rsx_commands.c",
+   "sfauto/fix1800_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fix1801_gamma/src/rsx_d3d12_backend.c",
+   "sfauto/fix1803_scissor/src/rsx_commands.c",
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_commands.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_commands.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fix1799_combo",
+  "fix_dirs": [
+   "fix1799_combo",
+   "fix1800_shadow",
+   "fix1801_gamma",
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1809_attr1",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 54,
+  "status": "info"
+ },
+ "sf-srvdedup": {
+  "description": "/* [sf-srvdedup] descriptor-table reuse for identical per-draw SRV sets (see fixN8_srv/patch_srvdedup.py). */",
+  "env": [
+   "RTT_VIEWRT",
+   "SF_SRVDEDUP_OFF",
+   "TEX_BINDDBG"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:26",
+  "files": [
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+   "sfauto/fixN16_maxdraws/build/stage1.c",
+   "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+   "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+   "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+   "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+   "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+   "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+   "sfauto/fixN30_osk/src/rsx_d3d12_backend.c",
+   "sfauto/fixN36_options/src/rsx_d3d12_backend.c",
+   "sfauto/fixN37_nativeres/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixN8_srv",
+  "fix_dirs": [
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "performance",
+  "n_files": 20,
+  "status": "verified"
+ },
+ "sf-stripix": {
+  "description": "fprintf(stderr, \"[sf-stripix] draws %llu, indices %llu, converted vertices %llu (the expansion converts one per index), fallbacks %llu%c\",",
+  "env": [
+   "SF_STRIPIX_OFF"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:89",
+  "files": [
+   "sfauto/fixG6_stripix/src/rsx_d3d12_backend.c",
+   "sfauto/fixG7_psolib/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+   "sfauto/fixN16_maxdraws/build/stage1.c",
+   "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+   "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+   "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+   "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+   "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixG6_stripix",
+  "fix_dirs": [
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "performance",
+  "n_files": 27,
+  "status": "verified"
+ },
+ "sf-stubhit": {
+  "description": "SF1807_P(\"[sf-stubhit] nid=0x%08X name=%s kind=%s n=%llu tid=%u lr=0x%08X r3=%08X r4=%08X r5=%08X r6=%08X ret=0x%08X%s\\n\",",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1807trace/src/ppu_hle.cpp"
+  ],
+  "first_fix_dir": "fix1807trace",
+  "fix_dirs": [
+   "fix1807trace"
+  ],
+  "kind": "fix",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-sw1813": {
+  "description": "fprintf(stderr, \"[sf-sw1813] warm-up thread done: %d cache files, %llu bytes in memory, %.1f ms (background)%c\", nf, bytes, (c1.QuadPart - c0.QuadPart) * 1000.0 / f.QuadPart, 10);",
+  "env": [
+   "SF_SHADERCACHE_DIR",
+   "SF_SHADERCACHE_OFF",
+   "SF_SHADERWARM_OFF"
+  ],
+  "evidence_line": "sfauto/tools/SAUD_TOOLS.md:12",
+  "files": [
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/control/src/rsx_d3d12_backend.c",
+   "sfauto/fixG4_shadow/src/rsx_d3d12_backend.c",
+   "sfauto/fixG5_vslin/src/rsx_d3d12_backend.c",
+   "sfauto/fixG6_stripix/src/rsx_d3d12_backend.c",
+   "sfauto/fixG7_psolib/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+   "sfauto/fixN16_maxdraws/build/stage1.c"
+  ],
+  "first_fix_dir": "fix1814_audiotiming",
+  "fix_dirs": [
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "performance",
+  "n_files": 32,
+  "status": "info"
+ },
+ "sf-texcc1803": {
+  "description": "sf1803_fp_patch(hlsl, sizeof(hlsl), s_sf1803_fpk);   /* [sf-texcc1803][sf-winorigin1803] */",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c"
+  ],
+  "first_fix_dir": "fix1803_scissor",
+  "fix_dirs": [
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 44,
+  "status": "info"
+ },
+ "sf-texrep": {
+  "description": "u32 rep_epoch;      /* [sf-texrep] replacement epoch this slot was uploaded with; 0 = not replaced */",
+  "env": [
+   "CUBEDBG",
+   "SF_MIPS",
+   "SF_PCMIPS",
+   "SF_PROMPTS",
+   "SF_TEXDUMP",
+   "SF_TEXREPLACE",
+   "TEX_BUDGET"
+  ],
+  "evidence_line": "sfauto/tools/SAUD_TOOLS.md:34",
+  "files": [
+   "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+   "sfauto/fixN29_inputswitch/src/cellPad.c",
+   "sfauto/fixN30_osk/src/cellPad.c",
+   "sfauto/fixN30_osk/src/rsx_d3d12_backend.c",
+   "sfauto/fixN34_bindings/src/cellPad.c",
+   "sfauto/fixN36_options/src/cellPad.bind.c",
+   "sfauto/fixN36_options/src/cellPad.c",
+   "sfauto/fixN36_options/src/rsx_d3d12_backend.c",
+   "sfauto/fixN37_nativeres/src/rsx_d3d12_backend.c",
+   "sfauto/fixN39_input/src/cellPad.c",
+   "sfauto/fixN42_controls/src/cellPad.c",
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixN28_texrep",
+  "fix_dirs": [
+   "fixN28_texrep",
+   "fixN29_inputswitch",
+   "fixN30_osk",
+   "fixN34_bindings",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN39_input",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "input",
+  "n_files": 16,
+  "status": "info"
+ },
+ "sf-threadwatch": {
+  "description": "fprintf(stderr, \"[sf-threadwatch] armed for \\\"%s\\\"%s%c\", names, gtd ? \"\" : \" (no GetThreadDescription: disabled)\", 10);",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1805/src/cellAudio.c",
+   "sfauto/fix1806/src/cellAudio.c",
+   "sfauto/fix1814_audiotiming/backup_orig/cellAudio.c",
+   "sfauto/fix1814_audiotiming/src/cellAudio.c",
+   "sfauto/fixAudioFollow/src/cellAudio.c"
+  ],
+  "first_fix_dir": "fix1805",
+  "fix_dirs": [
+   "fix1805",
+   "fix1806",
+   "fix1814_audiotiming",
+   "fixAudioFollow"
+  ],
+  "kind": "audio",
+  "n_files": 5,
+  "status": "info"
+ },
+ "sf-timer1805": {
+  "description": "fprintf(stderr, \"[sf-timer1805] NtSetTimerResolution failed (0x%lX), timeBeginPeriod(1) %s%c\", (unsigned long)st, tbp ? \"set\" : \"unavailable\", 10);",
+  "env": [
+   "PS3_NO_AUDIO",
+   "SF_TIMERRES_OFF"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1805/src/cellAudio.c",
+   "sfauto/fix1806/src/cellAudio.c",
+   "sfauto/fix1814_audiotiming/backup_orig/cellAudio.c",
+   "sfauto/fix1814_audiotiming/src/cellAudio.c",
+   "sfauto/fixAudioFollow/src/cellAudio.c"
+  ],
+  "first_fix_dir": "fix1805",
+  "fix_dirs": [
+   "fix1805",
+   "fix1806",
+   "fix1814_audiotiming",
+   "fixAudioFollow"
+  ],
+  "kind": "audio",
+  "n_files": 5,
+  "status": "info"
+ },
+ "sf-title": {
+  "description": "{ static int clean = -1; if (clean < 0) { const char* e = getenv(\"SF_TITLE_CLEAN\"); clean = (e && *e == '1') ? 1 : 0; }   /* [sf-title] */",
+  "env": [
+   "SF_TITLE_CLEAN"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixN42_controls/src/rsx_d3d12_backend.c",
+   "sfauto/fixN45_pcmips/src/rsx_d3d12_backend.c",
+   "sfauto/fixN51_display_hdr_exit/test/backend.rc17.c",
+   "sfauto/fixN52_live_rscale/test/backend.rc18.c",
+   "sfauto/fixN53_menu_redesign/test/backend.rc18_menu.c"
+  ],
+  "first_fix_dir": "fixN42_controls",
+  "fix_dirs": [
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign"
+  ],
+  "kind": "graphics",
+  "n_files": 5,
+  "status": "info"
+ },
+ "sf-vbdiag": {
+  "description": "fprintf(stderr, \"[sf-vbdiag] ticks=%ld deliveries=%ld coalesced=%ld busy=%ld lat_mean=%.2fms lat_max=%.2fms vblank_handler_max=%.2fms flip_handler_max=%.2fms%c\",",
+  "env": [
+   "GCM_PUMP_DBG",
+   "SF_VBDIAG"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:41",
+  "files": [
+   "sfauto/fixN11_vbdiag/src/cellGcmSys.c"
+  ],
+  "first_fix_dir": "fixN11_vbdiag",
+  "fix_dirs": [
+   "fixN11_vbdiag"
+  ],
+  "kind": "graphics",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-vfetch": {
+  "description": "if (vfast) vf_read(ix, &vb[(u64)(s_ix_vbase + n) * 16]); else read_vp_vertex(state, ix, &vb[(u64)(s_ix_vbase + n) * 16]);   /* [sf-vfetch] */",
+  "env": [
+   "SF_VFETCH_OFF",
+   "VTX_POS",
+   "VTX_STATS"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:129",
+  "files": [
+   "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8_cpu/test/vfetch_equiv.c",
+   "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+   "sfauto/fixN16_maxdraws/build/stage1.c",
+   "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+   "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+   "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+   "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+   "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+   "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixG8_cpu",
+  "fix_dirs": [
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 26,
+  "status": "verified"
+ },
+ "sf-vmask": {
+  "description": "static int s_vmask_on = -1, s_vm_cur, s_vm_lo, s_vm_hi;   /* [sf-vmask] s_vm_cur: this draw's vertices are masked; lo..hi = slots written */",
+  "env": [
+   "SF_VFETCH_OFF",
+   "SF_VMASK_OFF",
+   "SF_WCFIX_OFF",
+   "VTX_POS",
+   "VTX_STATS"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:29",
+  "files": [
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixN10_vmask",
+  "fix_dirs": [
+   "fixN10_vmask"
+  ],
+  "kind": "graphics",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-vpxform1803": {
+  "description": "fprintf(stderr, \"[sf-vpxform1803] rect %u,%u %ux%u scale (%g,%g) offset (%g,%g) -> ndc x*%g%+g y*%g%+g%c\",",
+  "env": [
+   "DBG_ZOOM"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c"
+  ],
+  "first_fix_dir": "fix1803_scissor",
+  "fix_dirs": [
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 44,
+  "status": "info"
+ },
+ "sf-vslin": {
+  "description": "if (n_ok <= 8 || (n_ok % 50) == 0) fprintf(stderr, \"[sf-vslin] rewrote VS (%d blocks run of %d): rewritten %d, kept %d%c\", steps, nb, n_ok, n_no, 10);",
+  "env": [
+   "SF_VSLIN_OFF",
+   "VP_BRANCH_BITS_OFF"
+  ],
+  "evidence_line": "sfauto/tools/out/STABILIZATION_20261128.md:70",
+  "files": [
+   "sfauto/fixG5_vslin/src/rsx_d3d12_backend.c",
+   "sfauto/fixG5_vslin/test/vslin_test.c",
+   "sfauto/fixG6_stripix/src/rsx_d3d12_backend.c",
+   "sfauto/fixG7_psolib/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8_cpu/src/rsx_d3d12_backend.c",
+   "sfauto/fixG8b_esc/src/rsx_d3d12_backend.c",
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+   "sfauto/fixN16_maxdraws/build/stage1.c",
+   "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+   "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+   "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixG5_vslin",
+  "fix_dirs": [
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "performance",
+  "n_files": 29,
+  "status": "info"
+ },
+ "sf-vtxinv1803": {
+  "description": "{ static unsigned seen = 0;   /* [sf-vtxinv1803] INVALIDATE_VERTEX_(CACHE_)FILE: drop cached vertices */",
+  "env": [
+   "VTX_NOCACHE"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c"
+  ],
+  "first_fix_dir": "fix1803_scissor",
+  "fix_dirs": [
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 44,
+  "status": "info"
+ },
+ "sf-vzero": {
+  "description": "static int sfz_on(void) { static int v = -1; if (v < 0) { const char* e = getenv(\"SF_VOICE_ZLOG\"); v = e ? atoi(e) : 0; if (v) fprintf(stderr, \"[sf-vzero] armed SF_VOICE_ZLOG=%d\\n\", v); } return v; }",
+  "env": [
+   "SF_ATRAC_LOG",
+   "SF_VOICE_ZLOG"
+  ],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1808_voice/src/cellAtrac.c",
+   "sfauto/fix1814_audiotiming/backup_orig/cellAtrac.c",
+   "sfauto/fix1814_audiotiming/src/cellAtrac.c",
+   "sfauto/fixG1_voicedefault/src/cellAtrac.c"
+  ],
+  "first_fix_dir": "fix1808_voice",
+  "fix_dirs": [
+   "fix1808_voice",
+   "fix1814_audiotiming",
+   "fixG1_voicedefault"
+  ],
+  "kind": "audio",
+  "n_files": 4,
+  "status": "info"
+ },
+ "sf-watch": {
+  "description": "/* [sf-watch] SAUD Developer Mode tracer: which game function reads/writes which byte of a guest range.",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fixT1_watch/src/sf_watch.cpp"
+  ],
+  "first_fix_dir": "fixT1_watch",
+  "fix_dirs": [
+   "fixT1_watch"
+  ],
+  "kind": "fix",
+  "n_files": 1,
+  "status": "info"
+ },
+ "sf-wcfix": {
+  "description": "/* [sf-wcfix] vb is upload-heap (write-combined) memory: build the 256-byte vertex in cached stack memory, then one",
+  "env": [
+   "IDXDBG",
+   "SF_WCFIX_OFF",
+   "VBFULL"
+  ],
+  "evidence_line": "sfauto/ENGINEERING_JOURNAL.md:25",
+  "files": [
+   "sfauto/fixN10_vmask/src/rsx_d3d12_backend.c",
+   "sfauto/fixN15_gputime/src/rsx_d3d12_backend.c",
+   "sfauto/fixN16_maxdraws/build/stage1.c",
+   "sfauto/fixN16_maxdraws/src/rsx_d3d12_backend.c",
+   "sfauto/fixN20_d3ddbg/src/rsx_d3d12_backend.c",
+   "sfauto/fixN22_rscale/src/rsx_d3d12_backend.c",
+   "sfauto/fixN23_fpbuf/src/rsx_d3d12_backend.c",
+   "sfauto/fixN26_aniso/src/rsx_d3d12_backend.c",
+   "sfauto/fixN28_texrep/src/rsx_d3d12_backend.c",
+   "sfauto/fixN30_osk/src/rsx_d3d12_backend.c",
+   "sfauto/fixN36_options/src/rsx_d3d12_backend.c",
+   "sfauto/fixN37_nativeres/src/rsx_d3d12_backend.c"
+  ],
+  "first_fix_dir": "fixN5_draw",
+  "fix_dirs": [
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "performance",
+  "n_files": 22,
+  "status": "verified"
+ },
+ "sf-winorigin1803": {
+  "description": "fprintf(stderr, \"[sf-winorigin1803] WPOS bottom-origin h=%u%s%c\", h, cb, 10); }",
+  "env": [],
+  "evidence_line": null,
+  "files": [
+   "sfauto/fix1803_scissor/src/rsx_d3d12_backend.c",
+   "sfauto/fix1804_sys/src/rsx_d3d12_backend.c",
+   "sfauto/fix1805/src/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806_20261128-121946/rsx_d3d12_backend.c",
+   "sfauto/fix1806/backup_pre1806b_20261128-124546/rsx_d3d12_backend.c",
+   "sfauto/fix1806/src/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/backup_orig_20261128-130246/rsx_d3d12_backend.c",
+   "sfauto/fix1807trace/src/rsx_d3d12_backend.c",
+   "sfauto/fix1810_scoped/src/rsx_d3d12_backend.c",
+   "sfauto/fix1811_combined/src_frozen/rsx_d3d12_backend.c",
+   "sfauto/fix1814_audiotiming/backup_orig/rsx_d3d12_backend_1813.c",
+   "sfauto/fix1814_audiotiming/diffsrc/orig_1806.c"
+  ],
+  "first_fix_dir": "fix1803_scissor",
+  "fix_dirs": [
+   "fix1803_scissor",
+   "fix1804_sys",
+   "fix1805",
+   "fix1806",
+   "fix1807trace",
+   "fix1810_scoped",
+   "fix1811_combined",
+   "fix1814_audiotiming",
+   "fixG4_shadow",
+   "fixG5_vslin",
+   "fixG6_stripix",
+   "fixG7_psolib",
+   "fixG8_cpu",
+   "fixG8b_esc",
+   "fixN10_vmask",
+   "fixN15_gputime",
+   "fixN16_maxdraws",
+   "fixN20_d3ddbg",
+   "fixN22_rscale",
+   "fixN23_fpbuf",
+   "fixN26_aniso",
+   "fixN28_texrep",
+   "fixN30_osk",
+   "fixN36_options",
+   "fixN37_nativeres",
+   "fixN42_controls",
+   "fixN45_pcmips",
+   "fixN51_display_hdr_exit",
+   "fixN52_live_rscale",
+   "fixN53_menu_redesign",
+   "fixN5_draw",
+   "fixN6_mtdraw",
+   "fixN8_srv",
+   "fixN9_cb",
+   "fixN9b_cb"
+  ],
+  "kind": "graphics",
+  "n_files": 44,
+  "status": "info"
+ }
+}

@@ -1,0 +1,393 @@
+--- a/ppu_hle.cpp
++++ b/ppu_hle.cpp
+@@ -359,7 +359,390 @@
+     for (int j = 0; j < ht_used; j++) ht_n[j] = 0;
+ }
+ extern "C" uint32_t ppu_prof_resolve_host(void* ra);
++extern "C" void ps3_hle_call_impl(uint32_t nid, ppu_context* ctx);
++/* ===================== [sf-1807trace] diagnostics (env-gated, default OFF) =====================
++ * SF_FSTRACE=1 : log every cellFs* HLE call and lv2 sys_fs syscall (801..840): guest path, translated
++ *                host path, return code, fd, bytes read, caller LR + nearest lifted caller function.
++ *                Also fstrace_paths.tsv (distinct paths) in the working directory.
++ * SF_STUBHIT=1 : count EVERY HLE import call per NID (name, kind, count, first caller LR, first 4 calls'
++ *                r3-r6 + return value, distinct return values) -> stubhit_table.tsv; hot NIDs are sampled
++ *                (log lines at n=1..4, then 100,1000,10000,... and every 1,000,000th).
++ * Logging only. With both env vars unset the wrapper is one predictable branch and behaviour is unchanged.
++ * Own code, no RPCS3 code. */
++#include <atomic>
++#include <string.h>
++#include <chrono>
++extern "C" void ppu_guest_caller(char* out, size_t n);
++extern "C" void sf1807_fs_translate(const char* g, char* out, size_t cap);
++extern "C" void sf1807_guest_str(char* dst, uint32_t gaddr, size_t cap);
++extern "C" uint32_t sf1807_be32(uint32_t a);
++extern "C" uint64_t sf1807_be64(uint32_t a);
++
++static int sf1807_flags_v = -1;   /* bit0 FSTRACE, bit1 STUBHIT */
++static inline int sf1807_flags()
++{
++    int f = sf1807_flags_v;
++    if (f < 0) {
++        f = 0;
++        const char* e = getenv("SF_FSTRACE"); if (e && *e && *e != '0') f |= 1;
++        e = getenv("SF_STUBHIT");             if (e && *e && *e != '0') f |= 2;
++        sf1807_flags_v = f;
++    }
++    return f;
++}
++
++static std::atomic_flag sf1807_lock;
++struct sf1807_guard { sf1807_guard(){ while (sf1807_lock.test_and_set(std::memory_order_acquire)) { } }
++                      ~sf1807_guard(){ sf1807_lock.clear(std::memory_order_release); } };
++
++static double sf1807_now()
++{
++    static const auto t0 = std::chrono::steady_clock::now();
++    return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
++}
++
++/* ---- per-NID table (stub hits + "is this an fs call") ---- */
++enum { SF1807_NIDS = 4096 };
++struct sf1807_nid_t {
++    uint32_t nid; int used; int isfs; int kind;       /* kind: 0 handler, 1 fast, 2 prx-lle, 3 UNRESOLVED */
++    char name[56];
++    unsigned long long count;
++    uint32_t first_lr, first_tid; double first_t;
++    char first_caller[72];
++    uint32_t args[4][4]; uint32_t rets[4]; int n_args, n_rets;
++    uint32_t dret[6]; unsigned long long dret_n[6]; int n_dret;
++};
++static sf1807_nid_t sf1807_nids[SF1807_NIDS];
++static std::atomic<unsigned long long> sf1807_calls{0};
++
++static int sf1807_kind_name(uint32_t nid, char* name, size_t cap);   /* defined after ps3_hle tables, below */
++
++static sf1807_nid_t* sf1807_find(uint32_t nid, int create)
++{
++    uint32_t h = (nid * 2654435761u) >> 20;      /* 12 bits */
++    for (uint32_t i = 0; i < SF1807_NIDS; i++) {
++        sf1807_nid_t* e = &sf1807_nids[(h + i) & (SF1807_NIDS - 1)];
++        if (!e->used) {
++            if (!create) return nullptr;
++            e->used = 1; e->nid = nid;
++            e->kind = sf1807_kind_name(nid, e->name, sizeof e->name);
++            e->isfs = (strncmp(e->name, "cellFs", 6) == 0);
++            return e;
++        }
++        if (e->nid == nid) return e;
++    }
++    return nullptr;
++}
++
++/* ---- distinct file paths ---- */
++enum { SF1807_PATHS = 8192 };
++struct sf1807_path_t {
++    int used; char g[200]; char h[200];
++    unsigned open_ok, open_fail, stat_ok, stat_fail, dir_ok, dir_fail;
++    unsigned long long bytes; unsigned reads;
++    uint32_t first_lr; char first_caller[72];
++};
++static sf1807_path_t sf1807_paths[SF1807_PATHS];
++static sf1807_path_t* sf1807_path(const char* g, int create)
++{
++    uint32_t hh = 2166136261u;
++    for (const char* p = g; *p; p++) hh = (hh ^ (unsigned char)*p) * 16777619u;
++    for (uint32_t i = 0; i < SF1807_PATHS; i++) {
++        sf1807_path_t* e = &sf1807_paths[(hh + i) & (SF1807_PATHS - 1)];
++        if (!e->used) {
++            if (!create) return nullptr;
++            e->used = 1; snprintf(e->g, sizeof e->g, "%s", g); return e;
++        }
++        if (strcmp(e->g, g) == 0) return e;
++    }
++    return nullptr;
++}
++
++/* ---- fd -> path (HLE cellFs fds and syscall fds kept apart) ---- */
++struct sf1807_fd_t { int used; sf1807_path_t* p; unsigned reads; unsigned long long bytes; int voice; };
++static sf1807_fd_t sf1807_fds[2][1024];
++
++static int sf1807_ci_has(const char* s, const char* sub)
++{
++    size_t n = strlen(sub);
++    for (; *s; s++) { size_t i = 0; while (i < n && s[i] && ((s[i] | 0x20) == (sub[i] | 0x20))) i++; if (i == n) return 1; }
++    return 0;
++}
++static int sf1807_is_voice(const char* g)
++{
++    return sf1807_ci_has(g, "voice") || sf1807_ci_has(g, "sound") || sf1807_ci_has(g, ".at3") || sf1807_ci_has(g, ".vag");
++}
++
++static unsigned long long sf1807_seq = 0;
++#define SF1807_P(...) do { fprintf(stderr, __VA_ARGS__); } while (0)
++
++static void sf1807_dump()
++{
++    sf1807_guard g;
++    int f = sf1807_flags();
++    if (f & 2) {
++        FILE* o = fopen("stubhit_table.tsv", "w");
++        if (o) {
++            fprintf(o, "# sf-1807trace stubhit: nid\tname\tkind\tcount\tfirst_lr\tfirst_tid\tfirst_t\tfirst_caller\tcall1_r3_r6\tcall2_r3_r6\tcall3_r3_r6\tcall4_r3_r6\trets_first4\tdistinct_rets(value:count)\n");
++            static const char* kn[] = { "handler", "fast", "prx_lle", "UNRESOLVED" };
++            for (int i = 0; i < SF1807_NIDS; i++) {
++                const sf1807_nid_t* e = &sf1807_nids[i];
++                if (!e->used || e->count == 0) continue;
++                fprintf(o, "0x%08X\t%s\t%s\t%llu\t0x%08X\t%u\t%.3f\t%s\t", e->nid, e->name, kn[e->kind & 3], e->count, e->first_lr, e->first_tid, e->first_t, e->first_caller);
++                for (int c = 0; c < 4; c++) {
++                    if (c < e->n_args) fprintf(o, "%08X,%08X,%08X,%08X\t", e->args[c][0], e->args[c][1], e->args[c][2], e->args[c][3]); else fprintf(o, "-\t");
++                }
++                for (int c = 0; c < e->n_rets; c++) fprintf(o, "%s%08X", c ? "," : "", e->rets[c]);
++                fprintf(o, "\t");
++                for (int c = 0; c < e->n_dret; c++) fprintf(o, "%s%08X:%llu", c ? "," : "", e->dret[c], e->dret_n[c]);
++                fprintf(o, "\n");
++            }
++            fclose(o);
++        }
++    }
++    if (f & 1) {
++        FILE* o = fopen("fstrace_paths.tsv", "w");
++        if (o) {
++            fprintf(o, "# sf-1807trace fstrace paths: guest_path\thost_path\topen_ok\topen_fail\tstat_ok\tstat_fail\topendir_ok\topendir_fail\treads\tbytes_read\tfirst_lr\tfirst_caller\n");
++            for (int i = 0; i < SF1807_PATHS; i++) {
++                const sf1807_path_t* p = &sf1807_paths[i];
++                if (!p->used) continue;
++                fprintf(o, "%s\t%s\t%u\t%u\t%u\t%u\t%u\t%u\t%u\t%llu\t0x%08X\t%s\n", p->g, p->h, p->open_ok, p->open_fail, p->stat_ok, p->stat_fail, p->dir_ok, p->dir_fail, p->reads, p->bytes, p->first_lr, p->first_caller);
++            }
++            fclose(o);
++        }
++    }
++}
++static void sf1807_maybe_dump(int force)
++{
++    static std::atomic<long long> last{0};
++    long long now = (long long)(sf1807_now() * 1000.0);
++    long long l = last.load();
++    if (force || now - l >= 3000) { if (last.compare_exchange_strong(l, now) || force) sf1807_dump(); }
++}
++static void sf1807_atexit() { sf1807_maybe_dump(1); }
++static void sf1807_arm()
++{
++    static int armed = 0;
++    if (!armed) { armed = 1; atexit(sf1807_atexit); }
++}
++
++/* ---- FS decode ---- */
++struct sf1807_fs_ctx { int src; const char* name; int has_path; char g[300]; char h[320]; int voice; uint32_t a[6]; uint32_t lr; char caller[72]; int fd_in; };
++
++static int sf1807_fn_path_r3(const char* n)
++{
++    static const char* t[] = { "cellFsOpen", "cellFsSdataOpen", "cellFsStat", "cellFsOpendir", "cellFsMkdir", "cellFsRmdir", "cellFsUnlink",
++        "cellFsGetBlockSize", "cellFsChmod", "cellFsUtime", "cellFsGetFreeSize", "cellFsAllocateFileAreaWithoutZeroFill", "cellFsTruncate", "cellFsRename", "sys_fs_open",
++        "sys_fs_stat", "sys_fs_opendir", "sys_fs_mkdir", "sys_fs_rmdir", "sys_fs_unlink", "sys_fs_rename", "sys_fs_utime", "sys_fs_access", "sys_fs_truncate", "sys_fs_chmod", nullptr };
++    for (int i = 0; t[i]; i++) if (strcmp(n, t[i]) == 0) return 1;
++    return 0;
++}
++
++static void sf1807_fs_pre(sf1807_fs_ctx* c, int src, const char* name, ppu_context* ctx)
++{
++    c->src = src; c->name = name; c->lr = (uint32_t)ctx->lr; c->caller[0] = 0; c->fd_in = -1; c->voice = 0;
++    for (int i = 0; i < 6; i++) c->a[i] = (uint32_t)ctx->gpr[3 + i];
++    c->g[0] = 0; c->h[0] = 0; c->has_path = sf1807_fn_path_r3(name);
++    if (c->has_path && c->a[0]) {
++        sf1807_guest_str(c->g, c->a[0], sizeof c->g);
++        sf1807_fs_translate(c->g, c->h, sizeof c->h);
++        c->voice = sf1807_is_voice(c->g);
++    } else if (!c->has_path) {
++        int fd = (int)c->a[0];
++        if (fd >= 0 && fd < 1024) {
++            sf1807_guard g;
++            const sf1807_fd_t* f = &sf1807_fds[src][fd];
++            if (f->used && f->p) { snprintf(c->g, sizeof c->g, "%s", f->p->g); snprintf(c->h, sizeof c->h, "%s", f->p->h); c->voice = f->voice; c->fd_in = fd; }
++        }
++    }
++}
++
++static const char* sf1807_errname(int32_t r)
++{
++    switch ((uint32_t)r) {
++    case 0: return "OK"; case 0x80010006u: return "ENOENT"; case 0x80010013u: return "EBADF";
++    case 0x8001000Cu: return "ENOMEM"; case 0x80010005u: return "EIO"; case 0x8001001Cu: return "EISDIR?";
++    default: return "ERR";
++    }
++}
++
++static void sf1807_fs_post(sf1807_fs_ctx* c, ppu_context* ctx)
++{
++    const int32_t ret = (int32_t)ctx->gpr[3];
++    const char* n = c->name; const int src = c->src;
++    /* decode out-values */
++    int out_fd = -1; unsigned long long nread = 0; int have_nread = 0; unsigned long long pos = 0; int have_pos = 0; unsigned long long req = 0, off = 0; int have_off = 0;
++    int is_open = (!strcmp(n, "cellFsOpen") || !strcmp(n, "cellFsSdataOpen") || !strcmp(n, "sys_fs_open"));
++    int is_opendir = (!strcmp(n, "cellFsOpendir") || !strcmp(n, "sys_fs_opendir"));
++    int is_stat = (!strcmp(n, "cellFsStat") || !strcmp(n, "sys_fs_stat"));
++    int is_read = (!strcmp(n, "cellFsRead") || !strcmp(n, "sys_fs_read"));
++    int is_rdoff = !strcmp(n, "cellFsReadWithOffset");
++    int is_close = (!strcmp(n, "cellFsClose") || !strcmp(n, "sys_fs_close") || !strcmp(n, "cellFsClosedir") || !strcmp(n, "sys_fs_closedir"));
++    int is_lseek = (!strcmp(n, "cellFsLseek") || !strcmp(n, "sys_fs_lseek"));
++    int is_aio = (!strcmp(n, "cellFsAioRead"));
++    if ((is_open || is_opendir) && ret == 0) {
++        uint32_t p = is_opendir ? c->a[1] : c->a[2];
++        if (p) out_fd = (int)sf1807_be32(p);
++    }
++    if (is_read) { req = c->a[2]; if (c->a[3]) { nread = sf1807_be64(c->a[3]); have_nread = 1; } }
++    if (is_rdoff) { off = c->a[1]; have_off = 1; req = c->a[3]; if (c->a[4]) { nread = sf1807_be64(c->a[4]); have_nread = 1; } }
++    if (is_lseek) { off = ((unsigned long long)c->a[1]); have_off = 1; if (c->a[3] && ret == 0) { pos = sf1807_be64(c->a[3]); have_pos = 1; } }
++    unsigned long long aio_fd = 0, aio_off = 0, aio_size = 0;
++    if (is_aio && c->a[0]) { aio_fd = sf1807_be32(c->a[0]); aio_off = sf1807_be64(c->a[0] + 8); aio_size = sf1807_be64(c->a[0] + 0x18); }
++    int host_exists = -1;
++    if (c->h[0] && (is_open || is_stat || is_opendir)) {
++        FILE* t = fopen(c->h, "rb"); host_exists = t ? 1 : 0; if (t) fclose(t);
++        if (!t && is_opendir) host_exists = -1;
++    }
++
++    int do_log = 1; int voice = c->voice;
++    {
++        sf1807_guard g;
++        sf1807_path_t* P = c->g[0] ? sf1807_path(c->g, (is_open || is_stat || is_opendir) ? 1 : 0) : nullptr;
++        if (P && P->h[0] == 0 && c->h[0]) snprintf(P->h, sizeof P->h, "%s", c->h);
++        if (P && (is_open || is_stat || is_opendir)) {
++            if (P->first_lr == 0) P->first_lr = c->lr;
++            if (is_open) { if (ret == 0) P->open_ok++; else P->open_fail++; }
++            if (is_stat) { if (ret == 0) P->stat_ok++; else P->stat_fail++; }
++            if (is_opendir) { if (ret == 0) P->dir_ok++; else P->dir_fail++; }
++        }
++        if ((is_open || is_opendir) && ret == 0 && out_fd >= 0 && out_fd < 1024 && P) {
++            sf1807_fd_t* f = &sf1807_fds[src][out_fd]; f->used = 1; f->p = P; f->reads = 0; f->bytes = 0; f->voice = voice;
++        }
++        if ((is_read || is_rdoff) && c->fd_in >= 0) {
++            sf1807_fd_t* f = &sf1807_fds[src][c->fd_in]; f->reads++; f->bytes += have_nread ? nread : 0;
++            if (f->p) { f->p->reads++; f->p->bytes += have_nread ? nread : 0; }
++            if (!voice && f->reads > 40 && (f->reads & 63)) do_log = 0;
++        }
++        if (is_aio && ret == 0 && aio_fd < 1024) {
++            sf1807_fd_t* f = &sf1807_fds[src][aio_fd]; f->reads++; f->bytes += aio_size; if (f->p) { f->p->reads++; f->p->bytes += aio_size; voice = f->voice; }
++            if (!voice && f->reads > 40 && (f->reads & 63)) do_log = 0;
++        }
++        if (is_lseek && !voice && c->fd_in >= 0 && sf1807_fds[src][c->fd_in].reads > 40 && (sf1807_fds[src][c->fd_in].reads & 63)) do_log = 0;
++        if (is_close && c->fd_in >= 0 && c->fd_in < 1024) {
++            sf1807_fd_t* f = &sf1807_fds[src][c->fd_in];
++            if (ret == 0) { /* keep summary in the path table (bytes/reads already accumulated) */ f->used = 0; }
++        }
++    }
++    if (!do_log) return;
++    if (c->caller[0] == 0 && (is_open || is_stat || is_opendir || (ret != 0) || voice)) {
++        static std::atomic<int> nc{0};
++        if (nc.fetch_add(1) < 4000) ppu_guest_caller(c->caller, sizeof c->caller);
++    }
++    unsigned long long seq; { sf1807_guard g; seq = ++sf1807_seq; }
++    char extra[200]; extra[0] = 0; int ep = 0;
++    if (out_fd >= 0) ep += snprintf(extra + ep, sizeof extra - ep, " out_fd=%d", out_fd);
++    if (c->fd_in >= 0) ep += snprintf(extra + ep, sizeof extra - ep, " fd=%d", c->fd_in);
++    else if (!c->has_path && !is_aio) ep += snprintf(extra + ep, sizeof extra - ep, " fd=%d(untracked)", (int)c->a[0]);
++    if (is_read || is_rdoff) ep += snprintf(extra + ep, sizeof extra - ep, " req=%llu", req);
++    if (have_nread) ep += snprintf(extra + ep, sizeof extra - ep, " nread=%llu", nread);
++    if (have_off) ep += snprintf(extra + ep, sizeof extra - ep, " off=%lld", (long long)off);
++    if (is_lseek) ep += snprintf(extra + ep, sizeof extra - ep, " whence=%u", c->a[2]);
++    if (have_pos) ep += snprintf(extra + ep, sizeof extra - ep, " pos=%llu", pos);
++    if (is_aio) ep += snprintf(extra + ep, sizeof extra - ep, " aio_fd=%llu aio_off=%llu aio_size=%llu", aio_fd, aio_off, aio_size);
++    if (is_open) ep += snprintf(extra + ep, sizeof extra - ep, " flags=0x%X", c->a[1]);
++    (void)ep;
++    SF1807_P("[sf-fstrace] #%llu t=%.3f tid=%u src=%s fn=%s lr=0x%08X caller=%s gpath='%s' hpath='%s' host_exists=%d ret=0x%08X(%s)%s%s%s\n",
++             seq, sf1807_now(), (unsigned)ctx->thread_id, src ? "syscall" : "hle", n, c->lr, c->caller[0] ? c->caller : "-",
++             c->g, c->h, host_exists, (uint32_t)ret, sf1807_errname(ret), extra, voice ? " VOICE_OR_SOUND=1" : "",
++             (ret != 0 && (is_open || is_stat || is_opendir)) ? " FAILED=1" : "");
++    if (ret != 0 && (is_open || is_stat || is_opendir))
++        SF1807_P("[sf-fstrace-fail] fn=%s gpath='%s' hpath='%s' ret=0x%08X lr=0x%08X caller=%s\n", n, c->g, c->h, (uint32_t)ret, c->lr, c->caller[0] ? c->caller : "-");
++    sf1807_arm();
++    sf1807_maybe_dump(0);
++}
++
++/* ---- stubhit ---- */
++static void sf1807_sh_pre(sf1807_nid_t* e, ppu_context* ctx, unsigned long long* nout)
++{
++    const unsigned long long cn = ++sf1807_calls;
++    unsigned long long n;
++    {
++        sf1807_guard g;
++        n = ++e->count;
++        if (n == 1) { e->first_lr = (uint32_t)ctx->lr; e->first_tid = (uint32_t)ctx->thread_id; e->first_t = sf1807_now(); snprintf(e->first_caller, sizeof e->first_caller, "-"); }
++        if (n <= 4 && e->n_args < 4) { uint32_t* a = e->args[e->n_args++]; a[0] = (uint32_t)ctx->gpr[3]; a[1] = (uint32_t)ctx->gpr[4]; a[2] = (uint32_t)ctx->gpr[5]; a[3] = (uint32_t)ctx->gpr[6]; }
++    }
++    if (n == 1) { char cb[72]; ppu_guest_caller(cb, sizeof cb); sf1807_guard g; snprintf(e->first_caller, sizeof e->first_caller, "%s", cb); }
++    sf1807_arm();
++    if ((cn & 0x3FFF) == 0) sf1807_maybe_dump(0);
++    *nout = n;
++}
++static void sf1807_sh_post(sf1807_nid_t* e, unsigned long long n, ppu_context* ctx, const uint32_t* pre_args, uint32_t pre_lr)
++{
++    const uint32_t ret = (uint32_t)ctx->gpr[3];
++    int sample = (n <= 4) || (n == 100) || (n == 1000) || (n == 10000) || (n == 100000) || (n % 1000000ull == 0);
++    int keep = (n <= 8) || ((n & 1023) == 0) || sample;
++    if (!keep) return;
++    {
++        sf1807_guard g;
++        if (n <= 4 && e->n_rets < 4) e->rets[e->n_rets++] = ret;
++        int k = 0; for (; k < e->n_dret; k++) if (e->dret[k] == ret) break;
++        if (k == e->n_dret && e->n_dret < 6) { e->dret[e->n_dret] = ret; e->dret_n[e->n_dret] = 0; e->n_dret++; }
++        if (k < e->n_dret) e->dret_n[k] += (n <= 8) ? 1 : 1024;   /* approximate after the first 8 calls */
++    }
++    if (sample) {
++        static const char* kn[] = { "handler", "fast", "prx_lle", "UNRESOLVED" };
++        SF1807_P("[sf-stubhit] nid=0x%08X name=%s kind=%s n=%llu tid=%u lr=0x%08X r3=%08X r4=%08X r5=%08X r6=%08X ret=0x%08X%s\n",
++                 e->nid, e->name, kn[e->kind & 3], n, (unsigned)ctx->thread_id, pre_lr, pre_args[0], pre_args[1], pre_args[2], pre_args[3], ret,
++                 n == 1 ? " FIRST" : "");
++    }
++}
++
++
++/* kind/name resolution for the trace table: mirrors the dispatch order of ps3_hle_call_impl. */
++static int sf1807_kind_name(uint32_t nid, char* name, size_t cap)
++{
++    const char* nm = nullptr; int kind = 3;
++    for (uint32_t i = 0; i < g_ctx_count; i++) if (g_ctx[i].nid == nid) { nm = g_ctx[i].name; kind = 0; break; }
++    if (!nm && g_hle_inited) { ps3_nid_entry* e = ps3_nid_table_find(&g_hle_nids, nid); if (e && e->handler) { nm = e->name; kind = 0; } }
++    if (kind == 3 && hle_fast(nid)) kind = 1;
++    if (prx_resolve_export(nid)) kind = 2;
++    if (!nm || !*nm || nm[0] == '?') { const char* u = ps3_hle_unres_name(nid); nm = (u && u[0] != '?') ? u : (nm && *nm ? nm : "?"); }
++    snprintf(name, cap, "%s", nm);
++    return kind;
++}
++static void sf1807_call_wrapped(uint32_t nid, ppu_context* ctx, int fl)
++{
++    sf1807_nid_t* e; { sf1807_guard g; e = sf1807_find(nid, 1); }
++    sf1807_fs_ctx fc; int fsd = 0;
++    if ((fl & 1) && e && e->isfs) { sf1807_fs_pre(&fc, 0, e->name, ctx); fsd = 1; }
++    unsigned long long n = 0; const uint32_t pre_lr = (uint32_t)ctx->lr;
++    const uint32_t pa[4] = { (uint32_t)ctx->gpr[3], (uint32_t)ctx->gpr[4], (uint32_t)ctx->gpr[5], (uint32_t)ctx->gpr[6] };
++    if ((fl & 2) && e) sf1807_sh_pre(e, ctx, &n);
++    ps3_hle_call_impl(nid, ctx);
++    if (fsd) sf1807_fs_post(&fc, ctx);
++    if ((fl & 2) && e) sf1807_sh_post(e, n, ctx, pa, pre_lr);
++}
+ extern "C" void ps3_hle_call(uint32_t nid, ppu_context* ctx)
++{
++    const int fl = sf1807_flags();
++    if (__builtin_expect(fl == 0, 1)) { ps3_hle_call_impl(nid, ctx); return; }
++    sf1807_call_wrapped(nid, ctx, fl);
++}
++
++/* lv2 sys_fs syscalls 801..840 (called from lv2_syscall's wrapper in ppu_loader.cpp) */
++extern "C" int sf1807_sc_on(void) { return sf1807_flags() & 1; }
++static const char* sf1807_sc_name(uint64_t num)
++{
++    static char nm[48][20];
++    switch (num) {
++    case 801: return "sys_fs_open"; case 802: return "sys_fs_read"; case 803: return "sys_fs_write"; case 804: return "sys_fs_close";
++    case 805: return "sys_fs_opendir"; case 806: return "sys_fs_readdir"; case 807: return "sys_fs_closedir"; case 808: return "sys_fs_stat";
++    case 809: return "sys_fs_fstat"; case 811: return "sys_fs_mkdir"; case 812: return "sys_fs_rename"; case 813: return "sys_fs_rmdir";
++    case 814: return "sys_fs_unlink"; case 815: return "sys_fs_utime"; case 816: return "sys_fs_access"; case 817: return "sys_fs_fcntl";
++    case 818: return "sys_fs_lseek"; case 819: return "sys_fs_fdatasync"; case 820: return "sys_fs_fsync";
++    default: { unsigned k = (unsigned)(num - 800); if (k >= 48) k = 0; snprintf(nm[k], sizeof nm[k], "sys_fs_%u", (unsigned)num); return nm[k]; }
++    }
++}
++static thread_local sf1807_fs_ctx sf1807_tc;
++extern "C" void sf1807_sc_begin(ppu_context* ctx, uint64_t num) { sf1807_fs_pre(&sf1807_tc, 1, sf1807_sc_name(num), ctx); }
++extern "C" void sf1807_sc_end(ppu_context* ctx) { sf1807_fs_post(&sf1807_tc, ctx); }
++/* ===================== end [sf-1807trace] ===================== */
++
++extern "C" void ps3_hle_call_impl(uint32_t nid, ppu_context* ctx)
++
+ {
+     if (const hle_fast_fn f = hle_fast(nid)) {
+         /* The lifted import stub does not save r2, but its caller still runs

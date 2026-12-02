@@ -1,0 +1,1110 @@
+{
+ "words": [
+  {
+   "ar": "احسب",
+   "en": "CALC",
+   "kind": "keyword",
+   "desc": "احسب(خمس بيضات وسعر البيضة دينارين) — يحسب من كلامك ويحفظ النتيجة في «الناتج». إذا الكلام غامض يسألك."
+  },
+  {
+   "ar": "احفظ",
+   "en": "WRITE",
+   "kind": "keyword",
+   "desc": "احفظ(الناتج في نتيجة.txt) — يحفظ قيمة في ملف."
+  },
+  {
+   "ar": "الناتج",
+   "en": "result",
+   "kind": "builtin",
+   "desc": "فيه آخر نتيجة من احسب( )."
+  },
+  {
+   "ar": "اسأل",
+   "en": "input",
+   "kind": "function",
+   "desc": "اسأل(كم عمرك) — يسأل ويحفظ الجواب تلقائياً في «العمر»."
+  },
+  {
+   "ar": "لكل",
+   "en": "for",
+   "kind": "keyword",
+   "desc": "حلقة تكرار: تمر على كل عنصر في مجموعة (قائمة، نص، أرقام) وتنفذ نفس الأوامر لكل واحد."
+  },
+  {
+   "ar": "في",
+   "en": "in",
+   "kind": "keyword",
+   "desc": "يفحص إذا الشي موجود داخل مجموعة، أو يستخدم مع for."
+  },
+  {
+   "ar": "طالما",
+   "en": "while",
+   "kind": "keyword",
+   "desc": "حلقة تكرار تستمر طالما الشرط صحيح، وتوقف أول ما يصير خطأ."
+  },
+  {
+   "ar": "إذا",
+   "en": "if",
+   "kind": "keyword",
+   "desc": "إذا(العمر أكبر من 18) وتحته أسطر، ثم وإلا."
+  },
+  {
+   "ar": "وإلا_إذا",
+   "en": "elif",
+   "kind": "keyword",
+   "desc": "شرط ثاني يُفحص فقط إذا الشرط اللي قبله كان خطأ."
+  },
+  {
+   "ar": "وإلا",
+   "en": "else",
+   "kind": "keyword",
+   "desc": "ينفذ إذا كل الشروط اللي قبله كانت خطأ."
+  },
+  {
+   "ar": "دالة",
+   "en": "def",
+   "kind": "keyword",
+   "desc": "يعرّف دالة: مجموعة أوامر لها اسم، تستدعيها متى ما تبي بدل ما تكررها."
+  },
+  {
+   "ar": "أرجع",
+   "en": "return",
+   "kind": "keyword",
+   "desc": "يطلع من الدالة ويرجع النتيجة للي استدعاها."
+  },
+  {
+   "ar": "صنف",
+   "en": "class",
+   "kind": "keyword",
+   "desc": "يعرّف «صنف»: قالب تصنع منه كائنات لها بيانات ودوال خاصة فيها."
+  },
+  {
+   "ar": "استورد",
+   "en": "import",
+   "kind": "keyword",
+   "desc": "يجيب مكتبة جاهزة عشان تستخدم أدواتها في برنامجك."
+  },
+  {
+   "ar": "من",
+   "en": "from",
+   "kind": "keyword",
+   "desc": "يستورد شي محدد من مكتبة بدل المكتبة كلها."
+  },
+  {
+   "ar": "باسم",
+   "en": "as",
+   "kind": "keyword",
+   "desc": "يعطي اسم مختصر أو بديل لشي مستورد أو مفتوح."
+  },
+  {
+   "ar": "حاول",
+   "en": "try",
+   "kind": "keyword",
+   "desc": "جرّب تنفذ أوامر ممكن تفشل، بدون ما يطيح البرنامج."
+  },
+  {
+   "ar": "عند_خطأ",
+   "en": "except",
+   "kind": "keyword",
+   "desc": "ينفذ إذا صار خطأ داخل try. تقدر تحدد نوع الخطأ."
+  },
+  {
+   "ar": "أخيرا",
+   "en": "finally",
+   "kind": "keyword",
+   "desc": "ينفذ دائماً بعد try، سواء صار خطأ أو لا. مفيد للتنظيف."
+  },
+  {
+   "ar": "ارفع",
+   "en": "raise",
+   "kind": "keyword",
+   "desc": "يطلع خطأ بنفسك عشان توقف التنفيذ لما يصير شي غلط."
+  },
+  {
+   "ar": "مع",
+   "en": "with",
+   "kind": "keyword",
+   "desc": "يفتح شي (مثل ملف) ويسكّره تلقائياً لما تخلص، حتى لو صار خطأ."
+  },
+  {
+   "ar": "تجاوز",
+   "en": "pass",
+   "kind": "keyword",
+   "desc": "لا يسوي شي. يستخدم مكان الكود اللي بتكتبه بعدين."
+  },
+  {
+   "ar": "اكسر",
+   "en": "break",
+   "kind": "keyword",
+   "desc": "يطلع من الحلقة فوراً."
+  },
+  {
+   "ar": "كمل",
+   "en": "continue",
+   "kind": "keyword",
+   "desc": "يتخطى باقي أوامر هاللفة وينتقل للفة الجاية."
+  },
+  {
+   "ar": "و",
+   "en": "and",
+   "kind": "keyword",
+   "desc": "الشرط صحيح فقط إذا الطرفين صحيحين."
+  },
+  {
+   "ar": "أو",
+   "en": "or",
+   "kind": "keyword",
+   "desc": "الشرط صحيح إذا واحد على الأقل من الطرفين صحيح."
+  },
+  {
+   "ar": "ليس",
+   "en": "not",
+   "kind": "keyword",
+   "desc": "يعكس الشرط: الصحيح يصير خطأ والعكس."
+  },
+  {
+   "ar": "هو",
+   "en": "is",
+   "kind": "keyword",
+   "desc": "يفحص إذا الشيئين نفس الكائن بالضبط. يستخدم غالباً مع None."
+  },
+  {
+   "ar": "صح",
+   "en": "True",
+   "kind": "keyword",
+   "desc": "القيمة المنطقية «صح»."
+  },
+  {
+   "ar": "خطأ",
+   "en": "False",
+   "kind": "keyword",
+   "desc": "القيمة المنطقية «غلط»."
+  },
+  {
+   "ar": "لاشيء",
+   "en": "None",
+   "kind": "keyword",
+   "desc": "قيمة تعني «ما في قيمة»."
+  },
+  {
+   "ar": "دالة_سريعة",
+   "en": "lambda",
+   "kind": "keyword",
+   "desc": "دالة صغيرة بسطر واحد بدون اسم."
+  },
+  {
+   "ar": "أعط",
+   "en": "yield",
+   "kind": "keyword",
+   "desc": "يرجع قيمة وحدة كل مرة من دالة ويكمل بعدين من نفس المكان (مولّد)."
+  },
+  {
+   "ar": "عام",
+   "en": "global",
+   "kind": "keyword",
+   "desc": "يخلي الدالة تعدّل متغير معرّف خارجها."
+  },
+  {
+   "ar": "غير_محلي",
+   "en": "nonlocal",
+   "kind": "keyword",
+   "desc": "يخلي دالة داخلية تعدّل متغير في الدالة اللي حاوتها."
+  },
+  {
+   "ar": "تأكد",
+   "en": "assert",
+   "kind": "keyword",
+   "desc": "يفحص شرط؛ إذا كان خطأ يوقف البرنامج برسالة."
+  },
+  {
+   "ar": "احذف",
+   "en": "del",
+   "kind": "keyword",
+   "desc": "يحذف متغير أو عنصر من قائمة أو قاموس."
+  },
+  {
+   "ar": "غير_متزامن",
+   "en": "async",
+   "kind": "keyword",
+   "desc": "يعرّف دالة تقدر تنتظر عمليات بطيئة بدون ما توقف البرنامج كله."
+  },
+  {
+   "ar": "انتظر",
+   "en": "await",
+   "kind": "keyword",
+   "desc": "ينتظر نتيجة عملية غير متزامنة داخل دالة async."
+  },
+  {
+   "ar": "طابق",
+   "en": "match",
+   "kind": "keyword",
+   "desc": "يساوي «match» في Python."
+  },
+  {
+   "ar": "حالة",
+   "en": "case",
+   "kind": "keyword",
+   "desc": "يساوي «case» في Python."
+  },
+  {
+   "ar": "اطبع",
+   "en": "print",
+   "kind": "builtin",
+   "desc": "يعرض نص أو قيمة على الشاشة."
+  },
+  {
+   "ar": "أدخل",
+   "en": "input",
+   "kind": "builtin",
+   "desc": "يوقف وينتظر المستخدم يكتب شي، ويرجعه كنص."
+  },
+  {
+   "ar": "طول",
+   "en": "len",
+   "kind": "builtin",
+   "desc": "يرجع عدد العناصر في قائمة، أو عدد الحروف في نص."
+  },
+  {
+   "ar": "مدى",
+   "en": "range",
+   "kind": "builtin",
+   "desc": "يصنع سلسلة أرقام، غالباً مع for."
+  },
+  {
+   "ar": "افتح",
+   "en": "open",
+   "kind": "builtin",
+   "desc": "يفتح ملف للقراءة (\"r\") أو الكتابة (\"w\") أو الإضافة (\"a\")."
+  },
+  {
+   "ar": "صحيح",
+   "en": "int",
+   "kind": "builtin",
+   "desc": "يحول قيمة لرقم صحيح بدون كسور."
+  },
+  {
+   "ar": "عشري",
+   "en": "float",
+   "kind": "builtin",
+   "desc": "يحول قيمة لرقم فيه كسور."
+  },
+  {
+   "ar": "نص",
+   "en": "str",
+   "kind": "builtin",
+   "desc": "يحول قيمة لنص."
+  },
+  {
+   "ar": "منطقي",
+   "en": "bool",
+   "kind": "builtin",
+   "desc": "يحول قيمة لصح أو خطأ."
+  },
+  {
+   "ar": "قائمة",
+   "en": "list",
+   "kind": "builtin",
+   "desc": "مجموعة مرتبة من العناصر تقدر تضيف لها وتحذف منها."
+  },
+  {
+   "ar": "قاموس",
+   "en": "dict",
+   "kind": "builtin",
+   "desc": "مجموعة أزواج: مفتاح وقيمته. مثل قاموس الكلمات والترجمة."
+  },
+  {
+   "ar": "مجموعة",
+   "en": "set",
+   "kind": "builtin",
+   "desc": "مجموعة عناصر بدون تكرار."
+  },
+  {
+   "ar": "صف",
+   "en": "tuple",
+   "kind": "builtin",
+   "desc": "مثل القائمة بس ما يتغير بعد ما تصنعه."
+  },
+  {
+   "ar": "نوع",
+   "en": "type",
+   "kind": "builtin",
+   "desc": "يرجع نوع القيمة: نص، رقم، قائمة…"
+  },
+  {
+   "ar": "من_نوع",
+   "en": "isinstance",
+   "kind": "builtin",
+   "desc": "يفحص إذا القيمة من نوع معين."
+  },
+  {
+   "ar": "مرتب",
+   "en": "sorted",
+   "kind": "builtin",
+   "desc": "يرجع نسخة مرتبة من المجموعة."
+  },
+  {
+   "ar": "معكوس",
+   "en": "reversed",
+   "kind": "builtin",
+   "desc": "يرجع العناصر بالعكس."
+  },
+  {
+   "ar": "رقم",
+   "en": "enumerate",
+   "kind": "builtin",
+   "desc": "يمر على العناصر مع رقم كل واحد."
+  },
+  {
+   "ar": "اربط",
+   "en": "zip",
+   "kind": "builtin",
+   "desc": "يربط عنصر من كل قائمة مع اللي يقابله."
+  },
+  {
+   "ar": "مجموع",
+   "en": "sum",
+   "kind": "builtin",
+   "desc": "يجمع كل الأرقام."
+  },
+  {
+   "ar": "أصغر",
+   "en": "min",
+   "kind": "builtin",
+   "desc": "يرجع أصغر قيمة."
+  },
+  {
+   "ar": "أكبر",
+   "en": "max",
+   "kind": "builtin",
+   "desc": "يرجع أكبر قيمة."
+  },
+  {
+   "ar": "مطلق",
+   "en": "abs",
+   "kind": "builtin",
+   "desc": "يشيل الإشارة السالبة."
+  },
+  {
+   "ar": "قرب",
+   "en": "round",
+   "kind": "builtin",
+   "desc": "يقرب الرقم لعدد خانات معين."
+  },
+  {
+   "ar": "طبق",
+   "en": "map",
+   "kind": "builtin",
+   "desc": "يطبق دالة على كل عنصر."
+  },
+  {
+   "ar": "رشح",
+   "en": "filter",
+   "kind": "builtin",
+   "desc": "يخلي فقط العناصر اللي تحقق شرط."
+  },
+  {
+   "ar": "أي",
+   "en": "any",
+   "kind": "builtin",
+   "desc": "صحيح إذا عنصر واحد على الأقل صحيح."
+  },
+  {
+   "ar": "الكل",
+   "en": "all",
+   "kind": "builtin",
+   "desc": "صحيح فقط إذا كل العناصر صحيحة."
+  },
+  {
+   "ar": "استثناء",
+   "en": "Exception",
+   "kind": "builtin",
+   "desc": "يساوي «Exception» في Python."
+  },
+  {
+   "ar": "نفسه",
+   "en": "self",
+   "kind": "builtin",
+   "desc": "يشير للكائن الحالي داخل دوال الصنف، عشان توصل لبياناته."
+  },
+  {
+   "ar": "ترميز",
+   "en": "encoding",
+   "kind": "builtin",
+   "desc": "طريقة حفظ الحروف. للعربي استخدم دائماً utf-8."
+  },
+  {
+   "ar": "حرف_من_رقم",
+   "en": "chr",
+   "kind": "builtin",
+   "desc": "يساوي «chr» في Python."
+  },
+  {
+   "ar": "رقم_الحرف",
+   "en": "ord",
+   "kind": "builtin",
+   "desc": "يساوي «ord» في Python."
+  },
+  {
+   "ar": "قوة",
+   "en": "pow",
+   "kind": "builtin",
+   "desc": "يساوي «pow» في Python."
+  },
+  {
+   "ar": "قسمة_وباقي",
+   "en": "divmod",
+   "kind": "builtin",
+   "desc": "يساوي «divmod» في Python."
+  },
+  {
+   "ar": "التالي",
+   "en": "next",
+   "kind": "builtin",
+   "desc": "يساوي «next» في Python."
+  },
+  {
+   "ar": "كرر",
+   "en": "iter",
+   "kind": "builtin",
+   "desc": "كرر(قل مرحبا خمس مرات) أو كرر(3 مرات) وتحته أسطر."
+  },
+  {
+   "ar": "مساعدة",
+   "en": "help",
+   "kind": "builtin",
+   "desc": "يعرض شرح أي دالة أو مكتبة (بالإنجليزي)."
+  },
+  {
+   "ar": "يملك",
+   "en": "hasattr",
+   "kind": "builtin",
+   "desc": "يساوي «hasattr» في Python."
+  },
+  {
+   "ar": "هات_خاصية",
+   "en": "getattr",
+   "kind": "builtin",
+   "desc": "يساوي «getattr» في Python."
+  },
+  {
+   "ar": "حط_خاصية",
+   "en": "setattr",
+   "kind": "builtin",
+   "desc": "يساوي «setattr» في Python."
+  },
+  {
+   "ar": "الأب",
+   "en": "super",
+   "kind": "builtin",
+   "desc": "يساوي «super» في Python."
+  },
+  {
+   "ar": "كائن",
+   "en": "object",
+   "kind": "builtin",
+   "desc": "يساوي «object» في Python."
+  },
+  {
+   "ar": "نسق_قيمة",
+   "en": "format",
+   "kind": "builtin",
+   "desc": "يحط قيم داخل نص."
+  },
+  {
+   "ar": "قابل_للاستدعاء",
+   "en": "callable",
+   "kind": "builtin",
+   "desc": "يساوي «callable» في Python."
+  },
+  {
+   "ar": "خصائص",
+   "en": "dir",
+   "kind": "builtin",
+   "desc": "يساوي «dir» في Python."
+  },
+  {
+   "ar": "خروج",
+   "en": "exit",
+   "kind": "builtin",
+   "desc": "يساوي «exit» في Python."
+  },
+  {
+   "ar": "بايتات",
+   "en": "bytes",
+   "kind": "builtin",
+   "desc": "يساوي «bytes» في Python."
+  },
+  {
+   "ar": "خطأ_قيمة",
+   "en": "ValueError",
+   "kind": "builtin",
+   "desc": "يساوي «ValueError» في Python."
+  },
+  {
+   "ar": "خطأ_نوع",
+   "en": "TypeError",
+   "kind": "builtin",
+   "desc": "يساوي «TypeError» في Python."
+  },
+  {
+   "ar": "خطأ_مفتاح",
+   "en": "KeyError",
+   "kind": "builtin",
+   "desc": "يساوي «KeyError» في Python."
+  },
+  {
+   "ar": "خطأ_فهرس",
+   "en": "IndexError",
+   "kind": "builtin",
+   "desc": "يساوي «IndexError» في Python."
+  },
+  {
+   "ar": "ملف_غير_موجود",
+   "en": "FileNotFoundError",
+   "kind": "builtin",
+   "desc": "يساوي «FileNotFoundError» في Python."
+  },
+  {
+   "ar": "قسمة_على_صفر",
+   "en": "ZeroDivisionError",
+   "kind": "builtin",
+   "desc": "يساوي «ZeroDivisionError» في Python."
+  },
+  {
+   "ar": "إيقاف_يدوي",
+   "en": "KeyboardInterrupt",
+   "kind": "builtin",
+   "desc": "يساوي «KeyboardInterrupt» في Python."
+  },
+  {
+   "ar": "خطأ_اسم",
+   "en": "NameError",
+   "kind": "builtin",
+   "desc": "يساوي «NameError» في Python."
+  },
+  {
+   "ar": "خطأ_خاصية",
+   "en": "AttributeError",
+   "kind": "builtin",
+   "desc": "يساوي «AttributeError» في Python."
+  },
+  {
+   "ar": "عشوائي",
+   "en": "random",
+   "kind": "builtin",
+   "desc": "يساوي «random» في Python."
+  },
+  {
+   "ar": "وقت",
+   "en": "time",
+   "kind": "builtin",
+   "desc": "يساوي «time» في Python."
+  },
+  {
+   "ar": "رياضيات",
+   "en": "math",
+   "kind": "builtin",
+   "desc": "يساوي «math» في Python."
+  },
+  {
+   "ar": "نظام",
+   "en": "os",
+   "kind": "builtin",
+   "desc": "يساوي «os» في Python."
+  },
+  {
+   "ar": "جيسون",
+   "en": "json",
+   "kind": "builtin",
+   "desc": "يساوي «json» في Python."
+  },
+  {
+   "ar": "تاريخ_ووقت",
+   "en": "datetime",
+   "kind": "builtin",
+   "desc": "يساوي «datetime» في Python."
+  },
+  {
+   "ar": "مسارات",
+   "en": "pathlib",
+   "kind": "builtin",
+   "desc": "يساوي «pathlib» في Python."
+  },
+  {
+   "ar": "طلبات",
+   "en": "requests",
+   "kind": "builtin",
+   "desc": "يساوي «requests» في Python."
+  },
+  {
+   "ar": "نظام_بايثون",
+   "en": "sys",
+   "kind": "builtin",
+   "desc": "يساوي «sys» في Python."
+  },
+  {
+   "ar": "نهاية",
+   "en": "end",
+   "kind": "builtin",
+   "desc": "يساوي «end» في Python."
+  },
+  {
+   "ar": "فاصل",
+   "en": "sep",
+   "kind": "builtin",
+   "desc": "يساوي «sep» في Python."
+  },
+  {
+   "ar": "مفتاح",
+   "en": "key",
+   "kind": "builtin",
+   "desc": "يساوي «key» في Python."
+  },
+  {
+   "ar": "عكسي",
+   "en": "reverse",
+   "kind": "builtin",
+   "desc": "يساوي «reverse» في Python."
+  },
+  {
+   "ar": "وضع",
+   "en": "mode",
+   "kind": "builtin",
+   "desc": "يساوي «mode» في Python."
+  },
+  {
+   "ar": "ثم",
+   "en": "; أو :",
+   "kind": "keyword",
+   "desc": "تفصل خطوتين في نفس السطر. بعد «إذا الشرط» تعني «إذا تحقق الشرط سوّ كذا»."
+  },
+  {
+   "ar": "قل",
+   "en": "print",
+   "kind": "keyword",
+   "desc": "قل(هلا) أو قل(الناتج) أو قل(كم عدد البيض) — يعرض كلام أو نتيجة."
+  },
+  {
+   "ar": "مرات",
+   "en": "",
+   "kind": "keyword",
+   "desc": "تجي بعد كرر: كرر ٥ مرات:"
+  },
+  {
+   "ar": "أضف",
+   "en": "append",
+   "kind": "keyword",
+   "desc": "أضف «تفاح» إلى السلة — يضيف عنصر لقائمة."
+  },
+  {
+   "ar": "إلى",
+   "en": "",
+   "kind": "keyword",
+   "desc": "تجي مع أضف: أضف X إلى القائمة."
+  },
+  {
+   "ar": "أكبر_من",
+   "en": ">",
+   "kind": "keyword",
+   "desc": "مقارنة: تساوي الرمز >"
+  },
+  {
+   "ar": "أصغر_من",
+   "en": "<",
+   "kind": "keyword",
+   "desc": "مقارنة: تساوي الرمز <"
+  },
+  {
+   "ar": "يساوي",
+   "en": "==",
+   "kind": "keyword",
+   "desc": "مقارنة: تساوي الرمز =="
+  },
+  {
+   "ar": "لا_يساوي",
+   "en": "!=",
+   "kind": "keyword",
+   "desc": "مقارنة: تساوي الرمز !="
+  },
+  {
+   "ar": "أكبر_أو_يساوي",
+   "en": ">=",
+   "kind": "keyword",
+   "desc": "مقارنة: تساوي الرمز >="
+  },
+  {
+   "ar": "أصغر_أو_يساوي",
+   "en": "<=",
+   "kind": "keyword",
+   "desc": "مقارنة: تساوي الرمز <="
+  },
+  {
+   "ar": "ارسم",
+   "en": "رسم بالذكاء",
+   "kind": "builtin",
+   "desc": "ارسم(سفينة في البحر واسمها سعود) — يرسم مشهد مباشرة بدون ذكاء."
+  },
+  {
+   "ar": "قول",
+   "en": "print",
+   "kind": "keyword",
+   "desc": "مثل قل: قول هلا والله — يطبع الكلام."
+  }
+ ],
+ "methods": [
+  {
+   "ar": "أضف",
+   "en": "append",
+   "kind": "method",
+   "desc": "يضيف عنصر في آخر القائمة."
+  },
+  {
+   "ar": "مدد",
+   "en": "extend",
+   "kind": "method",
+   "desc": "يضيف كل عناصر قائمة ثانية للقائمة."
+  },
+  {
+   "ar": "أدرج",
+   "en": "insert",
+   "kind": "method",
+   "desc": "يضيف عنصر في مكان محدد."
+  },
+  {
+   "ar": "أزل",
+   "en": "remove",
+   "kind": "method",
+   "desc": "يحذف أول عنصر يساوي القيمة."
+  },
+  {
+   "ar": "اسحب",
+   "en": "pop",
+   "kind": "method",
+   "desc": "يشيل عنصر ويرجعه (الأخير إذا ما حددت)."
+  },
+  {
+   "ar": "رتب",
+   "en": "sort",
+   "kind": "method",
+   "desc": "يساوي «sort» في Python."
+  },
+  {
+   "ar": "عد",
+   "en": "count",
+   "kind": "method",
+   "desc": "يساوي «count» في Python."
+  },
+  {
+   "ar": "موقع",
+   "en": "index",
+   "kind": "method",
+   "desc": "يساوي «index» في Python."
+  },
+  {
+   "ar": "قسم",
+   "en": "split",
+   "kind": "method",
+   "desc": "يقسم النص لقائمة حسب فاصل."
+  },
+  {
+   "ar": "اجمع",
+   "en": "join",
+   "kind": "method",
+   "desc": "يجمع قائمة نصوص في نص واحد بفاصل."
+  },
+  {
+   "ar": "استبدل",
+   "en": "replace",
+   "kind": "method",
+   "desc": "يبدل جزء من النص بجزء ثاني."
+  },
+  {
+   "ar": "قص",
+   "en": "strip",
+   "kind": "method",
+   "desc": "يشيل المسافات من بداية ونهاية النص."
+  },
+  {
+   "ar": "صغر",
+   "en": "lower",
+   "kind": "method",
+   "desc": "يحول الحروف الإنجليزية لصغيرة."
+  },
+  {
+   "ar": "كبر",
+   "en": "upper",
+   "kind": "method",
+   "desc": "يحول الحروف الإنجليزية لكبيرة."
+  },
+  {
+   "ar": "ابحث",
+   "en": "find",
+   "kind": "method",
+   "desc": "يرجع مكان أول ظهور لنص داخل نص، أو -1 إذا ما لقاه."
+  },
+  {
+   "ar": "يبدأ_ب",
+   "en": "startswith",
+   "kind": "method",
+   "desc": "يفحص إذا النص يبدأ بجزء معين."
+  },
+  {
+   "ar": "ينتهي_ب",
+   "en": "endswith",
+   "kind": "method",
+   "desc": "يفحص إذا النص ينتهي بجزء معين."
+  },
+  {
+   "ar": "نسق",
+   "en": "format",
+   "kind": "method",
+   "desc": "يحط قيم داخل نص."
+  },
+  {
+   "ar": "مفاتيح",
+   "en": "keys",
+   "kind": "method",
+   "desc": "يرجع كل المفاتيح في القاموس."
+  },
+  {
+   "ar": "قيم",
+   "en": "values",
+   "kind": "method",
+   "desc": "يرجع كل القيم في القاموس."
+  },
+  {
+   "ar": "عناصر",
+   "en": "items",
+   "kind": "method",
+   "desc": "يرجع كل (مفتاح، قيمة) في القاموس، غالباً مع for."
+  },
+  {
+   "ar": "هات",
+   "en": "get",
+   "kind": "method",
+   "desc": "يجيب قيمة مفتاح من القاموس، وإذا ما لقاه يرجع قيمة بديلة بدل الخطأ."
+  },
+  {
+   "ar": "حدث",
+   "en": "update",
+   "kind": "method",
+   "desc": "يضيف أو يغير مفاتيح في القاموس من قاموس ثاني."
+  },
+  {
+   "ar": "اقرأ",
+   "en": "read",
+   "kind": "method",
+   "desc": "يقرأ محتوى الملف كله كنص."
+  },
+  {
+   "ar": "اقرأ_الأسطر",
+   "en": "readlines",
+   "kind": "method",
+   "desc": "يقرأ الملف كقائمة أسطر."
+  },
+  {
+   "ar": "اكتب",
+   "en": "write",
+   "kind": "method",
+   "desc": "يكتب نص في الملف."
+  },
+  {
+   "ar": "أغلق",
+   "en": "close",
+   "kind": "method",
+   "desc": "يسكّر الملف. مع with ما تحتاجه."
+  },
+  {
+   "ar": "اعكس",
+   "en": "reverse",
+   "kind": "method",
+   "desc": "يساوي «reverse» في Python."
+  },
+  {
+   "ar": "انسخ",
+   "en": "copy",
+   "kind": "method",
+   "desc": "يساوي «copy» في Python."
+  },
+  {
+   "ar": "امسح",
+   "en": "clear",
+   "kind": "method",
+   "desc": "يساوي «clear» في Python."
+  },
+  {
+   "ar": "ضم",
+   "en": "add",
+   "kind": "method",
+   "desc": "يساوي «add» في Python."
+  },
+  {
+   "ar": "قسم_أسطر",
+   "en": "splitlines",
+   "kind": "method",
+   "desc": "يساوي «splitlines» في Python."
+  },
+  {
+   "ar": "رقمي",
+   "en": "isdigit",
+   "kind": "method",
+   "desc": "يساوي «isdigit» في Python."
+  },
+  {
+   "ar": "حروفي",
+   "en": "isalpha",
+   "kind": "method",
+   "desc": "يساوي «isalpha» في Python."
+  },
+  {
+   "ar": "عنون",
+   "en": "title",
+   "kind": "method",
+   "desc": "يساوي «title» في Python."
+  },
+  {
+   "ar": "وسط",
+   "en": "center",
+   "kind": "method",
+   "desc": "يساوي «center» في Python."
+  },
+  {
+   "ar": "أصفار_يسار",
+   "en": "zfill",
+   "kind": "method",
+   "desc": "يساوي «zfill» في Python."
+  },
+  {
+   "ar": "عدد_عشوائي",
+   "en": "randint",
+   "kind": "method",
+   "desc": "يساوي «randint» في Python."
+  },
+  {
+   "ar": "اختر",
+   "en": "choice",
+   "kind": "method",
+   "desc": "يساوي «choice» في Python."
+  },
+  {
+   "ar": "اخلط",
+   "en": "shuffle",
+   "kind": "method",
+   "desc": "يساوي «shuffle» في Python."
+  },
+  {
+   "ar": "نم",
+   "en": "sleep",
+   "kind": "method",
+   "desc": "يساوي «sleep» في Python."
+  },
+  {
+   "ar": "الآن",
+   "en": "now",
+   "kind": "method",
+   "desc": "يساوي «now» في Python."
+  },
+  {
+   "ar": "جذر",
+   "en": "sqrt",
+   "kind": "method",
+   "desc": "يساوي «sqrt» في Python."
+  },
+  {
+   "ar": "أرضية",
+   "en": "floor",
+   "kind": "method",
+   "desc": "يساوي «floor» في Python."
+  },
+  {
+   "ar": "سقف",
+   "en": "ceil",
+   "kind": "method",
+   "desc": "يساوي «ceil» في Python."
+  },
+  {
+   "ar": "حمل",
+   "en": "load",
+   "kind": "method",
+   "desc": "يساوي «load» في Python."
+  },
+  {
+   "ar": "حمل_نص",
+   "en": "loads",
+   "kind": "method",
+   "desc": "يساوي «loads» في Python."
+  },
+  {
+   "ar": "افرغ",
+   "en": "dump",
+   "kind": "method",
+   "desc": "يساوي «dump» في Python."
+  },
+  {
+   "ar": "افرغ_نص",
+   "en": "dumps",
+   "kind": "method",
+   "desc": "يساوي «dumps» في Python."
+  },
+  {
+   "ar": "موجود",
+   "en": "exists",
+   "kind": "method",
+   "desc": "يساوي «exists» في Python."
+  },
+  {
+   "ar": "مسار_كامل",
+   "en": "join",
+   "kind": "method",
+   "desc": "يجمع قائمة نصوص في نص واحد بفاصل."
+  },
+  {
+   "ar": "قائمة_الملفات",
+   "en": "listdir",
+   "kind": "method",
+   "desc": "يساوي «listdir» في Python."
+  },
+  {
+   "ar": "اصنع_مجلد",
+   "en": "makedirs",
+   "kind": "method",
+   "desc": "يساوي «makedirs» في Python."
+  },
+  {
+   "ar": "اقرأ_نص",
+   "en": "read_text",
+   "kind": "method",
+   "desc": "يساوي «read_text» في Python."
+  },
+  {
+   "ar": "اكتب_نص",
+   "en": "write_text",
+   "kind": "method",
+   "desc": "يساوي «write_text» في Python."
+  },
+  {
+   "ar": "مسار",
+   "en": "path",
+   "kind": "method",
+   "desc": "يساوي «path» في Python."
+  },
+  {
+   "ar": "هات_صفحة",
+   "en": "get",
+   "kind": "method",
+   "desc": "يجيب قيمة مفتاح من القاموس، وإذا ما لقاه يرجع قيمة بديلة بدل الخطأ."
+  },
+  {
+   "ar": "جيسون_الرد",
+   "en": "json",
+   "kind": "method",
+   "desc": "يساوي «json» في Python."
+  },
+  {
+   "ar": "رمز_الحالة",
+   "en": "status_code",
+   "kind": "method",
+   "desc": "يساوي «status_code» في Python."
+  }
+ ]
+}

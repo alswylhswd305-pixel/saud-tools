@@ -1,0 +1,107 @@
+--- a/spu_channels.c
++++ b/spu_channels.c
+@@ -2171,7 +2171,16 @@
+         static int neg_on = -1;   /* [sf-spuneg] SPU_NEG_CACHE=0 = old behaviour (misses never cached) */
+         if (neg_on < 0) { const char* ev = getenv("SPU_NEG_CACHE"); neg_on = (ev && ev[0] == '0') ? 0 : 1;
+                           fprintf(stderr, "[sf-spuneg] negative dispatch cache %s%c", neg_on ? "ON" : "OFF", 10); }
+-        if (neg_on) {
++        /* [sf-n3] Never cache a miss inside a resident bounded code span: the answer there depends on the slot's
++         * verify state, which the resolver advances (pending -> verified/rejected) without bumping dcache_residency,
++         * so a cached miss could outlive the verification. With two resident lifted overlays (SPU image 391227015,
++         * modules at LS 0x2F900 / 0x32A00) that stalled the game after the title (native_n2); SPU_NEG_CACHE=0 or
++         * SPU_DISPATCH_CACHE=0 cured it. Misses everywhere else (interpreted code) are still cached as in G9. */
++        int in_span = 0;
++        for (unsigned sl = 0; sl < 4; ++sl)
++            if (c->resident_code[sl].image_id && lsa >= c->resident_code[sl].lsa &&
++                lsa - c->resident_code[sl].lsa < c->resident_code[sl].size) { in_span = 1; break; }
++        if (neg_on && !in_span) {
+             e->fn = NULL; e->id = id; e->lsa = lsa; e->rgen = rgen;
+             e->residency = c->dcache_residency; e->image = c->image_id;
+             e->ovl = c->resident_ovl; e->task = c->resident_task;
+@@ -2306,6 +2315,26 @@
+     spu_overlay_register_region(content_ea, span, image_id);
+     spu_ovl_src* o = &s_ovl_src[s_ovl_src_count - 1];
+     o->load_lsa = load_lsa; o->code = copy; o->code_count = count;
++    return 1;
++}
++
++/* [sf-n2] Content-signature variant of the verified region: the title loads the module from its data files into a
++ * heap buffer, so the DMA source EA is not known ahead of time (Strikeforce SPU image 391227015 streams two code
++ * modules to LS 0x2F900 / 0x32A00 from 0x11xxxxxx). A GET of >= 512 bytes whose first 16 bytes equal `sig`,
++ * landing at load_lsa, makes the span resident (several spans may be resident at once, unlike the single
++ * resident_ovl of spu_overlay_register_sig); the lifted code is used only after the code segments compare equal.
++ * SF_N1_OVL_OFF=1 registers nothing (the code stays with the interpreter, as in G9). */
++int spu_overlay_register_sig_verified_region(const uint8_t sig[16], uint32_t load_lsa,
++    uint32_t span, int image_id, const spu_overlay_code_segment* code, unsigned count)
++{
++    { const char* e = getenv("SF_N1_OVL_OFF"); if (e && e[0] == '1') return 0; }
++    const int n = s_ovl_src_count;
++    if (!spu_overlay_register_verified_region(0u, load_lsa, span, image_id, code, count) || s_ovl_src_count != n + 1)
++        return 0;
++    spu_ovl_src* o = &s_ovl_src[n];
++    memcpy(o->sig, sig, 16); o->src_ea = 0;
++    o->has_sig = 1;
++    atomic_store_explicit(&s_ovl_has_sig, 1, memory_order_release);
+     return 1;
+ }
+ 
+@@ -2497,10 +2526,51 @@
+                 ea, size, os, on, ns, nn); }
+ }
+ 
++/* [sf-n1] SPU_DUMP_UNLIFTED=<dir>: capture run-time loaded SPU code that has no lift, so it can be lifted
++ * (SAUD Native Coverage). The first time the interpreter is about to run unlifted code at a new (image, LS pc),
++ * the whole 256 KB local store is written to <dir>/ls_img<id>_pc<pc>.bin, and <dir>/ls_img<id>_pc<pc>.txt lists the
++ * last single GETs this SPU thread made (source EA, LS address, size), marking the ones that cover the pc. Off when
++ * unset: then nothing here runs except one cached getenv. */
++#define SF_N1_RING 64
++static SPU_TLS uint32_t t_n1_ea[SF_N1_RING], t_n1_lsa[SF_N1_RING], t_n1_size[SF_N1_RING];
++static SPU_TLS unsigned t_n1_pos;
++static const char* sf_n1_dir(void)
++{
++    static int s = -1; static char d[400];
++    if (s < 0) { const char* e = getenv("SPU_DUMP_UNLIFTED"); s = (e && *e) ? 1 : 0; if (s) snprintf(d, sizeof d, "%s", e); }
++    return s ? d : NULL;
++}
++static void sf_n1_capture(spu_context* ctx, uint32_t p)
++{
++    const char* dir = sf_n1_dir(); if (!dir) return;
++    static uint64_t seen[128]; static unsigned nseen; static atomic_int lk;
++    uint64_t key = ((uint64_t)(uint32_t)ctx->image_id << 32) | p;
++    while (atomic_exchange(&lk, 1)) { }
++    unsigned k = 0; for (; k < nseen; k++) if (seen[k] == key) break;
++    int fresh = (k == nseen && nseen < 128); if (fresh) seen[nseen++] = key;
++    atomic_store(&lk, 0);
++    if (!fresh) return;
++    char path[512]; FILE* f;
++    snprintf(path, sizeof path, "%s/ls_img%d_pc%05X.bin", dir, ctx->image_id, p);
++    if ((f = fopen(path, "wb"))) { fwrite(ctx->ls, 1, SPU_LS_SIZE, f); fclose(f); }
++    snprintf(path, sizeof path, "%s/ls_img%d_pc%05X.txt", dir, ctx->image_id, p);
++    if ((f = fopen(path, "w"))) {
++        fprintf(f, "img %d pc 0x%05X lr 0x%05X\n", ctx->image_id, p, ctx->gpr[0]._u32[0] & SPU_LS_MASK);
++        for (unsigned i = 0; i < SF_N1_RING; i++) {
++            unsigned j = (t_n1_pos + i) % SF_N1_RING; if (!t_n1_size[j]) continue;
++            fprintf(f, "get ea 0x%08X lsa 0x%05X size 0x%X%s\n", t_n1_ea[j], t_n1_lsa[j], t_n1_size[j],
++                    (p >= t_n1_lsa[j] && p < t_n1_lsa[j] + t_n1_size[j]) ? "  <== covers pc" : "");
++        }
++        fclose(f);
++    }
++    fprintf(stderr, "[sf-n1] captured unlifted SPU code img=%d pc=0x%05X -> %s\n", ctx->image_id, p, dir); fflush(stderr);
++}
++
+ void spu_overlay_note_get(spu_context* ctx, uint32_t ea, const uint8_t* ls, uint32_t size)
+ {
+     uint32_t lsa = (uint32_t)(ls - ctx->ls);
+     spu_ovl_dump(ctx, ea, lsa, ls, size);
++    if (sf_n1_dir()) { unsigned _k = t_n1_pos++ % SF_N1_RING; t_n1_ea[_k] = ea; t_n1_lsa[_k] = lsa; t_n1_size[_k] = size; }   /* [sf-n1] */
+     for (unsigned slot = 0; slot < 4; ++slot) {
+         if (!ctx->resident_code[slot].image_id) continue;
+         uint32_t base = ctx->resident_code[slot].lsa;
+@@ -3260,6 +3330,7 @@
+               if (PS3_LOG_FIRST(_n, 8))
+                   fprintf(stderr, "[spu] img=%d interpreting unlifted LS 0x%05X "
+                           "(runtime-loaded code)\n", ctx->image_id, p);
++              sf_n1_capture(ctx, p);   /* [sf-n1] */
+               spu_interp_run(ctx, p);
+               return;
+           } }

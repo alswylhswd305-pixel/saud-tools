@@ -1,0 +1,95 @@
+{
+ "sessions": 11,
+ "minutes": 7.2,
+ "buttons": {
+  "square": {
+   "presses": 195,
+   "per_min": 27.1,
+   "hold_s": 29.2,
+   "median_hold_ms": 152
+  },
+  "cross": {
+   "presses": 130,
+   "per_min": 18.0,
+   "hold_s": 23.7,
+   "median_hold_ms": 152
+  },
+  "r1": {
+   "presses": 62,
+   "per_min": 8.6,
+   "hold_s": 11.3,
+   "median_hold_ms": 162
+  },
+  "triangle": {
+   "presses": 23,
+   "per_min": 3.2,
+   "hold_s": 2.9,
+   "median_hold_ms": 126
+  },
+  "start": {
+   "presses": 15,
+   "per_min": 2.1,
+   "hold_s": 3.0,
+   "median_hold_ms": 176
+  },
+  "up": {
+   "presses": 15,
+   "per_min": 2.1,
+   "hold_s": 2.5,
+   "median_hold_ms": 151
+  },
+  "down": {
+   "presses": 14,
+   "per_min": 1.9,
+   "hold_s": 2.8,
+   "median_hold_ms": 152
+  },
+  "circle": {
+   "presses": 5,
+   "per_min": 0.7,
+   "hold_s": 0.8,
+   "median_hold_ms": 150
+  },
+  "r3": {
+   "presses": 3,
+   "per_min": 0.4,
+   "hold_s": 0.4,
+   "median_hold_ms": 128
+  },
+  "left": {
+   "presses": 1,
+   "per_min": 0.1,
+   "hold_s": 0.1,
+   "median_hold_ms": 134
+  },
+  "l1": {
+   "presses": 1,
+   "per_min": 0.1,
+   "hold_s": 3.4,
+   "median_hold_ms": 3434
+  }
+ },
+ "together": [
+  {
+   "pair": [
+    "l1",
+    "square"
+   ],
+   "count": 8
+  }
+ ],
+ "sequences": [
+  {
+   "first": "up",
+   "then": "cross",
+   "count": 2
+  },
+  {
+   "first": "down",
+   "then": "cross",
+   "count": 1
+  }
+ ],
+ "left_stick_pct": 38.7,
+ "right_stick_pct": 1.9
+}

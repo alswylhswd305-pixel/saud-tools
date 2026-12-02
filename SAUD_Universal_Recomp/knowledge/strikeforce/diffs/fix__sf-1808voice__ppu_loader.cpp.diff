@@ -1,0 +1,37 @@
+--- a/ppu_loader.cpp
++++ b/ppu_loader.cpp
+@@ -2744,6 +2744,34 @@
+     ReleaseSRWLockExclusive(&lk);
+ }
+ 
++/* [sf-1808voice] LOG-ONLY entry trace for chosen guest functions, called from the lifted function itself, so it sees
++ * DIRECT calls (bl) and indirect ones (bctrl) alike.  SF_ENTRYTRACE=5C73E4,5C69B0,13350 arms it; unset = one load, nothing printed.
++ * Prints the first 400 entries per run (then every 1000th) with the thread, the return address in ctx->lr, r3..r6 and the guest caller. */
++extern "C" void sf_entry_trace(ppu_context* ctx, uint32_t addr)
++{
++    static int armed = -1; static uint32_t want[16]; static int nwant = 0;
++    static volatile LONG hits[16];
++    if (armed < 0) {
++        armed = 0;
++        const char* e = getenv("SF_ENTRYTRACE");
++        if (e && *e) {
++            const char* p = e;
++            while (*p && nwant < 16) { char* q; unsigned long v = strtoul(p, &q, 16); if (q == p) break; want[nwant++] = (uint32_t)v; p = (*q == ',') ? q + 1 : q; if (!*q) break; }
++            armed = nwant > 0;
++            if (armed) { fprintf(stderr, "[entry] armed SF_ENTRYTRACE=%s (%d addresses)\n", e, nwant); fflush(stderr); }
++        }
++    }
++    if (!armed) return;
++    int w = -1; for (int i = 0; i < nwant; i++) if (want[i] == addr) { w = i; break; }
++    if (w < 0) return;
++    LONG n = InterlockedIncrement(&hits[w]);
++    if (n > 400 && (n % 1000) != 0) return;
++    char who[64]; ppu_guest_caller(who, sizeof who);
++    fprintf(stderr, "[entry] 0x%08X n=%ld tid=%llu lr=0x%08X r3=0x%08X r4=0x%08X r5=0x%08X r6=0x%08X from=%s\n",
++            addr, (long)n, (unsigned long long)ctx->thread_id, (uint32_t)ctx->lr, (uint32_t)ctx->gpr[3], (uint32_t)ctx->gpr[4],
++            (uint32_t)ctx->gpr[5], (uint32_t)ctx->gpr[6], who);
++    fflush(stderr);
++}
+ /* ps3_indirect_call_to: dispatch to an explicit guest target with CTR left as
+  * the guest had it (b<cond>lrl branches through LR; CTR must not change). */
+ static PPU_THREAD_LOCAL uint32_t g_icall_target;

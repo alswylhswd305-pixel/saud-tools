@@ -1,0 +1,32 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -28,6 +28,7 @@
+ #include "rsx_fp_decompiler.h"   /* rsx_fp_shadow_desc in D3D12DrawRecord */
+ #include "cellGcmSys.h"   /* cellGcmGetDisplayBufferByFlipIndex: the flipped buffer, for the drop counters */
+ #include "rsx_present_thread.h"
++#include "sf_pso_library.h"   /* [sf-psolib] */
+ #include <stdio.h>
+ #include <string.h>
+ #include <stdlib.h>
+@@ -4021,8 +4022,11 @@
+     pd.SampleDesc.Count = 1;
+ 
+     ID3D12PipelineState* pso = NULL;
+-    hr = s_d3d.device->lpVtbl->CreateGraphicsPipelineState(
+-        s_d3d.device, &pd, &IID_ID3D12PipelineState, (void**)&pso);
++    {   /* [sf-psolib] persistent pipeline library next to the shader cache (SF_PSOCACHE_OFF=1 = plain create) */
++        static char lp[700]; static int lp_init = 0;
++        if (!lp_init) { lp_init = 1; const char* d = sc_dir(); if (d && d[0]) snprintf(lp, sizeof lp, "%s\\sf_psolib_v1.bin", d); }
++        hr = sfpso_create(s_d3d.device, lp[0] ? lp : NULL, &pd, &pso, NULL);
++    }
+     pb->lpVtbl->Release(pb);
+     if (FAILED(hr)) {
+         static int _e3=0; if (PS3_LOG_FIRST(_e3, 16)) printf("[FP] PSO FAIL (fp=0x%08X, 0x%08lX)\n", fp_addr, hr);
+@@ -8294,6 +8298,7 @@
+ }
+ static void sf_draw_gate_frame(void)
+ {
++    sfpso_save(3000);   /* [sf-psolib] persist new pipelines at most every 3 s */
+     { extern void rsx_census_frame(void); rsx_census_frame(); }   /* RSX_CENSUS (log-only) */
+     faces_ctl_frame();
+     static int list_at = -2;

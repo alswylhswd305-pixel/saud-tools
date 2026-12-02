@@ -1,0 +1,96 @@
+SF_LWCOND=2 + SF_LWCTRACE=1 test log (excerpt). Test copy only. Built from the existing exe_copies\1807trace; nothing rebuilt, no code changed.
+
+================ run_20261128-133633_lwcond2  (130 s boot-only)
+--- harness run_log.txt (shots omitted)
+13:36:33 backup -> C:\Users\souds\Documents\Codex\ps3recomp-v020-test\sfauto\fix1807trace\backup_20261128-133633
+13:36:33 bat PLAY_Strikeforce_1807trace.bat env ['SF_LWCOND=2', 'SF_LWCTRACE=1', 'AUDIO_WAV=C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fix1807trace\\run_20261128-133633_lwcond2\\out.wav']
+13:36:33 Win32_Process Create -> 0,5196
+13:36:34 our game pid 22344 (cmd 5196)
+13:36:36 logs ['b1807trace_20261128-133634_stderr.log', 'b1807trace_20261128-133634_stdout.log'] stdout C:\Users\souds\Documents\Codex\ps3recomp-v020-test\play_logs\b1807trace_20261128-133634_stdout.log
+13:38:48 closed own pid 22344
+13:38:52 still alive after close: False
+13:38:52 RUN_DONE C:\Users\souds\Documents\Codex\ps3recomp-v020-test\sfauto\fix1807trace\run_20261128-133633_lwcond2
+
+--- stderr: [sf-lwc] mode / first-signal lines (first 20)
+[sf-lwc] 1801_audio SF_LWCOND=2 (real wait/signal for every cond)
+[sf-lwc] cond 0x11103350 -> real wait (first signal, lr=0x0001A4FC tid=10, real_conds=1)
+[sf-lwc] cond 0x119FA118 -> real wait (first signal_all, lr=0x000285B0 tid=1, real_conds=2)
+[sf-lwc] cond 0x119FA140 -> real wait (first signal_all, lr=0x0002B148 tid=15, real_conds=3)
+[sf-lwc] cond 0x11ADB158 -> real wait (first signal, lr=0x0001C168 tid=10, real_conds=4)
+[sf-lwc] cond 0x119FA650 -> real wait (first signal_all, lr=0x000237E4 tid=1, real_conds=5)
+[sf-lwc] cond 0x119FA678 -> real wait (first signal_all, lr=0x00024034 tid=16, real_conds=6)
+
+--- stderr: last 3 [sf-lwc] stats
+[sf-lwc] stats dt=10.0s signal_all=342 (0.0/s) signal=30919 (281.2/s) real_wait=42311 (386.7/s) timeout=20110 poll_wait=0 real_conds=6 eperm_poll=0
+[sf-lwc] stats dt=10.0s signal_all=342 (0.0/s) signal=33732 (281.3/s) real_wait=46225 (391.4/s) timeout=21932 poll_wait=0 real_conds=6 eperm_poll=0
+[sf-lwc] stats dt=10.0s signal_all=342 (0.0/s) signal=36544 (281.1/s) real_wait=50085 (385.8/s) timeout=23766 poll_wait=0 real_conds=6 eperm_poll=0
+
+--- stderr: last per-cond accounting for the Ksl worker conds (threads 18/19/20) and others
+[sf-lwct1805] cond 11E54F50 mtx 11E54F58 real=0 d10s: wreal=0 wpoll=0 wto=0 s1=0 sall=0 sto=0 miss=0 notown=0 create=0 | lastW 18@2B1BC lastS 0@0 | waiters: 18(lr=2B1BC age=130013ms to=0)
+[sf-lwct1805] cond 11E557C0 mtx 11E557C8 real=0 d10s: wreal=0 wpoll=0 wto=0 s1=0 sall=0 sto=0 miss=0 notown=0 create=0 | lastW 19@2B1BC lastS 0@0 | waiters: 19(lr=2B1BC age=130012ms to=0)
+[sf-lwct1805] cond 11E54CC0 mtx 11E54CC8 real=0 d10s: wreal=0 wpoll=0 wto=0 s1=0 sall=0 sto=0 miss=0 notown=0 create=0 | lastW 20@200E4 lastS 0@0 | waiters: 20(lr=200E4 age=130012ms to=0)
+[sf-lwct1805] cond 119FA080 mtx 119FA088 real=0 d10s: wreal=0 wpoll=0 wto=0 s1=0 sall=0 sto=0 miss=0 notown=0 create=1 | lastW 0@0 lastS 0@0 | waiters: none
+[sf-lwct1805] cond 119FA650 mtx 119FA658 real=1 d10s: wreal=0 wpoll=0 wto=0 s1=0 sall=0 sto=0 miss=0 notown=0 create=0 | lastW 16@23F58 lastS 1@237E4 | waiters: 16(lr=23F58 age=30189ms to=0)
+[sf-lwct1805] cond 11ADB158 mtx 11ADB160 real=1 d10s: wreal=3710 wpoll=0 wto=1834 s1=1875 sall=0 sto=0 miss=0 notown=0 create=0 | lastW 17@1DA70 lastS 10@1C168 | waiters: none
+
+================ run_20261128-133928_lwcond2_long  (boot + title + load + 90 s walking)
+--- harness run_log.txt (shots omitted)
+13:39:28 backup -> C:\Users\souds\Documents\Codex\ps3recomp-v020-test\sfauto\fix1807trace\backup_20261128-133928
+13:39:28 bat PLAY_Strikeforce_1807trace.bat env ['SF_LWCOND=2', 'SF_LWCTRACE=1', 'AUDIO_WAV=C:\\Users\\souds\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\fix1807trace\\run_20261128-133928_lwcond2_long\\out.wav']
+13:39:29 Win32_Process Create -> 0,30708
+13:39:29 our game pid 37504 (cmd 30708)
+13:39:31 logs ['b1807trace_20261128-133929_stderr.log', 'b1807trace_20261128-133929_stdout.log'] stdout C:\Users\souds\Documents\Codex\ps3recomp-v020-test\play_logs\b1807trace_20261128-133929_stdout.log
+13:41:48 draws >= 6 held (6)
+13:41:54 press 0x0008 40 (START title)
+13:42:03 press 0x4000 40 (CROSS Continue)
+13:42:10 press 0x4000 40 (CROSS file 1)
+13:42:15 press 0x4000 40 (CROSS Yes load)
+13:42:49 draws >= 150 held (812)
+13:42:56 press 0x4000 20 (dismiss tutorial text)
+13:43:04 press 0x10000 120 128 0 (walk forward)
+13:43:07 press 0x10000 120 128 0 (walk forward)
+13:43:12 press 0x10000 120 128 255 (walk back)
+13:43:15 press 0x10000 120 128 255 (walk back)
+13:43:19 press 0x10000 90 128 0 (play walk)
+13:43:26 press 0x10000 90 128 255 (play walk)
+13:43:32 press 0x10000 90 128 0 (play walk)
+13:43:37 press 0x10000 90 128 255 (play walk)
+13:43:43 press 0x10000 90 128 0 (play walk)
+13:43:49 press 0x10000 90 128 255 (play walk)
+13:43:55 press 0x10000 90 128 0 (play walk)
+13:44:01 press 0x10000 90 128 255 (play walk)
+13:44:07 press 0x10000 90 128 0 (play walk)
+13:44:14 press 0x10000 90 128 255 (play walk)
+13:44:19 press 0x10000 90 128 0 (play walk)
+13:44:25 press 0x10000 90 128 255 (play walk)
+13:44:31 press 0x10000 90 128 0 (play walk)
+13:44:37 press 0x10000 90 128 255 (play walk)
+13:44:43 press 0x10000 90 128 0 (play walk)
+13:44:48 play phase done 90 s
+13:44:49 closed own pid 37504
+13:44:52 still alive after close: False
+13:44:52 RUN_DONE C:\Users\souds\Documents\Codex\ps3recomp-v020-test\sfauto\fix1807trace\run_20261128-133928_lwcond2_long
+
+--- stderr: [sf-lwc] mode / first-signal lines (first 20)
+[sf-lwc] 1801_audio SF_LWCOND=2 (real wait/signal for every cond)
+[sf-lwc] cond 0x11103350 -> real wait (first signal, lr=0x0001A4FC tid=10, real_conds=1)
+[sf-lwc] cond 0x119FA118 -> real wait (first signal_all, lr=0x000285B0 tid=1, real_conds=2)
+[sf-lwc] cond 0x119FA140 -> real wait (first signal_all, lr=0x0002B148 tid=15, real_conds=3)
+[sf-lwc] cond 0x11ADB158 -> real wait (first signal, lr=0x0001C168 tid=10, real_conds=4)
+[sf-lwc] cond 0x119FA650 -> real wait (first signal_all, lr=0x000237E4 tid=1, real_conds=5)
+[sf-lwc] cond 0x119FA678 -> real wait (first signal_all, lr=0x00024034 tid=16, real_conds=6)
+[sf-lwc] cond 0x119FA080 -> real wait (first signal_all, lr=0x0002BAE4 tid=15, real_conds=7)
+[sf-lwc] cond 0x119FA0A8 -> real wait (first signal_all, lr=0x0002B8DC tid=27, real_conds=8)
+
+--- stderr: last 3 [sf-lwc] stats
+[sf-lwc] stats dt=10.0s signal_all=984 (0.0/s) signal=74927 (225.5/s) real_wait=115786 (410.8/s) timeout=60277 poll_wait=0 real_conds=8 eperm_poll=0
+[sf-lwc] stats dt=10.0s signal_all=984 (0.0/s) signal=77184 (225.7/s) real_wait=119896 (410.9/s) timeout=62512 poll_wait=0 real_conds=8 eperm_poll=0
+[sf-lwc] stats dt=10.0s signal_all=984 (0.0/s) signal=79447 (226.3/s) real_wait=124016 (412.0/s) timeout=64758 poll_wait=0 real_conds=8 eperm_poll=0
+
+--- stderr: last per-cond accounting for the Ksl worker conds (threads 18/19/20) and others
+[sf-lwct1805] cond 11E54F50 mtx 11E54F58 real=0 d10s: wreal=0 wpoll=0 wto=0 s1=0 sall=0 sto=0 miss=0 notown=0 create=0 | lastW 18@2B1BC lastS 0@0 | waiters: 18(lr=2B1BC age=310034ms to=0)
+[sf-lwct1805] cond 11E557C0 mtx 11E557C8 real=0 d10s: wreal=0 wpoll=0 wto=0 s1=0 sall=0 sto=0 miss=0 notown=0 create=0 | lastW 19@2B1BC lastS 0@0 | waiters: 19(lr=2B1BC age=310034ms to=0)
+[sf-lwct1805] cond 11E54CC0 mtx 11E54CC8 real=0 d10s: wreal=0 wpoll=0 wto=0 s1=0 sall=0 sto=0 miss=0 notown=0 create=0 | lastW 20@200E4 lastS 0@0 | waiters: 20(lr=200E4 age=310033ms to=0)
+[sf-lwct1805] cond 119FA080 mtx 119FA088 real=1 d10s: wreal=0 wpoll=0 wto=0 s1=0 sall=0 sto=0 miss=0 notown=0 create=0 | lastW 30@2B898 lastS 15@2BAE4 | waiters: 30(lr=2B898 age=40524ms to=0)
+[sf-lwct1805] cond 119FA650 mtx 119FA658 real=1 d10s: wreal=0 wpoll=0 wto=0 s1=0 sall=0 sto=0 miss=0 notown=0 create=0 | lastW 16@23F58 lastS 1@237E4 | waiters: 16(lr=23F58 age=137283ms to=0)
+[sf-lwct1805] cond 11ADB158 mtx 11ADB160 real=1 d10s: wreal=3734 wpoll=0 wto=1859 s1=1876 sall=0 sto=0 miss=0 notown=0 create=0 | lastW 17@1DA70 lastS 10@1C168 | waiters: 17(lr=1DA70 age=0ms to=5 SIG)

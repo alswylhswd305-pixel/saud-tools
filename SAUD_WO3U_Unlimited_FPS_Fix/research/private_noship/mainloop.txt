@@ -1,0 +1,694 @@
+r2e0ee0:  	pushq	%rbx
+r2e0ee2:  	pushq	%r12
+r2e0ee4:  	pushq	%r13
+r2e0ee6:  	subq	$0xc0, %rsp
+r2e0eed:  	cmpb	$0x0, 0x21(%rcx)
+r2e0ef1:  	movq	%rdx, %r12
+r2e0ef4:  	movq	0x8de8bd(%rip), %rbx    # rbbf7b8 <NvOptimusEnablement+0x2f074>
+r2e0efb:  	movq	%rcx, %r13
+r2e0efe:  	movq	%rbx, 0xe0(%rsp)
+r2e0f06:  	je	r2e0f21 <.text+0x2dff21>
+r2e0f08:  	movl	$0x5, 0x8(%rdx)
+r2e0f0f:  	movl	$0x5, %eax
+r2e0f14:  	addq	$0xc0, %rsp
+r2e0f1b:  	popq	%r13
+r2e0f1d:  	popq	%r12
+r2e0f1f:  	popq	%rbx
+r2e0f20:  	retq
+r2e0f21:  	movq	%r12, 0x18(%rcx)
+r2e0f25:  	leaq	0x154f8(%rdx), %rbx
+r2e0f2c:  	movq	%rsi, 0xb8(%rsp)
+r2e0f34:  	xorl	%esi, %esi
+r2e0f36:  	movl	%esi, 0x8(%rdx)
+r2e0f39:  	movb	%sil, 0xb1(%rdx)
+r2e0f40:  	movq	%rsi, 0x15620(%rdx)
+r2e0f47:  	movq	%rdi, 0xb0(%rsp)
+r2e0f4f:  	movl	$0x1, %edi
+r2e0f54:  	movq	%r15, 0xa0(%rsp)
+r2e0f5c:  	leaq	0x15358(%rdx), %r15
+r2e0f63:  	movq	%rsi, (%r15)
+r2e0f66:  	movl	%esi, 0x8(%r15)
+r2e0f6a:  	movl	%edi, 0x14(%r15)
+r2e0f6e:  	testq	%rbx, %rbx
+r2e0f71:  	je	r2e0f95 <.text+0x2dff95>
+r2e0f73:  	movq	%rbx, %rcx
+r2e0f76:  	callq	r1fd350 <.text+0x1fc350>
+r2e0f7b:  	leaq	0x98(%rbx), %rcx
+r2e0f82:  	movq	%rsi, 0x90(%rbx)
+r2e0f89:  	callq	r1fd350 <.text+0x1fc350>
+r2e0f8e:  	movb	%sil, 0x120(%rbx)
+r2e0f95:  	movq	(%r12), %rax
+r2e0f99:  	movq	%r12, %rcx
+r2e0f9c:  	callq	*0x60(%rax)
+r2e0f9f:  	cmpb	%sil, 0x21(%r13)
+r2e0fa3:  	je	r2e0fb3 <.text+0x2dffb3>
+r2e0fa5:  	movl	$0x5, 0x8(%r12)
+r2e0fae:  	jmp	r2e1a45 <.text+0x2e0a45>
+r2e0fb3:  	movq	0x8e8cde(%rip), %rcx    # rbc9c98 <NvOptimusEnablement+0x39554>
+r2e0fba:  	movq	%rbp, 0xe8(%rsp)
+r2e0fc2:  	movq	%r14, 0xa8(%rsp)
+r2e0fca:  	movaps	%xmm6, 0x90(%rsp)
+r2e0fd2:  	movaps	%xmm7, 0x80(%rsp)
+r2e0fda:  	movaps	%xmm8, 0x70(%rsp)
+r2e0fe0:  	movaps	%xmm9, 0x60(%rsp)
+r2e0fe6:  	movaps	%xmm10, 0x50(%rsp)
+r2e0fec:  	movaps	%xmm11, 0x40(%rsp)
+r2e0ff2:  	movl	$0x1010100, 0x912(%rcx) # imm = 0x1010100
+r2e0ffc:  	callq	r4e1c90 <.text+0x4e0c90>
+r2e1001:  	movq	0x8e8c90(%rip), %rcx    # rbc9c98 <NvOptimusEnablement+0x39554>
+r2e1008:  	callq	r4e2490 <.text+0x4e1490>
+r2e100d:  	cmpb	%sil, 0x20(%r13)
+r2e1011:  	je	r2e10a5 <.text+0x2e00a5>
+r2e1017:  	movss	0x7ff5d1(%rip), %xmm7   # rae05f0
+r2e101f:  	callq	r19860 <.text+0x18860>
+r2e1024:  	testb	%al, %al
+r2e1026:  	je	r2e1032 <.text+0x2e0032>
+r2e1028:  	movss	0x7ff430(%rip), %xmm6   # rae0460
+r2e1030:  	jmp	r2e103a <.text+0x2e003a>
+r2e1032:  	movss	0x7ff416(%rip), %xmm6   # rae0450
+r2e103a:  	cmpl	$0x2, 0x8(%r13)
+r2e103f:  	jne	r2e1051 <.text+0x2e0051>
+r2e1041:  	movss	0x7ff5e3(%rip), %xmm7   # rae062c
+r2e1049:  	movss	0x7ff3a7(%rip), %xmm6   # rae03f8
+r2e1051:  	movl	%esi, %ebx
+r2e1053:  	setne	%bl
+r2e1056:  	callq	r2e0ca0 <.text+0x2dfca0>
+r2e105b:  	cmpl	%esi, 0x24(%rax)
+r2e105e:  	je	r2e1080 <.text+0x2e0080>
+r2e1060:  	callq	r19860 <.text+0x18860>
+r2e1065:  	testb	%al, %al
+r2e1067:  	jne	r2e1080 <.text+0x2e0080>
+r2e1069:  	callq	r2e44d0 <.text+0x2e34d0>
+r2e106e:  	movq	%rax, %rcx
+r2e1071:  	xorl	%r9d, %r9d
+r2e1074:  	xorl	%r8d, %r8d
+r2e1077:  	xorl	%edx, %edx
+r2e1079:  	callq	r2e4760 <.text+0x2e3760>
+r2e107e:  	jmp	r2e10a5 <.text+0x2e00a5>
+r2e1080:  	callq	r2e44d0 <.text+0x2e34d0>
+r2e1085:  	movl	%ebx, 0x30(%rsp)
+r2e1089:  	movq	%rax, %rcx
+r2e108c:  	movss	%xmm6, 0x28(%rsp)
+r2e1092:  	xorl	%r9d, %r9d
+r2e1095:  	xorl	%r8d, %r8d
+r2e1098:  	movss	%xmm7, 0x20(%rsp)
+r2e109e:  	xorl	%edx, %edx
+r2e10a0:  	callq	r2e4550 <.text+0x2e3550>
+r2e10a5:  	movsd	0x7ff23a(%rip), %xmm8   # rae02e8
+r2e10ae:  	movq	%rsi, %rbx
+r2e10b1:  	movss	0x7febfe(%rip), %xmm9   # radfcb8
+r2e10ba:  	movss	0x7feab5(%rip), %xmm10  # radfb78
+r2e10c3:  	movsd	0x7fea74(%rip), %xmm11  # radfb40
+r2e10cc:  	movsd	0x7ff19c(%rip), %xmm7   # rae0270
+r2e10d4:  	leaq	0x15590(%r12), %r14
+r2e10dc:  	nopl	(%rax)
+r2e10e0:  	cmpb	$0x0, 0x20(%r13)
+r2e10e5:  	leaq	0x10(%r12), %rdi
+r2e10ea:  	je	r2e1101 <.text+0x2e0101>
+r2e10ec:  	callq	r2e44d0 <.text+0x2e34d0>
+r2e10f1:  	movq	%rax, %rcx
+r2e10f4:  	callq	r2e4800 <.text+0x2e3800>
+r2e10f9:  	testb	%al, %al
+r2e10fb:  	jne	r2e1101 <.text+0x2e0101>
+r2e10fd:  	movb	%al, 0x20(%r13)
+r2e1101:  	callq	r2dca00 <.text+0x2dba00>
+r2e1106:  	movq	%r12, %rcx
+r2e1109:  	callq	r2e3010 <.text+0x2e2010>
+r2e110e:  	movq	(%r12), %rax
+r2e1112:  	movq	%r12, %rcx
+r2e1115:  	callq	*0x10(%rax)
+r2e1118:  	movq	%rdi, %rsi
+r2e111b:  	movl	$0x14, %ebp
+r2e1120:  	movq	(%rsi), %rdi
+r2e1123:  	testq	%rdi, %rdi
+r2e1126:  	je	r2e1142 <.text+0x2e0142>
+r2e1128:  	nopl	(%rax,%rax)
+r2e1130:  	movq	(%rdi), %rax
+r2e1133:  	movq	%rdi, %rcx
+r2e1136:  	callq	*0x10(%rax)
+r2e1139:  	movq	0x8(%rdi), %rdi
+r2e113d:  	testq	%rdi, %rdi
+r2e1140:  	jne	r2e1130 <.text+0x2e0130>
+r2e1142:  	addq	$0x8, %rsi
+r2e1146:  	subq	$0x1, %rbp
+r2e114a:  	jne	r2e1120 <.text+0x2e0120>
+r2e114c:  	movq	0x8e3bad(%rip), %rcx    # rbc4d00 <NvOptimusEnablement+0x345bc>
+r2e1153:  	callq	r1eed80 <.text+0x1edd80>
+r2e1158:  	movq	%r15, %rcx
+r2e115b:  	callq	r1ff730 <.text+0x1fe730>
+r2e1160:  	cmpb	%bpl, 0x15618(%r12)
+r2e1168:  	je	r2e11aa <.text+0x2e01aa>
+r2e116a:  	movd	0x1558c(%r12), %xmm0
+r2e1174:  	leaq	0x15580(%r12), %r8
+r2e117c:  	movss	0x15588(%r12), %xmm3
+r2e1186:  	movq	%r14, %rdx
+r2e1189:  	movq	0x8e3b78(%rip), %rcx    # rbc4d08 <NvOptimusEnablement+0x345c4>
+r2e1190:  	cvtdq2ps	%xmm0, %xmm0
+r2e1193:  	divss	%xmm9, %xmm0
+r2e1198:  	mulss	%xmm10, %xmm0
+r2e119d:  	movss	%xmm0, 0x20(%rsp)
+r2e11a3:  	callq	r20ebd0 <.text+0x20dbd0>
+r2e11a8:  	jmp	r2e11af <.text+0x2e01af>
+r2e11aa:  	orb	$-0x80, 0x8(%r14)
+r2e11af:  	leaq	0xe0(%r12), %rdi
+r2e11b7:  	movl	$0x2, %esi
+r2e11bc:  	nopl	(%rax)
+r2e11c0:  	movq	%rdi, %rcx
+r2e11c3:  	callq	r1edc60 <.text+0x1ecc60>
+r2e11c8:  	addq	$0xa938, %rdi           # imm = 0xA938
+r2e11cf:  	subq	$0x1, %rsi
+r2e11d3:  	jne	r2e11c0 <.text+0x2e01c0>
+r2e11d5:  	movq	0x8e3b04(%rip), %rcx    # rbc4ce0 <NvOptimusEnablement+0x3459c>
+r2e11dc:  	callq	r1edc60 <.text+0x1ecc60>
+r2e11e1:  	movq	0x8e8ad0(%rip), %r14    # rbc9cb8 <NvOptimusEnablement+0x39574>
+r2e11e8:  	testq	%r14, %r14
+r2e11eb:  	je	r2e136d <.text+0x2e036d>
+r2e11f1:  	movq	0x8e3b38(%rip), %rax    # rbc4d30 <NvOptimusEnablement+0x345ec>
+r2e11f8:  	testq	%rax, %rax
+r2e11fb:  	je	r2e1207 <.text+0x2e0207>
+r2e11fd:  	cmpb	%sil, 0x60(%rax)
+r2e1201:  	jne	r2e136d <.text+0x2e036d>
+r2e1207:  	movl	$0x1, %r8d
+r2e120d:  	leaq	0x7fcb0c(%rip), %r15    # raddd20
+r2e1214:  	movl	%r8d, %edi
+r2e1217:  	movq	(%r15), %rdx
+r2e121a:  	testq	%rdx, %rdx
+r2e121d:  	je	r2e1279 <.text+0x2e0279>
+r2e121f:  	movl	0x8(%r15), %eax
+r2e1223:  	movl	%eax, %ecx
+r2e1225:  	andl	$0x1f, %ecx
+r2e1228:  	testl	%eax, %eax
+r2e122a:  	jns	r2e1232 <.text+0x2e0232>
+r2e122c:  	addl	$0x1f, %eax
+r2e122f:  	subl	$0x20, %ecx
+r2e1232:  	sarl	$0x5, %eax
+r2e1235:  	cltq
+r2e1237:  	movl	0x10(%r14,%rax,4), %eax
+r2e123c:  	btl	%ecx, %eax
+r2e123f:  	jae	r2e1279 <.text+0x2e0279>
+r2e1241:  	movl	%edi, %ecx
+r2e1243:  	movl	%edi, %eax
+r2e1245:  	andl	$0x1f, %ecx
+r2e1248:  	testl	%edi, %edi
+r2e124a:  	jns	r2e1252 <.text+0x2e0252>
+r2e124c:  	leal	0x1f(%rdi), %eax
+r2e124f:  	subl	$0x20, %ecx
+r2e1252:  	sarl	$0x5, %eax
+r2e1255:  	movl	%r8d, %ebp
+r2e1258:  	movslq	%eax, %rsi
+r2e125b:  	shll	%cl, %ebp
+r2e125d:  	testl	%ebp, 0x8(%r14,%rsi,4)
+r2e1262:  	jne	r2e1279 <.text+0x2e0279>
+r2e1264:  	callq	*%rdx
+r2e1266:  	movl	$0x1, %r8d
+r2e126c:  	testb	%al, %al
+r2e126e:  	je	r2e1279 <.text+0x2e0279>
+r2e1270:  	orl	%ebp, 0x8(%r14,%rsi,4)
+r2e1275:  	orl	%ebp, (%r14,%rsi,4)
+r2e1279:  	incl	%edi
+r2e127b:  	addq	$0x10, %r15
+r2e127f:  	cmpl	$0x2c, %edi
+r2e1282:  	jb	r2e1217 <.text+0x2e0217>
+r2e1284:  	xorl	%eax, %eax
+r2e1286:  	movl	%eax, 0x10(%r14)
+r2e128a:  	cmpb	%al, 0x90c5ea(%rip)     # rbed87a <NvOptimusEnablement+0x5d136>
+r2e1290:  	je	r2e12b5 <.text+0x2e02b5>
+r2e1292:  	movl	0x926250(%rip), %eax    # rc074e8 <NvOptimusEnablement+0x76da4>
+r2e1298:  	incl	%eax
+r2e129a:  	movl	%eax, 0x926248(%rip)    # rc074e8 <NvOptimusEnablement+0x76da4>
+r2e12a0:  	cmpl	$0xe10, %eax            # imm = 0xE10
+r2e12a5:  	jb	r2e1365 <.text+0x2e0365>
+r2e12ab:  	xorl	%ecx, %ecx
+r2e12ad:  	movl	%ecx, 0x926235(%rip)    # rc074e8 <NvOptimusEnablement+0x76da4>
+r2e12b3:  	jmp	r2e12b7 <.text+0x2e02b7>
+r2e12b5:  	xorl	%ecx, %ecx
+r2e12b7:  	cmpb	$0x0, 0x90c5bb(%rip)    # rbed879 <NvOptimusEnablement+0x5d135>
+r2e12be:  	jne	r2e1365 <.text+0x2e0365>
+r2e12c4:  	movl	%ecx, %eax
+r2e12c6:  	movq	%rcx, %r9
+r2e12c9:  	nopl	(%rax)
+r2e12d0:  	movl	%eax, %ecx
+r2e12d2:  	movl	%eax, %edx
+r2e12d4:  	andl	$0x1f, %ecx
+r2e12d7:  	testl	%eax, %eax
+r2e12d9:  	jns	r2e12e1 <.text+0x2e02e1>
+r2e12db:  	leal	0x1f(%rax), %edx
+r2e12de:  	subl	$0x20, %ecx
+r2e12e1:  	sarl	$0x5, %edx
+r2e12e4:  	shll	%cl, %r8d
+r2e12e7:  	movslq	%edx, %rcx
+r2e12ea:  	movl	(%r14,%rcx,4), %edx
+r2e12ee:  	testl	%edx, %r8d
+r2e12f1:  	jne	r2e1305 <.text+0x2e0305>
+r2e12f3:  	incl	%eax
+r2e12f5:  	incq	%r9
+r2e12f8:  	movl	$0x1, %r8d
+r2e12fe:  	cmpl	$0x2c, %eax
+r2e1301:  	jl	r2e12d0 <.text+0x2e02d0>
+r2e1303:  	jmp	r2e1365 <.text+0x2e0365>
+r2e1305:  	notl	%r8d
+r2e1308:  	leaq	(%r9,%r9,2), %rax
+r2e130c:  	andl	%edx, %r8d
+r2e130f:  	movl	%r8d, (%r14,%rcx,4)
+r2e1313:  	leaq	0x8bce56(%rip), %rcx    # rb9e170 <NvOptimusEnablement+0xda2c>
+r2e131a:  	cmpb	$0x0, 0x10(%rcx,%rax,8)
+r2e131f:  	jne	r2e1365 <.text+0x2e0365>
+r2e1321:  	cmpb	$0x0, 0x90c550(%rip)    # rbed878 <NvOptimusEnablement+0x5d134>
+r2e1328:  	movq	0x8(%rcx,%rax,8), %rdi
+r2e132d:  	je	r2e1365 <.text+0x2e0365>
+r2e132f:  	leaq	0x8cebb2(%rip), %rcx    # rbafee8 <NvOptimusEnablement+0x1f7a4>
+r2e1336:  	movb	$0x1, 0x90c53c(%rip)    # rbed879 <NvOptimusEnablement+0x5d135>
+r2e133d:  	callq	*0x4a144d(%rip)         # r782790
+r2e1343:  	movq	%rdi, %rdx
+r2e1346:  	movq	(%rax), %rcx
+r2e1349:  	movq	(%rcx), %rax
+r2e134c:  	callq	*0x38(%rax)
+r2e134f:  	leaq	0x8ceb92(%rip), %rcx    # rbafee8 <NvOptimusEnablement+0x1f7a4>
+r2e1356:  	callq	*0x4a1434(%rip)         # r782790
+r2e135c:  	movq	(%rax), %rcx
+r2e135f:  	movq	(%rcx), %rax
+r2e1362:  	callq	*0x50(%rax)
+r2e1365:  	leaq	0x15358(%r12), %r15
+r2e136d:  	callq	r49c580 <.text+0x49b580>
+r2e1372:  	movq	0x8e891f(%rip), %rax    # rbc9c98 <NvOptimusEnablement+0x39554>
+r2e1379:  	testq	%rax, %rax
+r2e137c:  	je	r2e1399 <.text+0x2e0399>
+r2e137e:  	movq	%rax, %rcx
+r2e1381:  	callq	r4e1c90 <.text+0x4e0c90>
+r2e1386:  	movq	0x8e890b(%rip), %rcx    # rbc9c98 <NvOptimusEnablement+0x39554>
+r2e138d:  	callq	r4e2490 <.text+0x4e1490>
+r2e1392:  	movq	0x8e88ff(%rip), %rax    # rbc9c98 <NvOptimusEnablement+0x39554>
+r2e1399:  	cmpb	$0x0, 0x8e19ed(%rip)    # rbc2d8d <NvOptimusEnablement+0x32649>
+r2e13a0:  	je	r2e13ae <.text+0x2e03ae>
+r2e13a2:  	callq	r2f8e80 <.text+0x2f7e80>
+r2e13a7:  	movq	0x8e88ea(%rip), %rax    # rbc9c98 <NvOptimusEnablement+0x39554>
+r2e13ae:  	cmpb	$0x0, 0x21(%r13)
+r2e13b3:  	jne	r2e1887 <.text+0x2e0887>
+r2e13b9:  	cmpb	$0x0, 0xb0(%r12)
+r2e13c2:  	je	r2e13d1 <.text+0x2e03d1>
+r2e13c4:  	cmpb	$0x0, 0x916(%rax)
+r2e13cb:  	jne	r2e1798 <.text+0x2e0798>
+r2e13d1:  	callq	r2e0ca0 <.text+0x2dfca0>
+r2e13d6:  	cmpb	$0x0, 0x21(%rax)
+r2e13da:  	jne	r2e180b <.text+0x2e080b>
+r2e13e0:  	movq	(%r12), %rax
+r2e13e4:  	movq	%r12, %rcx
+r2e13e7:  	callq	*0x18(%rax)
+r2e13ea:  	testb	%al, %al
+r2e13ec:  	jne	r2e1890 <.text+0x2e0890>
+r2e13f2:  	movl	0x8c3f6f(%rip), %r8d    # rba5368 <NvOptimusEnablement+0x14c24>
+r2e13f9:  	cmpl	%r8d, 0x8c3f6c(%rip)    # rba536c <NvOptimusEnablement+0x14c28>
+r2e1400:  	je	r2e143f <.text+0x2e043f>
+r2e1402:  	xorl	%edx, %edx
+r2e1404:  	movl	%r8d, 0x8c3f61(%rip)    # rba536c <NvOptimusEnablement+0x14c28>
+r2e140b:  	movl	$0x3c, %eax
+r2e1410:  	xorps	%xmm0, %xmm0
+r2e1413:  	divl	%r8d
+r2e1416:  	movl	%eax, %ecx
+r2e1418:  	movl	%ecx, 0x8c3f56(%rip)    # rba5374 <NvOptimusEnablement+0x14c30>
+r2e141e:  	cvtsi2ss	%rcx, %xmm0
+r2e1423:  	movq	0x8de38e(%rip), %rcx    # rbbf7b8 <NvOptimusEnablement+0x2f074>
+r2e142a:  	movss	%xmm0, 0x8c3f3e(%rip)   # rba5370 <NvOptimusEnablement+0x14c2c>
+r2e1432:  	testq	%rcx, %rcx
+r2e1435:  	je	r2e143f <.text+0x2e043f>
+r2e1437:  	movl	%r8d, %edx
+r2e143a:  	callq	r5443f0 <.text+0x5433f0>
+r2e143f:  	movq	0x92602a(%rip), %rcx    # rc07470 <NvOptimusEnablement+0x76d2c>
+r2e1446:  	addq	$0x10, %rcx
+r2e144a:  	callq	*0x4a0c80(%rip)         # r7820d0
+r2e1450:  	movq	0x8de361(%rip), %r14    # rbbf7b8 <NvOptimusEnablement+0x2f074>
+r2e1457:  	movq	%r12, %rcx
+r2e145a:  	movq	(%r12), %rax
+r2e145e:  	movq	%r14, 0xe0(%rsp)
+r2e1466:  	callq	*0x48(%rax)
+r2e1469:  	movq	(%r12), %rdx
+r2e146d:  	movq	%r12, %rcx
+r2e1470:  	movl	%eax, %esi
+r2e1472:  	callq	*0x40(%rdx)
+r2e1475:  	movq	(%r12), %rdx
+r2e1479:  	movq	%r12, %rcx
+r2e147c:  	movaps	%xmm0, %xmm6
+r2e147f:  	callq	*0x38(%rdx)
+r2e1482:  	movq	(%r12), %rdx
+r2e1486:  	movq	%r12, %rcx
+r2e1489:  	movl	%eax, %edi
+r2e148b:  	callq	*0x30(%rdx)
+r2e148e:  	movaps	%xmm6, %xmm3
+r2e1491:  	movl	%esi, 0x20(%rsp)
+r2e1495:  	movl	%eax, %edx
+r2e1497:  	movl	%edi, %r8d
+r2e149a:  	movq	%r14, %rcx
+r2e149d:  	callq	r546e50 <.text+0x545e50>
+r2e14a2:  	testb	%al, %al
+r2e14a4:  	je	r2e162c <.text+0x2e062c>
+r2e14aa:  	movq	(%r12), %rax
+r2e14ae:  	movq	%r12, %rcx
+r2e14b1:  	callq	*0x20(%rax)
+r2e14b4:  	leaq	0x10(%r12), %rsi
+r2e14b9:  	movl	$0x14, %ebp
+r2e14be:  	nop
+r2e14c0:  	movq	(%rsi), %rdi
+r2e14c3:  	testq	%rdi, %rdi
+r2e14c6:  	je	r2e14e2 <.text+0x2e04e2>
+r2e14c8:  	nopl	(%rax,%rax)
+r2e14d0:  	movq	(%rdi), %rax
+r2e14d3:  	movq	%rdi, %rcx
+r2e14d6:  	callq	*0x18(%rax)
+r2e14d9:  	movq	0x8(%rdi), %rdi
+r2e14dd:  	testq	%rdi, %rdi
+r2e14e0:  	jne	r2e14d0 <.text+0x2e04d0>
+r2e14e2:  	addq	$0x8, %rsi
+r2e14e6:  	subq	$0x1, %rbp
+r2e14ea:  	jne	r2e14c0 <.text+0x2e04c0>
+r2e14ec:  	movq	0x8e380d(%rip), %rcx    # rbc4d00 <NvOptimusEnablement+0x345bc>
+r2e14f3:  	callq	r1ef260 <.text+0x1ee260>
+r2e14f8:  	movq	0x8e37e9(%rip), %rcx    # rbc4ce8 <NvOptimusEnablement+0x345a4>
+r2e14ff:  	callq	r1e7580 <.text+0x1e6580>
+r2e1504:  	movq	0x8e380d(%rip), %r11    # rbc4d18 <NvOptimusEnablement+0x345d4>
+r2e150b:  	cmpl	%ebp, (%r15)
+r2e150e:  	je	r2e1558 <.text+0x2e0558>
+r2e1510:  	cmpl	$0x3ff, 0x4048(%r11)    # imm = 0x3FF
+r2e151b:  	leaq	0x18(%r15), %rcx
+r2e151f:  	jge	r2e1558 <.text+0x2e0558>
+r2e1521:  	movq	0x4040(%r11), %rax
+r2e1528:  	movq	%rcx, (%rax)
+r2e152b:  	addq	$0x188, %rcx            # imm = 0x188
+r2e1532:  	movq	0x4040(%r11), %rax
+r2e1539:  	movq	%rcx, 0x8(%rax)
+r2e153d:  	addq	$0x10, 0x4040(%r11)
+r2e1545:  	movq	0x4040(%r11), %rax
+r2e154c:  	incl	0x4048(%r11)
+r2e1553:  	movq	%rbp, (%rax)
+r2e1556:  	jmp	r2e155a <.text+0x2e055a>
+r2e1558:  	xorl	%ebp, %ebp
+r2e155a:  	cmpb	$0x0, 0x15618(%r12)
+r2e1563:  	je	r2e15af <.text+0x2e05af>
+r2e1565:  	cmpl	$0x3ff, 0x4048(%r11)    # imm = 0x3FF
+r2e1570:  	jge	r2e15af <.text+0x2e05af>
+r2e1572:  	movq	0x4040(%r11), %rax
+r2e1579:  	leaq	0x15590(%r12), %rcx
+r2e1581:  	movq	%rcx, (%rax)
+r2e1584:  	addq	$0x88, %rcx
+r2e158b:  	movq	0x4040(%r11), %rax
+r2e1592:  	movq	%rcx, 0x8(%rax)
+r2e1596:  	addq	$0x10, 0x4040(%r11)
+r2e159e:  	movq	0x4040(%r11), %rax
+r2e15a5:  	incl	0x4048(%r11)
+r2e15ac:  	movq	%rbp, (%rax)
+r2e15af:  	leaq	0xe0(%r12), %rdi
+r2e15b7:  	movl	$0x2, %esi
+r2e15bc:  	nopl	(%rax)
+r2e15c0:  	movq	%rdi, %rcx
+r2e15c3:  	callq	r1ee410 <.text+0x1ed410>
+r2e15c8:  	addq	$0xa938, %rdi           # imm = 0xA938
+r2e15cf:  	subq	$0x1, %rsi
+r2e15d3:  	jne	r2e15c0 <.text+0x2e05c0>
+r2e15d5:  	movq	0x8e3704(%rip), %rcx    # rbc4ce0 <NvOptimusEnablement+0x3459c>
+r2e15dc:  	callq	r1ee410 <.text+0x1ed410>
+r2e15e1:  	movq	%r11, %rcx
+r2e15e4:  	callq	r1e6d90 <.text+0x1e5d90>
+r2e15e9:  	cmpb	%sil, 0xb1(%r12)
+r2e15f1:  	je	r2e161b <.text+0x2e061b>
+r2e15f3:  	movq	0x8e36fe(%rip), %rax    # rbc4cf8 <NvOptimusEnablement+0x345b4>
+r2e15fa:  	xorl	%r8d, %r8d
+r2e15fd:  	xorl	%edx, %edx
+r2e15ff:  	movq	%rbp, 0x20(%rsp)
+r2e1604:  	movq	(%rax), %rcx
+r2e1607:  	movq	0x58(%rcx), %r9
+r2e160b:  	movq	%r14, %rcx
+r2e160e:  	callq	r547b90 <.text+0x546b90>
+r2e1613:  	movb	%sil, 0xb1(%r12)
+r2e161b:  	movl	$0x1, %esi
+r2e1620:  	movq	%r14, %rcx
+r2e1623:  	movl	%esi, %edx
+r2e1625:  	callq	r548390 <.text+0x547390>
+r2e162a:  	jmp	r2e1631 <.text+0x2e0631>
+r2e162c:  	movl	$0x1, %esi
+r2e1631:  	movq	0x925e38(%rip), %rcx    # rc07470 <NvOptimusEnablement+0x76d2c>
+r2e1638:  	addq	$0x10, %rcx
+r2e163c:  	callq	*0x4a0a86(%rip)         # r7820c8
+r2e1642:  	callq	r2773a0 <.text+0x2763a0>
+r2e1647:  	movq	0x8e689a(%rip), %rcx    # rbc7ee8 <NvOptimusEnablement+0x377a4>
+r2e164e:  	cmpb	$0x0, 0x354(%rcx)
+r2e1655:  	jne	r2e1665 <.text+0x2e0665>
+r2e1657:  	movl	%esi, %ecx
+r2e1659:  	callq	*0x4a0fb9(%rip)         # r782618
+r2e165f:  	testl	%eax, %eax
+r2e1661:  	js	r2e1657 <.text+0x2e0657>
+r2e1663:  	jmp	r2e168c <.text+0x2e068c>
+r2e1665:  	callq	r279b60 <.text+0x278b60>
+r2e166a:  	testb	%al, %al
+r2e166c:  	je	r2e1680 <.text+0x2e0680>
+r2e166e:  	nop
+r2e1670:  	xorl	%ecx, %ecx
+r2e1672:  	callq	*0x4a0fa0(%rip)         # r782618
+r2e1678:  	testl	%eax, %eax
+r2e167a:  	jns	r2e1670 <.text+0x2e0670>
+r2e167c:  	jmp	r2e168c <.text+0x2e068c>
+r2e167e:  	nop
+r2e1680:  	movl	%esi, %ecx
+r2e1682:  	callq	*0x4a0f90(%rip)         # r782618
+r2e1688:  	testl	%eax, %eax
+r2e168a:  	js	r2e1680 <.text+0x2e0680>
+r2e168c:  	callq	*0x4a111e(%rip)         # r7827b0
+r2e1692:  	movq	0x8dfa47(%rip), %rdx    # rbc10e0 <NvOptimusEnablement+0x3099c>
+r2e1699:  	xorl	%r8d, %r8d
+r2e169c:  	movq	0x8de115(%rip), %rcx    # rbbf7b8 <NvOptimusEnablement+0x2f074>
+r2e16a3:  	callq	r6550e0 <.text+0x6540e0>
+r2e16a8:  	movl	0x8c3cbe(%rip), %edi    # rba536c <NvOptimusEnablement+0x14c28>
+r2e16ae:  	callq	r566f10 <.text+0x565f10>
+r2e16b3:  	movq	0x8de126(%rip), %rcx    # rbbf7e0 <NvOptimusEnablement+0x2f09c>
+r2e16ba:  	cmpq	%rbx, %rax
+r2e16bd:  	xorps	%xmm1, %xmm1
+r2e16c0:  	movq	%rax, %r8
+r2e16c3:  	cmovbq	%rax, %rbx
+r2e16c7:  	movq	0x18(%rcx), %rdx
+r2e16cb:  	cvtsi2sd	%rdx, %xmm1
+r2e16d0:  	testq	%rdx, %rdx
+r2e16d3:  	jns	r2e16da <.text+0x2e06da>
+r2e16d5:  	addsd	%xmm8, %xmm1
+r2e16da:  	xorps	%xmm0, %xmm0
+r2e16dd:  	xorl	%eax, %eax
+r2e16df:  	cvtsi2sd	%rdi, %xmm0
+r2e16e4:  	mulsd	%xmm0, %xmm1
+r2e16e8:  	divsd	%xmm11, %xmm1
+r2e16ed:  	comisd	%xmm7, %xmm1
+r2e16f1:  	jb	r2e170a <.text+0x2e070a>
+r2e16f3:  	subsd	%xmm7, %xmm1
+r2e16f7:  	comisd	%xmm7, %xmm1
+r2e16fb:  	jae	r2e170a <.text+0x2e070a>
+r2e16fd:  	movabsq	$-0x8000000000000000, %rcx # imm = 0x8000000000000000
+r2e1707:  	movq	%rcx, %rax
+r2e170a:  	cvttsd2si	%xmm1, %rdi
+r2e170f:  	addq	%rax, %rdi
+r2e1712:  	addq	%rbx, %rdi
+r2e1715:  	cmpq	%rdi, %r8
+r2e1718:  	jae	r2e173a <.text+0x2e073a>
+r2e171a:  	nopw	(%rax,%rax)
+r2e1720:  	xorl	%ecx, %ecx
+r2e1722:  	callq	*0x4a09b0(%rip)         # r7820d8
+r2e1728:  	callq	r566f10 <.text+0x565f10>
+r2e172d:  	movq	%rax, %r8
+r2e1730:  	cmpq	%rbx, %rax
+r2e1733:  	jb	r2e173a <.text+0x2e073a>
+r2e1735:  	cmpq	%rdi, %rax
+r2e1738:  	jb	r2e1720 <.text+0x2e0720>
+r2e173a:  	movq	0x8e67a7(%rip), %rdi    # rbc7ee8 <NvOptimusEnablement+0x377a4>
+r2e1741:  	movq	%r8, %rbx
+r2e1744:  	movl	0x358(%rdi), %edx
+r2e174a:  	cmpl	$0x3, %edx
+r2e174d:  	je	r2e1766 <.text+0x2e0766>
+r2e174f:  	movq	%rdi, %rcx
+r2e1752:  	callq	r279460 <.text+0x278460>
+r2e1757:  	movl	$0x3, 0x358(%rdi)
+r2e1761:  	jmp	r2e10d4 <.text+0x2e00d4>
+r2e1766:  	cmpl	$0x9, 0x35c(%rdi)
+r2e176d:  	leaq	0x15590(%r12), %r14
+r2e1775:  	je	r2e10e0 <.text+0x2e00e0>
+r2e177b:  	xorl	%r9d, %r9d
+r2e177e:  	xorl	%r8d, %r8d
+r2e1781:  	movq	%rdi, %rcx
+r2e1784:  	callq	r278f70 <.text+0x277f70>
+r2e1789:  	movl	$0x9, 0x35c(%rdi)
+r2e1793:  	jmp	r2e10d4 <.text+0x2e00d4>
+r2e1798:  	movq	0x8e6ad1(%rip), %rcx    # rbc8270 <NvOptimusEnablement+0x37b2c>
+r2e179f:  	testq	%rcx, %rcx
+r2e17a2:  	je	r2e17ab <.text+0x2e07ab>
+r2e17a4:  	xorl	%edx, %edx
+r2e17a6:  	callq	r48b620 <.text+0x48a620>
+r2e17ab:  	callq	r4933b0 <.text+0x4923b0>
+r2e17b0:  	movq	0x8e6ab1(%rip), %rcx    # rbc8268 <NvOptimusEnablement+0x37b24>
+r2e17b7:  	testq	%rcx, %rcx
+r2e17ba:  	je	r2e17c1 <.text+0x2e07c1>
+r2e17bc:  	callq	r493190 <.text+0x492190>
+r2e17c1:  	movq	0x8e6a90(%rip), %rdi    # rbc8258 <NvOptimusEnablement+0x37b14>
+r2e17c8:  	xorl	%esi, %esi
+r2e17ca:  	testq	%rdi, %rdi
+r2e17cd:  	je	r2e17e5 <.text+0x2e07e5>
+r2e17cf:  	movl	%esi, %ebx
+r2e17d1:  	xorl	%r8d, %r8d
+r2e17d4:  	movl	%ebx, %edx
+r2e17d6:  	movq	%rdi, %rcx
+r2e17d9:  	callq	r49df80 <.text+0x49cf80>
+r2e17de:  	incl	%ebx
+r2e17e0:  	cmpl	$0x2, %ebx
+r2e17e3:  	jl	r2e17d1 <.text+0x2e07d1>
+r2e17e5:  	movq	0x8df8f4(%rip), %rcx    # rbc10e0 <NvOptimusEnablement+0x3099c>
+r2e17ec:  	xorl	%edx, %edx
+r2e17ee:  	movq	0x18(%rcx), %rcx
+r2e17f2:  	callq	r6bae70 <.text+0x6b9e70>
+r2e17f7:  	movl	%esi, 0x90c1a7(%rip)    # rbed9a4 <NvOptimusEnablement+0x5d260>
+r2e17fd:  	movl	$0x4, 0x8(%r12)
+r2e1806:  	jmp	r2e1892 <.text+0x2e0892>
+r2e180b:  	movq	0x8e6a5e(%rip), %rcx    # rbc8270 <NvOptimusEnablement+0x37b2c>
+r2e1812:  	testq	%rcx, %rcx
+r2e1815:  	je	r2e181e <.text+0x2e081e>
+r2e1817:  	xorl	%edx, %edx
+r2e1819:  	callq	r48b620 <.text+0x48a620>
+r2e181e:  	callq	r4933b0 <.text+0x4923b0>
+r2e1823:  	movq	0x8e6a3e(%rip), %rcx    # rbc8268 <NvOptimusEnablement+0x37b24>
+r2e182a:  	testq	%rcx, %rcx
+r2e182d:  	je	r2e1834 <.text+0x2e0834>
+r2e182f:  	callq	r493190 <.text+0x492190>
+r2e1834:  	movq	0x8e6a1d(%rip), %rdi    # rbc8258 <NvOptimusEnablement+0x37b14>
+r2e183b:  	xorl	%esi, %esi
+r2e183d:  	testq	%rdi, %rdi
+r2e1840:  	je	r2e1864 <.text+0x2e0864>
+r2e1842:  	movl	%esi, %ebx
+r2e1844:  	nopl	(%rax)
+r2e1848:  	nopl	(%rax,%rax)
+r2e1850:  	xorl	%r8d, %r8d
+r2e1853:  	movl	%ebx, %edx
+r2e1855:  	movq	%rdi, %rcx
+r2e1858:  	callq	r49df80 <.text+0x49cf80>
+r2e185d:  	incl	%ebx
+r2e185f:  	cmpl	$0x2, %ebx
+r2e1862:  	jl	r2e1850 <.text+0x2e0850>
+r2e1864:  	movq	0x8df875(%rip), %rcx    # rbc10e0 <NvOptimusEnablement+0x3099c>
+r2e186b:  	xorl	%edx, %edx
+r2e186d:  	movq	0x18(%rcx), %rcx
+r2e1871:  	callq	r6bae70 <.text+0x6b9e70>
+r2e1876:  	movl	%esi, 0x90c128(%rip)    # rbed9a4 <NvOptimusEnablement+0x5d260>
+r2e187c:  	movl	$0x5, 0x8(%r12)
+r2e1885:  	jmp	r2e1892 <.text+0x2e0892>
+r2e1887:  	movl	$0x5, 0x8(%r12)
+r2e1890:  	xorl	%esi, %esi
+r2e1892:  	movq	0xe0(%rsp), %rbx
+r2e189a:  	leaq	0xf0(%rsp), %rdx
+r2e18a2:  	movq	%rbx, %rcx
+r2e18a5:  	callq	r548b60 <.text+0x547b60>
+r2e18aa:  	movq	%rbx, %rcx
+r2e18ad:  	movq	(%rax), %rdx
+r2e18b0:  	callq	r549980 <.text+0x548980>
+r2e18b5:  	movl	0x8c3aac(%rip), %r8d    # rba5368 <NvOptimusEnablement+0x14c24>
+r2e18bc:  	xorl	%edx, %edx
+r2e18be:  	movaps	0x40(%rsp), %xmm11
+r2e18c4:  	movl	$0x3c, %eax
+r2e18c9:  	movaps	0x50(%rsp), %xmm10
+r2e18cf:  	xorps	%xmm0, %xmm0
+r2e18d2:  	movaps	0x60(%rsp), %xmm9
+r2e18d8:  	movaps	0x70(%rsp), %xmm8
+r2e18de:  	movaps	0x80(%rsp), %xmm7
+r2e18e6:  	movaps	0x90(%rsp), %xmm6
+r2e18ee:  	movq	0xa8(%rsp), %r14
+r2e18f6:  	movq	0xe8(%rsp), %rbp
+r2e18fe:  	divl	%r8d
+r2e1901:  	movl	%r8d, 0x8c3a64(%rip)    # rba536c <NvOptimusEnablement+0x14c28>
+r2e1908:  	movl	%eax, %ecx
+r2e190a:  	movl	%ecx, 0x8c3a64(%rip)    # rba5374 <NvOptimusEnablement+0x14c30>
+r2e1910:  	cvtsi2ss	%rcx, %xmm0
+r2e1915:  	movq	0x8dde9c(%rip), %rcx    # rbbf7b8 <NvOptimusEnablement+0x2f074>
+r2e191c:  	movss	%xmm0, 0x8c3a4c(%rip)   # rba5370 <NvOptimusEnablement+0x14c2c>
+r2e1924:  	testq	%rcx, %rcx
+r2e1927:  	je	r2e1931 <.text+0x2e0931>
+r2e1929:  	movl	%r8d, %edx
+r2e192c:  	callq	r5443f0 <.text+0x5433f0>
+r2e1931:  	movq	0x8e33b0(%rip), %rax    # rbc4ce8 <NvOptimusEnablement+0x345a4>
+r2e1938:  	cmpb	$0x0, 0xac(%rax)
+r2e193f:  	je	r2e195b <.text+0x2e095b>
+r2e1941:  	movl	$0x2, %edx
+r2e1946:  	movq	%r13, %rcx
+r2e1949:  	callq	r2e0d90 <.text+0x2dfd90>
+r2e194e:  	testb	%al, %al
+r2e1950:  	je	r2e195b <.text+0x2e095b>
+r2e1952:  	movl	$0x5, 0x8(%r12)
+r2e195b:  	cmpb	$0x0, 0x20(%r13)
+r2e1960:  	je	r2e19b7 <.text+0x2e09b7>
+r2e1962:  	xorb	%bl, %bl
+r2e1964:  	callq	r2e44d0 <.text+0x2e34d0>
+r2e1969:  	movq	%rax, %rcx
+r2e196c:  	callq	r2e4800 <.text+0x2e3800>
+r2e1971:  	movl	$0x1, %edi
+r2e1976:  	testb	%al, %al
+r2e1978:  	je	r2e19b0 <.text+0x2e09b0>
+r2e197a:  	nopw	(%rax,%rax)
+r2e1980:  	movl	%edi, %edx
+r2e1982:  	movq	%r13, %rcx
+r2e1985:  	callq	r2e0d90 <.text+0x2dfd90>
+r2e198a:  	testb	%al, %al
+r2e198c:  	movzbl	%bl, %ebx
+r2e198f:  	cmovnel	%edi, %ebx
+r2e1992:  	callq	r2e44d0 <.text+0x2e34d0>
+r2e1997:  	movq	%rax, %rcx
+r2e199a:  	callq	r2e4800 <.text+0x2e3800>
+r2e199f:  	testb	%al, %al
+r2e19a1:  	jne	r2e1980 <.text+0x2e0980>
+r2e19a3:  	testb	%bl, %bl
+r2e19a5:  	je	r2e19b0 <.text+0x2e09b0>
+r2e19a7:  	movl	$0x5, 0x8(%r12)
+r2e19b0:  	movb	$0x0, 0x20(%r13)
+r2e19b5:  	jmp	r2e19bc <.text+0x2e09bc>
+r2e19b7:  	movl	$0x1, %edi
+r2e19bc:  	cmpb	$0x0, 0x21(%r13)
+r2e19c1:  	je	r2e19dd <.text+0x2e09dd>
+r2e19c3:  	movl	$0x2, %edx
+r2e19c8:  	movq	%r13, %rcx
+r2e19cb:  	callq	r2e0d90 <.text+0x2dfd90>
+r2e19d0:  	testb	%al, %al
+r2e19d2:  	je	r2e19dd <.text+0x2e09dd>
+r2e19d4:  	movl	$0x5, 0x8(%r12)
+r2e19dd:  	cmpl	$0x4, 0x8(%r12)
+r2e19e3:  	jne	r2e1a29 <.text+0x2e0a29>
+r2e19e5:  	movl	$0x2, %edx
+r2e19ea:  	movq	%r13, %rcx
+r2e19ed:  	callq	r2e0d90 <.text+0x2dfd90>
+r2e19f2:  	testb	%al, %al
+r2e19f4:  	je	r2e19ff <.text+0x2e09ff>
+r2e19f6:  	movl	$0x5, 0x8(%r12)
+r2e19ff:  	movq	(%r13), %rax
+r2e1a03:  	testq	%rax, %rax
+r2e1a06:  	je	r2e1a22 <.text+0x2e0a22>
+r2e1a08:  	movl	%edi, 0x8(%rax)
+r2e1a0b:  	movzbl	0x8e66b5(%rip), %eax    # rbc80c7 <NvOptimusEnablement+0x37983>
+r2e1a12:  	cmpb	$0x0, 0x90bf4a(%rip)    # rbed963 <NvOptimusEnablement+0x5d21f>
+r2e1a19:  	cmovel	%esi, %eax
+r2e1a1c:  	movb	%al, 0x8e66a5(%rip)     # rbc80c7 <NvOptimusEnablement+0x37983>
+r2e1a22:  	movb	$0x0, 0x90c791(%rip)    # rbee1ba <NvOptimusEnablement+0x5da76>
+r2e1a29:  	cmpl	$0x5, 0x8(%r12)
+r2e1a2f:  	jne	r2e1a41 <.text+0x2e0a41>
+r2e1a31:  	movq	(%r13), %rax
+r2e1a35:  	testq	%rax, %rax
+r2e1a38:  	je	r2e1a41 <.text+0x2e0a41>
+r2e1a3a:  	movl	$0xb, 0x8(%rax)
+r2e1a41:  	movq	%rsi, 0x18(%r13)
+r2e1a45:  	movq	%r12, %rcx
+r2e1a48:  	callq	r2e2f90 <.text+0x2e1f90>
+r2e1a4d:  	movl	0x8(%r12), %eax
+r2e1a52:  	movq	0xb0(%rsp), %rdi
+r2e1a5a:  	movq	0xb8(%rsp), %rsi
+r2e1a62:  	movq	0xa0(%rsp), %r15
+r2e1a6a:  	addq	$0xc0, %rsp
+r2e1a71:  	popq	%r13
+r2e1a73:  	popq	%r12
+r2e1a75:  	popq	%rbx
+r2e1a76:  	retq
+r2e1a77:  	int3
+r2e1a78:  	int3
+r2e1a79:  	int3
+r2e1a7a:  	int3
+r2e1a7b:  	int3
+r2e1a7c:  	int3
+r2e1a7d:  	int3
+r2e1a7e:  	int3
+r2e1a7f:  	int3
+----

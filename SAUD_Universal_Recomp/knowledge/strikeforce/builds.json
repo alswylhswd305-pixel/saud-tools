@@ -1,0 +1,1610 @@
+{
+ "1515_drawrange": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 188729344
+ },
+ "1522_ring": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 188730880
+ },
+ "1531_attrs": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 188731392
+ },
+ "1545_lfqsize": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_FIX1545.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 188731392
+ },
+ "1620_diag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 188743168
+ },
+ "1650_ovl1": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_FIX1650.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189148160
+ },
+ "1740_halt_diag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_DMAWATCH1740.bat",
+   "PLAY_Strikeforce_HALTDIAG1740.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189149184
+ },
+ "1750_putwatch": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_PUTWATCH1750.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189149184
+ },
+ "1760_faces_diag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189155840
+ },
+ "1760_faces_diag2": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189159424
+ },
+ "1760_faces_fix": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_FACES1760.bat",
+   "PLAY_Strikeforce_RINGLIMIT1760.bat",
+   "PLAY_Strikeforce_RUNC1760.bat",
+   "PLAY_Strikeforce_RUND1760.bat",
+   "PLAY_Strikeforce_RUNE1760.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189159424
+ },
+ "1760_putinputs": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_PUTINPUTS1760.bat",
+   "PLAY_Strikeforce_RINGWATCH1760.bat",
+   "PLAY_Strikeforce_RINGWATCHB1760.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189158912
+ },
+ "1770_atrac_diag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189179392
+ },
+ "1771_atrac_diag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189179904
+ },
+ "1772_atrac_diag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189180416
+ },
+ "1773_atrac_fix": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189180928
+ },
+ "1775_clothv2": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_CLOTHV2_1775.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189174272
+ },
+ "1776_clothv2_arl": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_CLOTHV2ARL_1776.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189174272
+ },
+ "1780_shadowfix": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_SHADOW1780.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189177344
+ },
+ "1781_shadowdiag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189177344
+ },
+ "1782_diag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189181952
+ },
+ "1783_diag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189182464
+ },
+ "1784_frontface": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_FRONTFACE1784.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189181952
+ },
+ "1785_mixfix": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_GATE1785.bat",
+   "PLAY_Strikeforce_MIXDIAG1785.bat",
+   "PLAY_Strikeforce_TEST1785.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189181952
+ },
+ "1786_blackhang": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_BLACKHANG.bat",
+   "PLAY_Strikeforce_BLACKHANG_PAD.bat"
+  ],
+  "manifest": false,
+  "md5": "AEDFCB3DD77B8E6540FBAFEED0B7AB1B",
+  "note": "MyGameRecomp.exe AEDFCB3DD77B8E6540FBAFEED0B7AB1B  log-only blackhang build (sf-lc lifecycle, SF_LFQ_LOG_MAX + SPU queue watch, SF_ATRAC_LOG) on 1786_voicediag base, built 2026-11-27 18:41 by Salem ex",
+  "size": 189210112
+ },
+ "1786_movie": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": "F61A692716555F9D6A6F5987F1D1D2DD",
+  "note": "MD5 F61A692716555F9D6A6F5987F1D1D2DD  MyGameRecomp.exe (1786_movie, built 2026-11-27 17:31 from 1785 sources + strikeforce_movie.inc)",
+  "size": 189249024
+ },
+ "1786_movie_v3": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": "11EE1F1E08ADCF8E24777777AD5BA9AA",
+  "note": "MD5 11EE1F1E08ADCF8E24777777AD5BA9AA  MyGameRecomp.exe (1786_movie_v3: MFTEnumEx decoder creation)",
+  "size": 189251584
+ },
+ "1786_movie_v4": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": "EAF1A846122D5BE803CA38019C0F0F10",
+  "note": "MD5 EAF1A846122D5BE803CA38019C0F0F10  (1786_movie_v4: v3 + frame luma log/dump + LPCM order)",
+  "size": 189256192
+ },
+ "1786_movie_v5": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce.bat",
+   "PLAY_Strikeforce_MOVIE1786_TEST.bat",
+   "PLAY_Strikeforce_MOVIEV5_PAD.bat"
+  ],
+  "manifest": false,
+  "md5": "E41A5A94725045155439770EE70087C7",
+  "note": "E41A5A94725045155439770EE70087C7  MyGameRecomp.exe  189253120 bytes  v5 = v4 + renderer: CPU-written movie buffers excluded from size-based SCREEN_AS_TEX substitution",
+  "size": 189253120
+ },
+ "1786_sfrace": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_SFRACE.bat"
+  ],
+  "manifest": false,
+  "md5": "35AC0416B1A43A77A9D934E3DE40B908",
+  "note": "35AC0416B1A43A77A9D934E3DE40B908  MyGameRecomp.exe (SF-RACE log-only, built 2026-11-27 17:56 from port\\bld 1786_voicediag objs + sfrace1786\\src)",
+  "size": 189204992
+ },
+ "1786_voicediag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_VOICEDIAG1786.bat",
+   "PLAY_Strikeforce_VOICEDIAG1786_PAD.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 189200384
+ },
+ "1787_audio_meter": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": "D855EFF0B0F0F6544FC80776EEC33C81",
+  "note": "D855EFF0B0F0F6544FC80776EEC33C81  MyGameRecomp.exe  189277184 bytes  base=1786_movie_v5 + cellAudio_meter.c + cellAtrac_priv.c + atrac_trace.c",
+  "size": 189277184
+ },
+ "1787_bundle": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_BUNDLE1787.bat",
+   "PLAY_Strikeforce_BUNDLE1787_PAD.bat"
+  ],
+  "manifest": false,
+  "md5": "463DA3876955DF7679AA3DDEDD2E7D44",
+  "note": "MyGameRecomp.exe 463DA3876955DF7679AA3DDEDD2E7D44  1787_bundle LOG-ONLY = 1786_movie_v5 (stubs_movie + movie.inc + rsx_d3d12_backend_v5) + [sf-lc] lifecycle (cellSpurs/spu_workload) + SF_LFQ_LOG_MAX/S",
+  "size": 189287424
+ },
+ "1788_audio_voicefix": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": "1CD9B669B9ECCDE23DB5E69133542089",
+  "note": "1CD9B669B9ECCDE23DB5E69133542089  MyGameRecomp.exe  189277184 bytes  base=1786_movie_v5 + cellAudio_meter.c + cellAtrac_fix.c + atrac_trace.c",
+  "size": 189277184
+ },
+ "1788_bbits": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": "0AA9D0B7F8F213D5E2AA09B300CD70E2",
+  "note": "0AA9D0B7F8F213D5E2AA09B300CD70E2  1788_bbits = 1786_movie_v5 + RSX_CENSUS + branch-bits. Isolated src only. Built 2026-11-27 19:13:06 Kuwait. Saud OK 19:09.",
+  "size": 189257728
+ },
+ "1789_audio_streamfix": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": "EE3112B7D6FBE7EB03A323F9C616B8B2",
+  "note": "EE3112B7D6FBE7EB03A323F9C616B8B2  MyGameRecomp.exe  189277184 bytes  base=1786_movie_v5 + cellAudio_meter.c + cellAtrac_streamfix.c + atrac_trace.c",
+  "size": 189277184
+ },
+ "1790_audio_lazyring": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": "25DF88A028733AB8DDBF423DC98CAAA8",
+  "note": "25DF88A028733AB8DDBF423DC98CAAA8  MyGameRecomp.exe  189277184 bytes  base=1786_movie_v5 + cellAudio_meter.c + cellAtrac_lazyring.c + atrac_trace.c",
+  "size": 189277184
+ },
+ "1791_audio_movielayout": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": null,
+  "note": "��0\u00007\u00007\u00004\u00006\u00009\u00008\u0000A\u0000B\u00006\u00003\u00000\u00006\u0000D\u00009\u0000F\u0000E\u00007\u00008\u0000E\u00001\u0000E\u0000B\u00003\u00001\u0000B\u0000B\u00006\u00008\u0000E\u00006\u00002\u0000 \u0000 \u0000M\u0000y\u0000G\u0000a\u0000m\u0000e\u0000R\u0000e\u0000c\u0000o\u0000m\u0000p\u0000.\u0000e\u0000x\u0000e\u0000 \u0000 \u00001\u00008\u00009\u00002\u00007\u00007\u00001\u00008\u00004\u0000 \u0000b\u0000y\u0000t\u0000e\u0000s\u0000 \u0000 \u0000b\u0000a\u0000s\u0000e\u0000=\u00001\u00007\u00008\u00007\u0000_\u0000a\u0000u\u0000d\u0000i\u0000o\u0000_\u0000m\u0000e\u0000t\u0000e\u0000r\u0000 \u0000l\u0000i\u0000n\u0000k\u0000 \u0000+\u0000 \u0000m\u0000",
+  "size": 189277184
+ },
+ "1791_spursfix": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_SPURSFIX1791.bat",
+   "PLAY_Strikeforce_SPURSFIX1791_PAD.bat"
+  ],
+  "manifest": false,
+  "md5": "9E2E235895147354FDE053465CCE8018",
+  "note": "9E2E235895147354FDE053465CCE8018  MyGameRecomp.exe  built 2026-11-27 20:00 Kuwait; 1791 SPURS taskset teardown fix (test copy) on bundle1787/1786_movie_v5; SF_SPURSFIX=0 = old behaviour",
+  "size": 189293056
+ },
+ "1792_stubs": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_STUBS1792.bat",
+   "PLAY_Strikeforce_STUBS1792_PAD.bat"
+  ],
+  "manifest": false,
+  "md5": null,
+  "note": "",
+  "size": 188708352
+ },
+ "1793_gatefix": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_GATEFIX1793.bat",
+   "PLAY_Strikeforce_GATEFIX1793_PAD.bat"
+  ],
+  "manifest": false,
+  "md5": "3C9AD0A5AF138015AA0842604EB99590",
+  "note": "3C9AD0A5AF138015AA0842604EB99590  MyGameRecomp.exe  (1793_gatefix = 1791_spursfix + mixer one-allocation-per-voice-per-pass; built 2026-11-27 21:44 Kuwait)",
+  "size": 189294592
+ },
+ "1794_hidpi": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_HIDPI1794_BLACKDIAG.bat",
+   "PLAY_Strikeforce_HIDPI1794_PAD.bat"
+  ],
+  "manifest": false,
+  "md5": "0A40E8948BCFB79A007F51DD6173F1AE",
+  "note": "0A40E8948BCFB79A007F51DD6173F1AE  MyGameRecomp.exe  (1794_hidpi = 1793_gatefix + SF_HIDPI present; built 2026-11-27 22:12 Kuwait from sfauto\\hidpi1794\\build_hidpi.ps1)",
+  "size": 189300736
+ },
+ "1795_fix": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_FIX1795.bat"
+  ],
+  "manifest": false,
+  "md5": "46CC801C384687F5B038339C42457F02",
+  "note": "MyGameRecomp.exe 46CC801C384687F5B038339C42457F02  (fix1795: hidpi1794 + [sf-fix1795] Fix B + [sf-frame] log; built 2026-11-27 23:17)",
+  "size": 189302272
+ },
+ "1796_diag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_DIAG1796.bat"
+  ],
+  "manifest": false,
+  "md5": "040A698BF85CF16615CDBA2D3448FD5C",
+  "note": "MyGameRecomp.exe 040A698BF85CF16615CDBA2D3448FD5C  (diag1796: fix1795 + [sf-diag1796] LOG-ONLY; built 2026-11-27 23:37)",
+  "size": 189311488
+ },
+ "1797_fix": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_FIX1797.bat"
+  ],
+  "manifest": false,
+  "md5": "BD231976DE40B63456E289E260FE21F0",
+  "note": "MyGameRecomp.exe BD231976DE40B63456E289E260FE21F0  (fix1797: diag1796 + [sf-fix1797] GPU NV3089 copy in draw order + flip presents flushed-batch frames; built 2026-11-28 00:03)",
+  "size": 189314560
+ },
+ "1798_bbits": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": "CB91DE3D2BEBC91535203C58A1FC2B0A",
+  "note": "MyGameRecomp.exe CB91DE3D2BEBC91535203C58A1FC2B0A (fix1798_bbits = fix1797 + VP branch bits)",
+  "size": 189315072
+ },
+ "1798_light": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_LIGHT1798.bat"
+  ],
+  "manifest": false,
+  "md5": "5C9160A5EC6B74091362A848E72FFCFA",
+  "note": "5C9160A5EC6B74091362A848E72FFCFA 1798_light (fix1797 + sRGB packer + VP branch bits), built 11/28/2026 2:03:01 AM",
+  "size": 189317632
+ },
+ "1799_combo": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_COMBO1799.bat"
+  ],
+  "manifest": false,
+  "md5": "434999997612E07281559E9CD48A4BD8",
+  "note": "MyGameRecomp.exe 434999997612E07281559E9CD48A4BD8 (fix1799_combo = fix1797 + VP branch bits on ARL translator + sRGB packer; switches VP_BRANCH_BITS_OFF, SRGB_PACK_OFF)",
+  "size": 189317632
+ },
+ "1800_shadow": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_SHADOW1800.bat"
+  ],
+  "manifest": false,
+  "md5": "8BEC139F3FF7A0F22886DC9DC3A42402",
+  "note": "MyGameRecomp.exe 8BEC139F3FF7A0F22886DC9DC3A42402 (fix1800_shadow = 1799_combo + polygon offset depth bias; switches VP_BRANCH_BITS_OFF, SRGB_PACK_OFF, POLY_OFFSET_OFF, POLY_UNITS_SCALE)",
+  "size": 189318144
+ },
+ "1801_audio": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_AUDIO1801.bat"
+  ],
+  "manifest": false,
+  "md5": "370C2575C33CCD4641C2D60B96FA9B17",
+  "note": "MyGameRecomp.exe 370C2575C33CCD4641C2D60B96FA9B17 (1801_audio = 1801_lwc + 7.1 downmix headroom + clip counter; switches SF_LWCOND=0/1/2, SF_DOWNMIX_OLD=1; gamma/1800 switches kept)",
+  "size": 189331456
+ },
+ "1801_gamma": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_GAMMA1801.bat"
+  ],
+  "manifest": false,
+  "md5": "FB5D31B07976DE497A9AED9459F47EDD",
+  "note": "MyGameRecomp.exe FB5D31B07976DE497A9AED9459F47EDD (fix1801_gamma = 1800_shadow + texture gamma decode + SF_SHLOG; switches TEX_GAMMA_OFF, SF_SHLOG, POLY_OFFSET_OFF, POLY_UNITS_SCALE, SRGB_PACK_OFF, VP",
+  "size": 189324800
+ },
+ "1801_lwc": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_LWC1801.bat"
+  ],
+  "manifest": false,
+  "md5": "8638FDB3F6911030CD9B76ABEEC6DA09",
+  "note": "MyGameRecomp.exe 8638FDB3F6911030CD9B76ABEEC6DA09 (1801_lwc = 1801_gamma + hybrid sys_lwcond; switch SF_LWCOND=0/1/2; gamma/1800 switches kept)",
+  "size": 189330432
+ },
+ "1801_pacing": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_PACING1801.bat"
+  ],
+  "manifest": false,
+  "md5": "8061CE91BCDE891DCA59B64A0E771769",
+  "note": "MyGameRecomp.exe 8061CE91BCDE891DCA59B64A0E771769 (pacing1801 = 1800_shadow + 59.94 Hz QPC vblank clock + FPS_CAP + honest titlebar FPS; switches PACE_CLOCK_OFF, FPS_CAP, FPS_TITLE_OLD, PACE_LOG_OFF, ",
+  "size": 189322752
+ },
+ "1802_pacing": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_PACING1802.bat"
+  ],
+  "manifest": false,
+  "md5": "A2700D3E403CC72A5BD37945149F21A7",
+  "note": "MyGameRecomp.exe A2700D3E403CC72A5BD37945149F21A7 (pacing1802 = 1801_pacing + flush batches without the full GPU wait [sf-ring1802]; off-switch FLUSH_WAIT_OLD=1; 1801/1800 switches kept)",
+  "size": 189323264
+ },
+ "1803_scissor": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_SCISSOR1803.bat"
+  ],
+  "manifest": false,
+  "md5": "8826E2A963BD7A30983705FC14FAB465",
+  "note": "MyGameRecomp.exe 8826E2A963BD7A30983705FC14FAB465 (1803_scissor = 1801_lwc + scissor/attrib masks/tex coord control/viewport xform/clip range/window offset/shader window/vertex invalidate; switches SC",
+  "size": 189339648
+ },
+ "1804_sys": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_SYS1804.bat"
+  ],
+  "manifest": false,
+  "md5": "3919FB610A04DE5FDF2169F44EF42C45",
+  "note": "MyGameRecomp.exe 3919FB610A04DE5FDF2169F44EF42C45 (1804_sys = 1803_scissor + 1801_audio cellAudio + 1801/1802 pacing + 1804 movie/sail/system fixes; every fix has its OFF switch)",
+  "size": 189355008
+ },
+ "1805": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_1805.bat"
+  ],
+  "manifest": false,
+  "md5": "3699EF677601128AED66C4453BBA72F0",
+  "note": "MyGameRecomp.exe 3699EF677601128AED66C4453BBA72F0 (1805 = 1804_sys + RSX1805 ctxdma/shade/mrtblend/fill + SF_MIXPACE audio block clock + SF_TIMERRES; diagnostics SF_MIXWATCH/SF_THREADWATCH/SF_LWCTRACE",
+  "size": 189367808
+ },
+ "1806": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_1806.bat"
+  ],
+  "manifest": false,
+  "md5": "6924A876E2124D6DACA70FAC341FE908",
+  "note": "MyGameRecomp.exe 6924A876E2124D6DACA70FAC341FE908 (1806 = 1805 + RSX1806 zcull_en/zcull_control1/point_size/point_params/point_sprite; 1805 = 1804_sys + RSX1805 ctxdma/shade/mrtblend/fill + SF_MIXPACE",
+  "size": 189371392
+ },
+ "1806voice": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_1806voice.bat",
+   "PLAY_Strikeforce_ATTR1TRACE.bat"
+  ],
+  "manifest": false,
+  "md5": "90E7F31189A4EEFF3D9496639812619D",
+  "note": "MyGameRecomp.exe 90E7F31189A4EEFF3D9496639812619D (1806voice = 1806 + cellAtrac.obj from fix1808_voice: SF_ATRAC_ONMEM_OK gate (the normal launcher sets 1) and log-only SF_VOICE_ZLOG; nothing else cha",
+  "size": 189373952
+ },
+ "1807trace": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_1807trace.bat"
+  ],
+  "manifest": false,
+  "md5": "534D65FA6F9AAC964603FFA7F3E5F028",
+  "note": "MyGameRecomp.exe 534D65FA6F9AAC964603FFA7F3E5F028 (1807trace = TESTED 1805 + log-only env-gated tracers: SF_FSTRACE SF_STUBHIT SF_SHADOW_TRACE; all OFF by default = 1805 behaviour; recompiled only ppu",
+  "size": 189365760
+ },
+ "1808voice": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_VOICETRACE.bat"
+  ],
+  "manifest": false,
+  "md5": "DFD11588B2B069B28EE2CF06B2A1140C",
+  "note": "MyGameRecomp.exe DFD11588B2B069B28EE2CF06B2A1140C (1808voice = 1807trace + log-only SF_ENTRYTRACE and SF_VOICE_ZLOG; both OFF by default = 1807trace behaviour; recompiled only ppu_loader, cellAtrac, p",
+  "size": 189369856
+ },
+ "1809attr1": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_ATTR1EXP.bat",
+   "PLAY_Strikeforce_ATTR1RDC.bat"
+  ],
+  "manifest": false,
+  "md5": "8EA9DF0E66027DBE62F2FB5B3B36819F",
+  "note": "MyGameRecomp.exe 8EA9DF0E66027DBE62F2FB5B3B36819F (1809attr1 = 1806voice + rsx_commands.obj with default-OFF SF_ATTR1_DEFAULT_X; unset = 1806voice behaviour)",
+  "size": 189374464
+ },
+ "1810frametime": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_1810frametime.bat"
+  ],
+  "manifest": false,
+  "md5": "B6D49F2D8CEDFE47FFB1E9B7CDDED71A",
+  "note": "MyGameRecomp.exe B6D49F2D8CEDFE47FFB1E9B7CDDED71A (1810frametime = 1806voice + LOG-ONLY [sf-ft1810] per-frame CSV: FRAMELOG=1, FRAMELOG_FILE=<csv>, FRAMELOG_SLOW_MS; use with PERF=1; FRAMELOG unset = ",
+  "size": 189380096
+ },
+ "1810frametimeb": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": "EDAA115A5C3EEC4EAE1126AC0DE72DBB",
+  "note": "MyGameRecomp.exe EDAA115A5C3EEC4EAE1126AC0DE72DBB (1810frametimeb = 1806voice + LOG-ONLY [sf-ft1810] per-frame CSV: FRAMELOG=1, FRAMELOG_FILE=<csv>, FRAMELOG_SLOW_MS; use with PERF=1; FRAMELOG unset =",
+  "size": 189381120
+ },
+ "1810frametimec": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_1810frametimec.bat"
+  ],
+  "manifest": false,
+  "md5": "1528E0A21BA8F53BA2F28D4AB112DAC3",
+  "note": "MyGameRecomp.exe 1528E0A21BA8F53BA2F28D4AB112DAC3 (1810frametimec = 1806voice + LOG-ONLY [sf-ft1810] per-frame CSV: FRAMELOG=1, FRAMELOG_FILE=<csv>, FRAMELOG_SLOW_MS; use with PERF=1; FRAMELOG unset =",
+  "size": 189383168
+ },
+ "1810scoped": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_SCOPED1810_RDC.bat"
+  ],
+  "manifest": false,
+  "md5": "353CF1B0BDFFF2A9F154986E076DBE11",
+  "note": "MyGameRecomp.exe 353CF1B0BDFFF2A9F154986E076DBE11 (1810scoped = 1806voice + rsx_d3d12_backend.obj with default-OFF scoped rule SF_ATTR1_SCOPED; unset = 1806voice behaviour)",
+  "size": 189367296
+ },
+ "1811combined": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_1811combined.bat"
+  ],
+  "manifest": false,
+  "md5": "5A82D527E1951AFCC155C235894D2C1D",
+  "note": "MyGameRecomp.exe 5A82D527E1951AFCC155C235894D2C1D (1811combined = 1806voice link + rsx_d3d12_backend.obj from 1810frametimec (frozen copy, MD5 F07E99F1719F84FE37C0E74AC38B2633): LOG-ONLY [sf-ft1810] f",
+  "size": 189383168
+ },
+ "1812shadercache": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_1812shadercache.bat"
+  ],
+  "manifest": false,
+  "md5": "761A458C4A8894EC3B86248D2B41CC52",
+  "note": "MyGameRecomp.exe 761A458C4A8894EC3B86248D2B41CC52 (1812shadercache = 1810frametimec + persistent D3DCompile cache [sf-sc1812] SF_SHADERCACHE_DIR, SF_SHADERCACHE_OFF=1 old; per-frame CSV: FRAMELOG=1, F",
+  "size": 189385728
+ },
+ "1813shaderwarm": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_1813shaderwarm.bat"
+  ],
+  "manifest": false,
+  "md5": "5A41B027B393749BEA420A518F52589B",
+  "note": "MyGameRecomp.exe 5A41B027B393749BEA420A518F52589B (1813shaderwarm = 1812shadercache + background warm-up thread [sf-sw1813] SF_SHADERWARM_OFF=1 = 1812; persistent D3DCompile cache [sf-sc1812] SF_SHADE",
+  "size": 189387776
+ },
+ "1814audiotiming": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_1814audiotiming.bat"
+  ],
+  "manifest": false,
+  "md5": "94F8A2436AB8A7740ABFE82E840E65FC",
+  "note": "MyGameRecomp.exe 94F8A2436AB8A7740ABFE82E840E65FC (1814audiotiming = 1813shaderwarm + [sf-1814] audio queue cap ~16 ms (SF_AUDIOLAT1814_OFF=1 old 60 ms) + scoped attr1 shadow rule (SF_SHADOW1814_OFF=1",
+  "size": 189382144
+ },
+ "candidate_g8": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_CANDIDATE_G8.bat"
+  ],
+  "manifest": false,
+  "md5": "D8C2FC37C1E17E5C08A9B1B8D5DDC98A",
+  "note": "MyGameRecomp.exe D8C2FC37C1E17E5C08A9B1B8D5DDC98A (candidate_g8 = golden_g7 + [sf-memo] per-draw program lookup memo (SF_MEMO_OFF=1) + [sf-vfetch] per-draw vertex fetch plan (SF_VFETCH_OFF=1); NOT gol",
+  "size": 189407744
+ },
+ "candidate_g8a": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_CANDIDATE_G8a.bat"
+  ],
+  "manifest": false,
+  "md5": "7DD46507C5CFACFA4784811C8F461F3E",
+  "note": "MyGameRecomp.exe 7DD46507C5CFACFA4784811C8F461F3E (candidate_g8a = candidate_g8 + [sf-audiofollow] cellAudio: follow the default audio device; SF_AUDIO_FOLLOW_OFF=1 = old; NOT golden)",
+  "size": 189408768
+ },
+ "candidate_g8b": {
+  "journal_status": "crowd 12.9 -> 22.0 fps in operator play (VERIFIED, recording 20261129-023453)",
+  "journal_what": "G7 + CPU vertex fetch plan, memo, audio device follow, Esc no-quit",
+  "launchers": [
+   "PLAY_Strikeforce_CANDIDATE_G8b.bat"
+  ],
+  "manifest": false,
+  "md5": "19ABEA4579E05510CCE26C7E7FC020E9",
+  "note": "MyGameRecomp.exe 19ABEA4579E05510CCE26C7E7FC020E9 (candidate_g8b = candidate_g8a + [sf-esc] Esc no longer quits (SF_ESC_QUIT=1 = old); NOT golden)",
+  "size": 189408768
+ },
+ "candidate_g9": {
+  "journal_status": "boots, village OK (automated); battle not measured",
+  "journal_what": "G8b + SPU negative dispatch cache [sf-spuneg]",
+  "launchers": [
+   "PLAY_Strikeforce_CANDIDATE_G9.bat"
+  ],
+  "manifest": false,
+  "md5": "D806D77005A26391861767B4AD1C9888",
+  "note": "MyGameRecomp.exe D806D77005A26391861767B4AD1C9888 (candidate_g9 = candidate_g8b + [sf-spuneg] negative SPU dispatch cache, SPU_NEG_CACHE=0 = G8b; NOT golden)",
+  "size": 189408768
+ },
+ "diag_mtc": {
+  "journal_status": "diagnostic only",
+  "journal_what": "native_n5 + [sf-mtc] Mouse Tail Catcher (SF_MTC=1)",
+  "launchers": [
+   "PLAY_Strikeforce_DIAG_MTC.bat"
+  ],
+  "manifest": false,
+  "md5": "B5C24D4058A1E5A1A06289B31A1F76B3",
+  "note": "MyGameRecomp.exe B5C24D4058A1E5A1A06289B31A1F76B3 (diag_mtc = native_n5 + [sf-mtc] Mouse Tail Catcher v1 (SF_MTC=1); DIAGNOSTIC, NOT golden)",
+  "size": 190147584
+ },
+ "diag_n14_gputime": {
+  "journal_status": "diagnostic: crowd GPU 9.75 ms of a 26 ms frame -> CPU render thread is the limit",
+  "journal_what": "n14 + [sf-gputime] (D3D12 timestamp queries per batch, frame-log columns gpu_ms / gpu_lag_ms / gpu_n) MD5 B8DB5462",
+  "launchers": [
+   "PLAY_Strikeforce_DIAG_N14_GPUTIME.bat"
+  ],
+  "manifest": false,
+  "md5": "B8DB5462E6228C4CB654736AFC754D85",
+  "note": "MyGameRecomp.exe B8DB5462E6228C4CB654736AFC754D85 (diag_n14_gputime = native_n14 + [sf-gputime] LOG-ONLY GPU timestamps; SF_GPUTIME_OFF=1 disables; DIAGNOSTIC, NOT golden)",
+  "size": 193537536
+ },
+ "diag_n19_iq": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_DIAG_N19_IQ.bat"
+  ],
+  "manifest": false,
+  "md5": "EA9C3684E7980EACEC16D841E54B7D6F",
+  "note": "MyGameRecomp.exe EA9C3684E7980EACEC16D841E54B7D6F (diag_n19_iq = native_n19 + [sf-iqsum] per-id D3D12 debug-layer message summary (D3D12_DBG=1 D3D12_IQ=1); DIAGNOSTIC)",
+  "size": 193549312
+ },
+ "diag_n4b_mtc": {
+  "journal_status": "diagnostic for the N4 village regression",
+  "journal_what": "native_n4b + [sf-mtc] (SF_MTC=1; SF_N4_OFF=1 = n3b SPU path) MD5 09C6C4A9",
+  "launchers": [
+   "PLAY_Strikeforce_DIAG_N4B_MTC.bat"
+  ],
+  "manifest": false,
+  "md5": "09C6C4A96A8CD0753F7A799E7485441C",
+  "note": "MyGameRecomp.exe 09C6C4A96A8CD0753F7A799E7485441C (diag_n4b_mtc = native_n4b + [sf-mtc] Mouse Tail Catcher (SF_MTC=1); SF_N4_OFF=1 = n3b SPU path; DIAGNOSTIC)",
+  "size": 193541632
+ },
+ "diag_n4b_probe": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_DIAG_N4B_PROBE.bat"
+  ],
+  "manifest": false,
+  "md5": "0D5B8D3459BBC0C0761964FD4F378D3F",
+  "note": "MyGameRecomp.exe 0D5B8D3459BBC0C0761964FD4F378D3F (diag_n4b_probe = diag_n4b_vbd + MTC v2 register probe (SF_MTC_PROBE); DIAGNOSTIC)",
+  "size": 193546752
+ },
+ "diag_n4b_probe2": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_DIAG_N4B_PROBE2.bat"
+  ],
+  "manifest": false,
+  "md5": "5FE3D518426E6A2B9399C3CBDCF23862",
+  "note": "MyGameRecomp.exe 5FE3D518426E6A2B9399C3CBDCF23862 (diag_n4b_probe2 = diag_n4b_vbd + MTC v2 register probe (SF_MTC_PROBE); DIAGNOSTIC)",
+  "size": 193547264
+ },
+ "diag_n4b_vbd": {
+  "journal_status": "diagnostics (s.35-36)",
+  "journal_what": "n4b + [sf-vbdiag] vblank delivery log / + MTC v2 register probe (SF_MTC_PROBE) / + wait episodes",
+  "launchers": [
+   "PLAY_Strikeforce_DIAG_N4B_VBD.bat"
+  ],
+  "manifest": false,
+  "md5": "7EC89DD851F24BEDAB740031421F0BE9",
+  "note": "MyGameRecomp.exe 7EC89DD851F24BEDAB740031421F0BE9 (diag_n4b_vbd = diag_n4b_mtc + [sf-vbdiag] vblank delivery log (SF_VBDIAG=1); DIAGNOSTIC)",
+  "size": 193543680
+ },
+ "golden_g1": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_GOLDEN_G1.bat"
+  ],
+  "manifest": false,
+  "md5": "85F4DDF339CC80B49892751905836D9B",
+  "note": "MyGameRecomp.exe 85F4DDF339CC80B49892751905836D9B (golden_g1 = 1806voice + cellAtrac.obj with SF_ATRAC_ONMEM_OK default ON, =0 restores old; G1 of the Golden Build; nothing else changed)",
+  "size": 189373952
+ },
+ "golden_g2": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_GOLDEN_G2.bat"
+  ],
+  "manifest": false,
+  "md5": "237DAF185D643BE1EB1C3991947FDF40",
+  "note": "MyGameRecomp.exe 237DAF185D643BE1EB1C3991947FDF40 (golden_g2 = golden_g1 + ppu_sysprx.obj with SF_LWCOND default 2 (=1 hybrid, =0 legacy); G2 of the Golden Build; nothing else changed)",
+  "size": 189373952
+ },
+ "golden_g3": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_GOLDEN_G3.bat"
+  ],
+  "manifest": false,
+  "md5": "4FF125E9619B8447CAB07394962BBF6B",
+  "note": "MyGameRecomp.exe 4FF125E9619B8447CAB07394962BBF6B (golden_g3 = golden_g2 + rsx_d3d12_backend.obj of 1813shaderwarm: shader cache + warm-up + opt-in frame log; G3 of the Golden Build)",
+  "size": 189387776
+ },
+ "golden_g4": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": false,
+  "md5": "E5D9EDED0E398E2B60C94E663FAC6BCC",
+  "note": "MyGameRecomp.exe E5D9EDED0E398E2B60C94E663FAC6BCC (golden_g4 CANDIDATE = golden_g3 + [sf-1810scoped] shadow rule in the 1813 backend, default OFF: SF_ATTR1_SCOPED=1 enables; NOT accepted)\ngolden_g4 = ",
+  "size": 189380608
+ },
+ "golden_g4b": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_GOLDEN_G4b.bat"
+  ],
+  "manifest": false,
+  "md5": "50123759CF7166D7E24F3DEA5A48B0E0",
+  "note": "MyGameRecomp.exe 50123759CF7166D7E24F3DEA5A48B0E0 (golden_g4b CANDIDATE, per-draw decision = golden_g3 + [sf-1810scoped] shadow rule in the 1813 backend, default OFF: SF_ATTR1_SCOPED=1 enables; NOT ac",
+  "size": 189389312
+ },
+ "golden_g5": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_GOLDEN_G5.bat"
+  ],
+  "manifest": false,
+  "md5": "B73153D898CA12228772F49F5B548A06",
+  "note": "MyGameRecomp.exe B73153D898CA12228772F49F5B548A06 (golden_g5 CANDIDATE = golden_g4b + [sf-vslin] straight-line VS rewrite, default ON, SF_VSLIN_OFF=1 = G4b; NOT accepted)",
+  "size": 189391360
+ },
+ "golden_g6": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_GOLDEN_G6.bat"
+  ],
+  "manifest": false,
+  "md5": "326B5E49B593DCD908B77A0AACD74B48",
+  "note": "MyGameRecomp.exe 326B5E49B593DCD908B77A0AACD74B48 (golden_g6 CANDIDATE = golden_g5 + [sf-stripix] indexed strips/fans, default ON, SF_STRIPIX_OFF=1 = G5; NOT accepted)",
+  "size": 189393920
+ },
+ "golden_g7": {
+  "journal_status": "VERIFIED in real play",
+  "journal_what": "current GOLDEN (player launcher PLAY_Strikeforce_GOLDEN_G7.bat)",
+  "launchers": [
+   "PLAY_Strikeforce_GOLDEN_G7.bat"
+  ],
+  "manifest": false,
+  "md5": "123207BFB28C8E3F06BAE3D1741B1B7B",
+  "note": "MyGameRecomp.exe 123207BFB28C8E3F06BAE3D1741B1B7B (golden_g7 CANDIDATE = golden_g6 + [sf-psolib] persistent D3D12 pipeline library (sf_pso_library.c), default ON, SF_PSOCACHE_OFF=1 = G6; NOT accepted)",
+  "size": 189402112
+ },
+ "native_n1": {
+  "journal_status": "capture tool, not for play",
+  "journal_what": "G9 + SPU_DUMP_UNLIFTED capture",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N1.bat"
+  ],
+  "manifest": false,
+  "md5": "49F71FE50BBA5C648267CC6FF2303D58",
+  "note": "MyGameRecomp.exe 49F71FE50BBA5C648267CC6FF2303D58 (native_n1 = candidate_g9 + [sf-n1] SPU_DUMP_UNLIFTED capture; inert unless set; CAPTURE BUILD, NOT golden)",
+  "size": 189410816
+ },
+ "native_n10": {
+  "journal_status": "REJECTED (no gain): 10.1/16 slots written, 0 fallbacks, but draw path per draw 4.84 us vs n8 4.53-4.59 (crowdab_n8_n10). Vertex write volume is NOT the limit",
+  "journal_what": "n8 + [sf-vmask] convert/write only vertex inputs in SET_VERTEX_ATTRIB_INPUT_MASK (exact via attrmask1803)",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N10.bat"
+  ],
+  "manifest": false,
+  "md5": "8C82D168DAE5A59741194D7B33084010",
+  "note": "MyGameRecomp.exe 8C82D168DAE5A59741194D7B33084010 (native_n10 = native_n8 + [sf-vmask] masked vertex inputs; SF_VMASK_OFF=1 = n8; CANDIDATE, NOT golden)",
+  "size": 190141440
+ },
+ "native_n14": {
+  "journal_status": "**BEST CANDIDATE (automated, 10:16)**: village 60.0 / p95 21.0; crowd 40.8 fps / p95 25.6 (n8f 39.9 / 26.4); SPU native 100.0 % of CPU time, PPU 0 fallbacks (COVERAGE_native_n14_crowd_20261129.md); audio mix = n8 (sf_audio_check: same loudness curve, 0 clipping, no mid-game dropouts; crowdab_audio_n",
+  "journal_what": "n8f + n4b's 4 lifted-SPU objects (no SPU program interpreted) MD5 8D89CFBF, PLAY_Strikeforce_NATIVE_N14.bat",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N14.bat"
+  ],
+  "manifest": false,
+  "md5": "8D89CFBF1CFE82111A52410EE58F57A6",
+  "note": "MyGameRecomp.exe 8D89CFBF1CFE82111A52410EE58F57A6 (native_n14 = native_n8f + lifted SPU image 0x357AF568F39B68C1 [n4b objects]; SF_N4_OFF=1 / SF_FLIPCATCH_OFF=1 switches; CANDIDATE, NOT golden)",
+  "size": 193534976
+ },
+ "native_n16": {
+  "journal_status": "**BEST CANDIDATE (automated 13:37/13:44, STABILIZATION s.39)**: crowd frames (>= 2000 draws) **59.8 fps, p95 18.4 ms** (n14: 46.7 with the log off, ~40 with it on); fence wait 0; GPU 9.8 ms/frame; village 60.0; 120 s fight 59.7 fps p95 17.9; audio = n14; picture OK; 4 stalls >= 100 ms in 295 s (movi",
+  "journal_what": "n14 + [sf-maxdraws] MAX_DRAWS 2048->4096, 4M indices (a crowd frame is ONE D3D12 batch, was two) + [sf-gputime] log-only GPU timestamps; launcher defaults SF_SHLOG=0 (shadow debug log off). MD5 EAC59DF9, PLAY_Strikeforce_NATIVE_N16.bat",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N16.bat"
+  ],
+  "manifest": false,
+  "md5": "EAC59DF92073F693E56698115F46CAAD",
+  "note": "MyGameRecomp.exe EAC59DF92073F693E56698115F46CAAD (native_n16 = native_n14 + [sf-maxdraws] one D3D12 batch per crowd frame + [sf-gputime] log-only GPU timestamps (SF_GPUTIME_OFF=1); CANDIDATE, NOT gol",
+  "size": 193537536
+ },
+ "native_n17": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N17.bat"
+  ],
+  "manifest": false,
+  "md5": "26688F5F1FC5EEFB6B9A8AE60E31309B",
+  "note": "MyGameRecomp.exe 26688F5F1FC5EEFB6B9A8AE60E31309B (native_n17 = native_n16 + SPU image 0x357AF568F39B68C1 MAIN re-lifted with 3 more entries (no [spu-smc] hand-off expected); CANDIDATE, NOT golden)",
+  "size": 193546752
+ },
+ "native_n18": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N18.bat"
+  ],
+  "manifest": false,
+  "md5": "CC8A767F17B3075019C77EBF816DE9C4",
+  "note": "MyGameRecomp.exe CC8A767F17B3075019C77EBF816DE9C4 (native_n18 = native_n17 + SPU MAIN entry 0x13E10 (no [spu-smc] hand-off expected); CANDIDATE, NOT golden)",
+  "size": 193547264
+ },
+ "native_n19": {
+  "journal_status": "**BEST CANDIDATE (automated 16:27, STABILIZATION s.42)**: 0 interpreter hand-offs (SPU and PPU) on the village + crowd route; crowd 59.6 fps p95 19.4; village 59.9; audio OK. Other stages not yet measured. Not played by the operator",
+  "journal_what": "n16 + SPU image 0x357AF568F39B68C1 MAIN re-lifted with the 5 true entry points the N4b seeds missed (0x10918, 0x14528, 0x14428, 0x13E10, 0xF6D8; fixN17/18/19, offline equivalence 0 mismatches) + [sf-smclog] per-site interpreter log. MD5 941D0AD7, PLAY_Strikeforce_NATIVE_N19.bat",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N19.bat",
+   "PLAY_Strikeforce_RELEASE_N19.bat"
+  ],
+  "manifest": false,
+  "md5": "941D0AD73D1D7A5A71E39E45455DC477",
+  "note": "MyGameRecomp.exe 941D0AD73D1D7A5A71E39E45455DC477 (native_n19 = native_n18 + SPU MAIN entry 0xF6D8 + [sf-smclog] per-site hand-off log; CANDIDATE, NOT golden)",
+  "size": 193548800
+ },
+ "native_n2": {
+  "journal_status": "REJECTED: stalls after title with both modules on",
+  "journal_what": "G9 + lifted run-time SPU modules M1/M2",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N2.bat"
+  ],
+  "manifest": false,
+  "md5": "FECF20F5667700B13B0D2092F441A0D2",
+  "note": "MyGameRecomp.exe FECF20F5667700B13B0D2092F441A0D2 (native_n2 = candidate_g9 + lifted run-time SPU modules M1/M2 of image 391227015, signature-verified; SF_N1_OVL_OFF=1 = G9; CANDIDATE, NOT golden)",
+  "size": 190139904
+ },
+ "native_n20": {
+  "journal_status": "verified: SDL3 init + Xbox Series X pad detected",
+  "journal_what": "n19 + [sf-sdl3] SDL3 3.4.20 gamepads at run time (Xbox/DualSense/DS4, hot-plug, rumble; XInput fallback). MD5 2C1C0473",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N20.bat"
+  ],
+  "manifest": false,
+  "md5": "2C1C04738B9C2C1A1BE7B71C4BCEDC40",
+  "note": "MyGameRecomp.exe 2C1C04738B9C2C1A1BE7B71C4BCEDC40 (native_n20 = native_n19 + [sf-sdl3] SDL3 gamepads (SDL3.dll 3.4.20 here, zlib licence SDL3_LICENSE.txt); SF_SDL3_OFF=1 = n19 pads; CANDIDATE, NOT gol",
+  "size": 193553408
+ },
+ "native_n21": {
+  "journal_status": "verified: x3 crowd 59.8 fps p95 19.1",
+  "journal_what": "n20 + [sf-rscale] native render scale (SF_RENDER_SCALE=N with SF_HIDPI=1; x3 = 3840x2160). MD5 D1480508",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N21.bat"
+  ],
+  "manifest": false,
+  "md5": "D1480508F93D64205B1B522D39196B8D",
+  "note": "MyGameRecomp.exe D1480508F93D64205B1B522D39196B8D (native_n21 = native_n20 + [sf-rscale] native render scale (SF_RENDER_SCALE=3 with SF_HIDPI=1 = 3840x2160); CANDIDATE, NOT golden)",
+  "size": 193554944
+ },
+ "native_n22": {
+  "journal_status": "**DEFINITIVE CANDIDATE (automated 17:49-18:00, STABILIZATION s.45)**: first-battle shader hitch gone (session 3: 0 shader/pipeline misses); native 4K x3 crowd 59.7-59.8 fps, x1 59.3; 0 compile failures; picture verified at full 4K. Story sweep on 4K running. Not played by the operator",
+  "journal_what": "n21 + [sf-fpbuf] FP inline constants from the per-draw b1 buffer (buffered decompile; SF_FPBUF_OFF=1 = n21). MD5 524B5135, PLAY_Strikeforce_NATIVE_N22.bat / launcher default",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N22.bat",
+   "PLAY_Strikeforce_RELEASE_N22.bat"
+  ],
+  "manifest": false,
+  "md5": "524B51359594BB79415D9292DF5BB9BD",
+  "note": "MyGameRecomp.exe 524B51359594BB79415D9292DF5BB9BD (native_n22 = native_n21 + [sf-fpbuf] fragment constants from the per-draw buffer (no per-session shader recompiles); CANDIDATE, NOT golden)",
+  "size": 193555968
+ },
+ "native_n23": {
+  "journal_status": "built; regression folded into n24",
+  "journal_what": "n22 + [sf-kbm] PC keyboard + mouse on the port-0 fallback. fixN24_kbm. MD5 5F4E5602",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N23.bat"
+  ],
+  "manifest": false,
+  "md5": "5F4E560242943147A7203E995861D96D",
+  "note": "MyGameRecomp.exe 5F4E560242943147A7203E995861D96D (native_n23 = native_n22 + [sf-kbm] PC keyboard + mouse (SF_KBM_LEGACY=1 = old keys); SDL3.dll 3.4.20 zlib; CANDIDATE, NOT golden)",
+  "size": 193557504
+ },
+ "native_n24": {
+  "journal_status": "CANDIDATE: offline equivalence 18,804 instructions x 24 trials 0 mismatches; game regression queued",
+  "journal_what": "n23 + framework SPU program spu_9d95826f... (fp 0x3C70DF6538D61596) re-lifted with 9 missed entries (0x11D28 = hot [spu-smc] site of the operator's 19:10 session; 8 more from a static gap walk-back). fixN25_spu9d95. MD5 959CFB01",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N24.bat"
+  ],
+  "manifest": false,
+  "md5": "959CFB0180833350C7F7EBEF324863D6",
+  "note": "MyGameRecomp.exe 959CFB0180833350C7F7EBEF324863D6 (native_n24 = native_n23 + SPU program spu_9d95826f... re-lifted with 9 missed entries (0x11D28 hot site); SDL3.dll 3.4.20 zlib; CANDIDATE, NOT golden",
+  "size": 193575936
+ },
+ "native_n25": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N25.bat"
+  ],
+  "manifest": false,
+  "md5": "B3E490A559461525EB58C5476C0718DF",
+  "note": "MyGameRecomp.exe B3E490A559461525EB58C5476C0718DF (native_n25 = native_n24 + [sf-aniso] SF_ANISO anisotropic filtering override; CANDIDATE, NOT golden)",
+  "size": 193575936
+ },
+ "native_n26": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N26.bat"
+  ],
+  "manifest": false,
+  "md5": "EE2E926FE9570D1D60D4AF009B3ACA9E",
+  "note": "MyGameRecomp.exe EE2E926FE9570D1D60D4AF009B3ACA9E (native_n26 = native_n25 + 10 SPU programs re-lifted with Ghidra-confirmed missed entries (fixN27); CANDIDATE, NOT golden)",
+  "size": 193613312
+ },
+ "native_n27": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N27.bat"
+  ],
+  "manifest": false,
+  "md5": "2E014E17AD3B5069DDFCC0E68673F200",
+  "note": "MyGameRecomp.exe 2E014E17AD3B5069DDFCC0E68673F200 (native_n27 = native_n26 + [sf-texrep] texture dump/replace at upload (SF_TEXDUMP, SF_TEXREPLACE, SF_PROMPTS); CANDIDATE, NOT golden)",
+  "size": 193616896
+ },
+ "native_n28": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N28.bat"
+  ],
+  "manifest": false,
+  "md5": "DA654CCCDB27E4FC24BE2E314AFDB71A",
+  "note": "MyGameRecomp.exe DA654CCCDB27E4FC24BE2E314AFDB71A (native_n28 = native_n27 + [sf-inswitch] automatic controller / keyboard+mouse switching, prompt set follows the device; SDL3.dll 3.4.20 zlib; CANDIDA",
+  "size": 193618944
+ },
+ "native_n29": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N29.bat"
+  ],
+  "manifest": false,
+  "md5": "FE39EAFFEB460221FC256FA6E4B4A15A",
+  "note": "MyGameRecomp.exe FE39EAFFEB460221FC256FA6E4B4A15A (native_n29 = native_n28 + [sf-osk] native PC text entry for cellOskDialog (keyboard/Unicode/paste, mouse, controller grid); CANDIDATE, NOT golden)",
+  "size": 193632768
+ },
+ "native_n2b": {
+  "journal_status": "bisect build: M1 alone OK, M2 alone OK",
+  "journal_what": "native_n2 + SF_N1_MODS switch",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N2B.bat"
+  ],
+  "manifest": false,
+  "md5": "7206DAE9CE471B1C4A789CD50AE39ABD",
+  "note": "MyGameRecomp.exe 7206DAE9CE471B1C4A789CD50AE39ABD (native_n2b = native_n2 + SF_N1_MODS module switch; BISECT BUILD, NOT golden)",
+  "size": 190139904
+ },
+ "native_n3": {
+  "journal_status": "VERIFIED: menus/save/village OK, M1+M2 run natively (0 interpreter entries); crowd not measured",
+  "journal_what": "native_n2 + [sf-n3] no negative cache inside resident code spans",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N3.bat"
+  ],
+  "manifest": false,
+  "md5": "6415AB21B541CCD7F20E70CA13DBF04F",
+  "note": "MyGameRecomp.exe 6415AB21B541CCD7F20E70CA13DBF04F (native_n3 = native_n2 + [sf-n3] no negative dispatch-cache entries inside resident code spans; SF_N1_OVL_OFF=1 = G9; CANDIDATE, NOT golden)",
+  "size": 190139904
+ },
+ "native_n30": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N30.bat"
+  ],
+  "manifest": false,
+  "md5": "2BE77F7A9BEF60B47B6E9CBC8A6CFC25",
+  "note": "MyGameRecomp.exe 2BE77F7A9BEF60B47B6E9CBC8A6CFC25 (native_n30 = native_n29 + Strikeforce OSK override routes to the native text entry (player types the name); CANDIDATE, NOT golden)",
+  "size": 193633280
+ },
+ "native_n31": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N31.bat"
+  ],
+  "manifest": false,
+  "md5": "23105D168840D75A2BA62FAB7B8D4C0C",
+  "note": "MyGameRecomp.exe 23105D168840D75A2BA62FAB7B8D4C0C (native_n31 = native_n30 + [sf-at3dll] LGPL ATRAC3 decoder in replaceable at3.dll + [sf-atomicsave] crash-safe saves; CANDIDATE, NOT golden)",
+  "size": 193544192
+ },
+ "native_n3b": {
+  "journal_status": "**BEST CANDIDATE**: menus/save/village verified, 60 fps village; crowd not measured (use SAUD_RECORDER_N3B.bat)",
+  "journal_what": "native_n3 + [sf-n3b] PAD_FILE stick on last held poll (automated-test input only)",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N3B.bat"
+  ],
+  "manifest": false,
+  "md5": "CC307A682B92970A64D124DCD3F3FAE7",
+  "note": "MyGameRecomp.exe CC307A682B92970A64D124DCD3F3FAE7 (native_n3b = native_n3 + [sf-n3b] PAD_FILE stick fix (test input channel only); CANDIDATE, NOT golden)",
+  "size": 190139904
+ },
+ "native_n4": {
+  "journal_status": "REJECTED for play: 0 interpreter, but village 48 fps / p95 34 ms vs 60 / 21 off (sync/latency, see STABILIZATION s.24)",
+  "journal_what": "n3b + last interpreted SPU program (fp 0x357AF568F39B68C1, main+2 overlays) native",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N4.bat"
+  ],
+  "manifest": false,
+  "md5": "122A34899FE5F18C22B3F5EC8E929A69",
+  "note": "MyGameRecomp.exe 122A34899FE5F18C22B3F5EC8E929A69 (native_n4 = native_n3b + lifted SPU image 0x357AF568F39B68C1 main+2 overlays; SF_N4_OFF=1 = n3b; CANDIDATE, NOT golden)",
+  "size": 193482240
+ },
+ "native_n4b": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N4B.bat"
+  ],
+  "manifest": false,
+  "md5": "A8B7B706BAAD3F3268F498C1931D0259",
+  "note": "MyGameRecomp.exe A8B7B706BAAD3F3268F498C1931D0259 (native_n4b = native_n4 with MAIN re-lifted (+8 entry points); native_n3b + lifted SPU image 0x357AF568F39B68C1 main+2 overlays; SF_N4_OFF=1 = n3b; CA",
+  "size": 193534464
+ },
+ "native_n4bf": {
+  "journal_status": "N4 REGRESSION FIXED: village native 59.9 / interpreted 60.0 at the same spot (was 45.7 / 59.9)",
+  "journal_what": "n4b + flipcatch, MD5 797A7A93",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N4BF.bat"
+  ],
+  "manifest": false,
+  "md5": "797A7A93A92BE9E5CD88773B5F51D95F",
+  "note": "MyGameRecomp.exe 797A7A93A92BE9E5CD88773B5F51D95F (native_n4bf = native_n4b + [sf-flipcatch]; SF_FLIPCATCH_OFF=1 = old FIFO catch-up rule; CANDIDATE, NOT golden)",
+  "size": 193534976
+ },
+ "native_n5": {
+  "journal_status": "VERIFIED village: per-draw draw path -9 % (4.11 -> 3.73 us), byte-identical output; crowd not measured",
+  "journal_what": "native_n3b + [sf-wcfix] staged vertex writes into the upload heap",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N5.bat"
+  ],
+  "manifest": false,
+  "md5": "73632CE33DCEB5FE8CDF6D6094454455",
+  "note": "MyGameRecomp.exe 73632CE33DCEB5FE8CDF6D6094454455 (native_n5 = native_n3b + [sf-wcfix] staged vertex writes; SF_WCFIX_OFF=1 = n3b; CANDIDATE, NOT golden)",
+  "size": 190139392
+ },
+ "native_n6": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N6.bat"
+  ],
+  "manifest": false,
+  "md5": "54BBF228235B1755040204FC28B34E8F",
+  "note": "MyGameRecomp.exe 54BBF228235B1755040204FC28B34E8F (native_n6 = native_n5 + [sf-mtvtx] worker vertex conversion; SF_MTVTX_OFF=1 = n5 behaviour; CANDIDATE, NOT golden)",
+  "size": 190146048
+ },
+ "native_n8": {
+  "journal_status": "**VERIFIED village** (bench 20261129-074922_n8_on): 7/7 sections 58.7-60 fps, 2 stalls (n5: 3), picture = n5 (side-by-side), SRV fill per 1000 draws 1.42 -> 0.82 ms, render_frame 4.43 -> 3.79 ms (-14 %). Crowd not measured (replay desyncs at 5053). Stats print only fires on a miss (cosmetic)",
+  "journal_what": "native_n5 + [sf-srvdedup] descriptor-table reuse for identical per-draw SRV sets (SF_SRVDEDUP_OFF=1 = n5); MD5 246F2597; launcher PLAY_Strikeforce_NATIVE_N8.bat",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N8.bat"
+  ],
+  "manifest": false,
+  "md5": "246F25975DF6015FC0C0639BC083F08D",
+  "note": "MyGameRecomp.exe 246F25975DF6015FC0C0639BC083F08D (native_n8 = native_n5 + [sf-srvdedup] descriptor-table reuse; SF_SRVDEDUP_OFF=1 = n5; CANDIDATE, NOT golden)",
+  "size": 190139904
+ },
+ "native_n8f": {
+  "journal_status": "**BEST MEASURED** (crowdab_flipcatch 09:53): village 60.0 fps p95 21.1 (= n8); crowd (>=2000 draws) **40.9 fps p95 25.7 ms** vs n8 26.7 / 60.3; picture OK",
+  "journal_what": "n8 + [sf-flipcatch] FIFO catch-up only when >= 2 flips queued or backlog >= 1 MB (was: any backlog >= 64 KB) MD5 9D595849, PLAY_Strikeforce_NATIVE_N8F.bat",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N8F.bat"
+  ],
+  "manifest": false,
+  "md5": "9D5958493248D88188AB61304FF30917",
+  "note": "MyGameRecomp.exe 9D5958493248D88188AB61304FF30917 (native_n8f = native_n8 + [sf-flipcatch]; SF_FLIPCATCH_OFF=1 = old FIFO catch-up rule; CANDIDATE, NOT golden)",
+  "size": 190140928
+ },
+ "native_n9": {
+  "journal_status": "REJECTED: n9b copies 440/512 on average (bone arrays = relative addressing), crowd 23.7 vs 23.4 fps = noise (crowdab_n8_n9b)",
+  "journal_what": "n8 + [sf-cbrange] copy only the VS constant registers a program reads (n9: scanner counted the `vp_c[512]` declaration -> 512/512, no effect; n9b fixed)",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N9.bat"
+  ],
+  "manifest": false,
+  "md5": "889C10EAEC2A49810FDEBEA1D8ABE0E8",
+  "note": "MyGameRecomp.exe 889C10EAEC2A49810FDEBEA1D8ABE0E8 (native_n9 = native_n8 + [sf-cbrange] constant range copy; SF_CBRANGE_OFF=1 = n8; CANDIDATE, NOT golden)",
+  "size": 190141440
+ },
+ "native_n9b": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_NATIVE_N9B.bat"
+  ],
+  "manifest": false,
+  "md5": "F570C6F52EA13C779F563B0E2E307F6C",
+  "note": "MyGameRecomp.exe F570C6F52EA13C779F563B0E2E307F6C (native_n9b = native_n8 + [sf-cbrange] constant range copy; SF_CBRANGE_OFF=1 = n8; CANDIDATE, NOT golden)",
+  "size": 190141440
+ },
+ "rc1": {
+  "journal_status": "CANDIDATE, not run in game yet. Save-protection unit tests 11/11 pass (fixN32_atomicsave/test). Note: n22 vs n31 crowd A/B 20261130-011349 (3 runs each, alternating): c2 fps median n22 59.5, n31 58.1 (59.6 / 53.9 / 58.1) -> n31 below the 59.5 gate; rc1 must be re-measured",
+  "journal_what": "first manifest build: `python -m saud build SAUD_Universal_Recomp/profiles/strikeforce/rc.json` = n31 (native text entry, at3.dll, atomic saves, texture replacement, AF, device switching) + [sf-bind] saud_input.ini key bindings / mouse sensitivity / invert Y + 21 SPU programs re-lifted with Ghidra r",
+  "launchers": [
+   "PLAY_Strikeforce_RC1.bat"
+  ],
+  "manifest": true,
+  "md5": "131CBF94DA9F84920210F3B733B2FA06",
+  "note": "MyGameRecomp.exe 131CBF94DA9F84920210F3B733B2FA06 (rc1: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc.json; CANDIDATE, NOT golden)",
+  "size": 193555968
+ },
+ "rc10": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC10.bat"
+  ],
+  "manifest": true,
+  "md5": "B0A1AF4CAA8F6CAF23F551C45F227228",
+  "note": "MyGameRecomp.exe B0A1AF4CAA8F6CAF23F551C45F227228 (rc10: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc10.json; CANDIDATE, NOT golden)",
+  "size": 193606144
+ },
+ "rc11": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": true,
+  "md5": "B8F7BD8080B8CB78D8EF7B8CC0940DB3",
+  "note": "MyGameRecomp.exe B8F7BD8080B8CB78D8EF7B8CC0940DB3 (rc11: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc10.json; CANDIDATE, NOT golden)",
+  "size": 193606144
+ },
+ "rc12": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC12.bat"
+  ],
+  "manifest": true,
+  "md5": "D51D165D4A97299B9B556E547E1B48AD",
+  "note": "MyGameRecomp.exe D51D165D4A97299B9B556E547E1B48AD (rc12: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc12.json; CANDIDATE, NOT golden)",
+  "size": 193606144
+ },
+ "rc13": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC13.bat"
+  ],
+  "manifest": true,
+  "md5": "69CD0CBAA61FC6947E99C7E1DC3F3C9B",
+  "note": "MyGameRecomp.exe 69CD0CBAA61FC6947E99C7E1DC3F3C9B (rc13: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc13.json; CANDIDATE, NOT golden)",
+  "size": 193631232
+ },
+ "rc13_old": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": true,
+  "md5": "6713C79AC20959C82D5ACBB74798D6E7",
+  "note": "MyGameRecomp.exe 6713C79AC20959C82D5ACBB74798D6E7 (rc13: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc13.json; CANDIDATE, NOT golden)",
+  "size": 193630720
+ },
+ "rc14": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC14.bat"
+  ],
+  "manifest": true,
+  "md5": "E1DE3C49EE5B0F40311B366EB4B29426",
+  "note": "MyGameRecomp.exe E1DE3C49EE5B0F40311B366EB4B29426 (rc14: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc13.json; CANDIDATE, NOT golden)",
+  "size": 193631744
+ },
+ "rc15": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC15.bat"
+  ],
+  "manifest": true,
+  "md5": "EE9C2341AB1B94D56AA368CDA7001781",
+  "note": "MyGameRecomp.exe EE9C2341AB1B94D56AA368CDA7001781 (rc15: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc15.json; CANDIDATE, NOT golden)",
+  "size": 193634816
+ },
+ "rc16diag": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC16diag.bat"
+  ],
+  "manifest": true,
+  "md5": "50E14CDD8B646635EC93184BB16ABB9C",
+  "note": "MyGameRecomp.exe 50E14CDD8B646635EC93184BB16ABB9C (rc16diag: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc16diag.json; CANDIDATE, NOT golden)",
+  "size": 193637888
+ },
+ "rc16ip": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC16ip.bat"
+  ],
+  "manifest": true,
+  "md5": "E326A3E6756D7B7D15657445DE24E4F2",
+  "note": "MyGameRecomp.exe E326A3E6756D7B7D15657445DE24E4F2 (rc16ip: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc16ip.json; CANDIDATE, NOT golden)",
+  "size": 193638912
+ },
+ "rc17": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC17.bat"
+  ],
+  "manifest": true,
+  "md5": "47E819E5ADE6972104B3277367EE85DD",
+  "note": "MyGameRecomp.exe 47E819E5ADE6972104B3277367EE85DD (rc17: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc17.json; CANDIDATE, NOT golden)",
+  "size": 193648128
+ },
+ "rc18": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": true,
+  "md5": "BA6CF0C046C1241F81257C519DC48968",
+  "note": "MyGameRecomp.exe BA6CF0C046C1241F81257C519DC48968 (rc18: built by saud build from sfauto\\fixN52_live_rscale\\rc18.json; CANDIDATE, NOT golden)",
+  "size": 193654272
+ },
+ "rc18_menu": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": true,
+  "md5": "8947C27A09308096A0564C70F41A2E64",
+  "note": "MyGameRecomp.exe 8947C27A09308096A0564C70F41A2E64 (rc18_menu: built by saud build from sfauto\\fixN53_menu_redesign\\rc18_menu.json; CANDIDATE, NOT golden)",
+  "size": 195221504
+ },
+ "rc2": {
+  "journal_status": "smoke test (sandbox save): menu draws over title + village, navigation, Apply (atomic ini write), Back, live prompt switch (texrep epoch), volume set OK after IID fix (E_NOINTERFACE: IID_IAudioSessionManager ends E4). Bug found: settings not applied at start-up (fixed in rc2b). The game's own main m",
+  "journal_what": "rc1 + [sf-options] in-game Options menu (fixN36_options/patch_options.py over fixN30 backend + patch_options_pad.py after patch_bindings): Esc / SELECT+START, pages Display/Graphics/Audio/Controls/Gameplay/Remaster; LIVE: VSync, FPS limit, master volume (process audio session), prompt set (texture s",
+  "launchers": [
+   "PLAY_Strikeforce_RC2.bat"
+  ],
+  "manifest": true,
+  "md5": "B7B9358C7C02CFE3EB28E30690B000CC",
+  "note": "MyGameRecomp.exe B7B9358C7C02CFE3EB28E30690B000CC (rc2: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc2.json; CANDIDATE, NOT golden)",
+  "size": 193585152
+ },
+ "rc2_try1": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": true,
+  "md5": "E00BF7B907BABF55293BAFDDC1E0209B",
+  "note": "MyGameRecomp.exe E00BF7B907BABF55293BAFDDC1E0209B (rc2: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc2.json; CANDIDATE, NOT golden)",
+  "size": 193583104
+ },
+ "rc2_try2": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": true,
+  "md5": "D51B9B16D568C1F70CEFA50635306508",
+  "note": "MyGameRecomp.exe D51B9B16D568C1F70CEFA50635306508 (rc2: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc2.json; CANDIDATE, NOT golden)",
+  "size": 193585152
+ },
+ "rc2b": {
+  "journal_status": "CANDIDATE, start-up load not yet seen in a log",
+  "journal_what": "rc2 + fix: the saud_settings.ini start-up loader (CRT .CRT$XCU initialiser) was optimised away in rc2 (unreferenced static) -> `__attribute__((used))`; symbol verified in the map. MD5 385353DA, PLAY_Strikeforce_RC2B.bat",
+  "launchers": [
+   "PLAY_Strikeforce_RC2B.bat"
+  ],
+  "manifest": true,
+  "md5": "385353DA2199203901316552AF5DCE50",
+  "note": "MyGameRecomp.exe 385353DA2199203901316552AF5DCE50 (rc2b: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc2.json; CANDIDATE, NOT golden)",
+  "size": 193587200
+ },
+ "rc3": {
+  "journal_status": "VERIFIED at the title (sandbox): GPU colour target 1920x1080 / 3840x2160 / 7680x4320, depth 3072/6144/12288, present x2 up / 1:1 / x0.5 box-down. NOT yet: 3D gameplay at 8K + fps, 1440p/5K runs. Known: render scale is ignored in windowed mode (logged)",
+  "journal_what": "rc2b + [sf-nativeres] (fixN37_nativeres/patch_nativeres.py after patch_options.py): fractional render scale 1 / 1.5 / 2 / 3 / 4 / 6 (720p..8K), no silent clamp to the monitor, supersampling box filter when the frame is larger than the screen, GPU-size verification logs; menu row \"Native render resol",
+  "launchers": [
+   "PLAY_Strikeforce_RC3.bat"
+  ],
+  "manifest": true,
+  "md5": "E2982240A5805769F6ACA62D60D326FC",
+  "note": "MyGameRecomp.exe E2982240A5805769F6ACA62D60D326FC (rc3: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc3.json; CANDIDATE, NOT golden)",
+  "size": 193589248
+ },
+ "rc3s": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC3S.bat"
+  ],
+  "manifest": true,
+  "md5": "5AFE763BFC5D58CDCA23A193493AABAF",
+  "note": "MyGameRecomp.exe 5AFE763BFC5D58CDCA23A193493AABAF (rc3s: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc3s.json; CANDIDATE, NOT golden)",
+  "size": 193591808
+ },
+ "rc4": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC4.bat"
+  ],
+  "manifest": true,
+  "md5": "B96A1FBED5FC16017956DABC93DC67AA",
+  "note": "MyGameRecomp.exe B96A1FBED5FC16017956DABC93DC67AA (rc4: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc4.json; CANDIDATE, NOT golden)",
+  "size": 193593856
+ },
+ "rc4b": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC4B.bat"
+  ],
+  "manifest": true,
+  "md5": "E4E9C3FF08935F1B9C600974A177BD3C",
+  "note": "MyGameRecomp.exe E4E9C3FF08935F1B9C600974A177BD3C (rc4b: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc4.json; CANDIDATE, NOT golden)",
+  "size": 193594368
+ },
+ "rc4c": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC4C.bat"
+  ],
+  "manifest": true,
+  "md5": "4A732ED9041D0DBF220ED3838C909970",
+  "note": "MyGameRecomp.exe 4A732ED9041D0DBF220ED3838C909970 (rc4c: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc4.json; CANDIDATE, NOT golden)",
+  "size": 193594368
+ },
+ "rc5": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC5.bat"
+  ],
+  "manifest": true,
+  "md5": "C72D72D54BC6465E356A314A4D812E75",
+  "note": "MyGameRecomp.exe C72D72D54BC6465E356A314A4D812E75 (rc5: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc5.json; CANDIDATE, NOT golden)",
+  "size": 193594368
+ },
+ "rc6": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC6.bat"
+  ],
+  "manifest": true,
+  "md5": "5E9927829BEE4E43EBF11251DE5EF0F0",
+  "note": "MyGameRecomp.exe 5E9927829BEE4E43EBF11251DE5EF0F0 (rc6: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc6.json; CANDIDATE, NOT golden)",
+  "size": 193596928
+ },
+ "rc7": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC7.bat"
+  ],
+  "manifest": true,
+  "md5": "DDED95BD13865BB3E82D6D15FBD5BC3D",
+  "note": "MyGameRecomp.exe DDED95BD13865BB3E82D6D15FBD5BC3D (rc7: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc7.json; CANDIDATE, NOT golden)",
+  "size": 193597440
+ },
+ "rc8": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_RC8.bat"
+  ],
+  "manifest": true,
+  "md5": "86CD9A464C5E34F82DB1CAAE4C2BECB0",
+  "note": "MyGameRecomp.exe 86CD9A464C5E34F82DB1CAAE4C2BECB0 (rc8: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc8.json; CANDIDATE, NOT golden)",
+  "size": 193599488
+ },
+ "rc9": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [],
+  "manifest": true,
+  "md5": "1F010B8AC293A190FC685DAA408110F4",
+  "note": "MyGameRecomp.exe 1F010B8AC293A190FC685DAA408110F4 (rc9: built by saud build from SAUD_Universal_Recomp\\profiles\\strikeforce\\rc9.json; CANDIDATE, NOT golden)",
+  "size": 193600000
+ },
+ "trace_t1": {
+  "journal_status": "NOT USABLE (boot stall)",
+  "journal_what": "G9 + guard-page field tracer",
+  "launchers": [
+   "PLAY_Strikeforce_TRACE_T1.bat"
+  ],
+  "manifest": false,
+  "md5": "AAED93822DFBF26FC463A94C2FE6931A",
+  "note": "MyGameRecomp.exe AAED93822DFBF26FC463A94C2FE6931A (trace_t1 = candidate_g9 + [sf-watch] field tracer, inert unless SF_WATCH set; DIAGNOSTIC, NOT golden)",
+  "size": 189411328
+ },
+ "trace_t2": {
+  "journal_status": "",
+  "journal_what": "",
+  "launchers": [
+   "PLAY_Strikeforce_TRACE_T2.bat"
+  ],
+  "manifest": false,
+  "md5": "5AEC16D5295904650A50B83423E71483",
+  "note": "MyGameRecomp.exe 5AEC16D5295904650A50B83423E71483 (trace_t2 = candidate_g9 + [sf-watch] field tracer, inert unless SF_WATCH set; DIAGNOSTIC, NOT golden)",
+  "size": 189411328
+ }
+}

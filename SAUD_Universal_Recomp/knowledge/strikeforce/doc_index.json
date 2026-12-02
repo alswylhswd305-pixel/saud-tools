@@ -1,0 +1,250 @@
+{
+ "DEFINITIVE_EDITION.md": [
+  [
+   7,
+   "How to play"
+  ],
+  [
+   12,
+   "Settings window (all options map to real engine switches)"
+  ],
+  [
+   25,
+   "What is done and verified"
+  ],
+  [
+   48,
+   "Limitations (honest)"
+  ],
+  [
+   65,
+   "Engineering record"
+  ]
+ ],
+ "sfauto/ENGINEERING_JOURNAL.md": [
+  [
+   11,
+   "1. Builds (all in `sfauto/exe_copies/<name>/MyGameRecomp.exe`, MD5 in each folder)"
+  ],
+  [
+   48,
+   "2. Verified facts (with where the evidence is)"
+  ],
+  [
+   71,
+   "3. Failed approaches (do not repeat)"
+  ],
+  [
+   81,
+   "4. Open problems (priority order)"
+  ],
+  [
+   90,
+   "5. Next priorities"
+  ],
+  [
+   129,
+   "6. Tooling pitfalls (cost real time; avoid)"
+  ],
+  [
+   138,
+   "7. Verified in real play (operator)"
+  ]
+ ],
+ "sfauto/tools/SAUD_TOOLS.md": [
+  [
+   26,
+   "2026-11-29 integration (one engine, existing tools connected)"
+  ]
+ ],
+ "sfauto/tools/out/STABILIZATION_20261128.md": [
+  [
+   5,
+   "1. Best previous working build = baseline (FROZEN)"
+  ],
+  [
+   10,
+   "2. Inventory of fixes (what is in the baseline, and what is not)"
+  ],
+  [
+   26,
+   "3. Shadow evidence (frozen, not extended)"
+  ],
+  [
+   32,
+   "4. Single integrator"
+  ],
+  [
+   35,
+   "5. Merge queue (one at a time; none started)"
+  ],
+  [
+   42,
+   "6. Regression checklist to run after every merge (existing tools)"
+  ],
+  [
+   45,
+   "7. Preserved"
+  ],
+  [
+   48,
+   "8. Golden build progress"
+  ],
+  [
+   57,
+   "9. 2026-11-28 ~23:00 review after the operator's \"older build had better shadows\" report"
+  ],
+  [
+   68,
+   "10. 2026-11-28 23:30 Golden G5 candidate (stutter): straight-line VS rewrite"
+  ],
+  [
+   77,
+   "11. 2026-11-29 00:50 Crowd battle measured (operator session golden_g5_20261128-233810)"
+  ],
+  [
+   84,
+   "12. 2026-11-29 G6 candidate (crowd CPU cost): indexed strips/fans"
+  ],
+  [
+   92,
+   "13. 2026-11-29 G7 candidate: persistent D3D12 pipeline library (reusable SAUD component)"
+  ],
+  [
+   104,
+   "14. 2026-11-29 01:52 Crowd measurement on golden_g7 (operator session golden_g7_20261129-014845, 110 crowd frames, max 5,674 draws; automati"
+  ],
+  [
+   112,
+   "15. 2026-11-29 02:10 Strategy change: real play sessions first (operator report: G7 still freezes/stutters in the same places)"
+  ],
+  [
+   121,
+   "16. 2026-11-29 02:40 Tools and the G8 CANDIDATE (not golden)"
+  ],
+  [
+   131,
+   "17. 2026-11-29 02:55 Audio dies after a Bluetooth device is removed (operator report: Huawei earbuds)"
+  ],
+  [
+   136,
+   "18. 2026-11-29 03:15 A-to-Z PC-port audit"
+  ],
+  [
+   141,
+   "19. 2026-11-29 02:40 First real recording: candidate_g8b (sfauto/recordings/20261129-023453, operator, 3 min 20 s, 1,011 controller events)"
+  ],
+  [
+   145,
+   "20. 2026-11-29 03:30 Recorder auto-profiling + candidate G9 (SPU)"
+  ],
+  [
+   150,
+   "21. Native Coverage N1/N2: run-time SPU modules of image 391227015 (2026-11-29 05:05)"
+  ],
+  [
+   169,
+   "22. Once-per-second 50 ms render stall (2026-11-29 05:30) -- root cause (by code + history), fix not yet verified"
+  ],
+  [
+   178,
+   "23. M1+M2 stall: ROOT CAUSE VERIFIED = G9 negative dispatch cache with resident code spans (2026-11-29 05:33)"
+  ],
+  [
+   209,
+   "24. Last interpreted SPU program: image fp 0x357AF568F39B68C1 (runtime img 9000) -> native_n4 (2026-11-29 06:25)"
+  ],
+  [
+   241,
+   "25. OPERATOR PLAY TEST native_n3b, crowded battle (2026-11-29 06:37-06:42, recording 20261129-063727)"
+  ],
+  [
+   258,
+   "26. Draw path: [sf-wcfix] staged vertex writes (2026-11-29 06:55)"
+  ],
+  [
+   272,
+   "27. [sf-mtvtx] worker-thread vertex conversion (2026-11-29 07:25) -- built, testing"
+  ],
+  [
+   291,
+   "28. OPERATOR CROWD TEST native_n5 with a NAMED profile (2026-11-29 07:14-07:18, recording 20261129-071411)"
+  ],
+  [
+   304,
+   "29. SAUD Mouse Tail Catcher v1 (2026-11-29 07:50)"
+  ],
+  [
+   324,
+   "30. CROWD wait trace (operator play, diag_mtc, recording 20261129-073503) -- the critical path"
+  ],
+  [
+   337,
+   "31. Crowd frame: the render thread is the bottleneck, not flip timing (2026-11-29 07:50)"
+  ],
+  [
+   354,
+   "32. Automated battle access + native_n8 crowd (2026-11-29 08:00-08:08)"
+  ],
+  [
+   370,
+   "33. Automated crowd A/Bs (sf_crowd_ab.py, same route, 45 s fight) 2026-11-29 08:15-08:46"
+  ],
+  [
+   388,
+   "34. N4 \"village regression\" re-examined (2026-11-29 08:51-09:08)"
+  ],
+  [
+   402,
+   "35. N4 at a FIXED position (sf_crowd_ab village window, same exe) 2026-11-29 09:02-09:19"
+  ],
+  [
+   417,
+   "36. N4 root cause: frames are produced at 60/s but merged by the FIFO catch-up rule (2026-11-29 09:20-09:45)"
+  ],
+  [
+   430,
+   "37. N14 = N8F + last SPU program native: automated validation (2026-11-29 09:55-10:16)"
+  ],
+  [
+   445,
+   "38. Crowd frame budget on native_n14 (2026-11-29 10:20-)"
+  ],
+  [
+   460,
+   "39. native_n16 = n14 + [sf-maxdraws] (MAX_DRAWS 4096, 4M indices) + [sf-gputime]; SF_SHLOG off (2026-11-29 13:28-13:37)"
+  ],
+  [
+   476,
+   "40. Quest access (sf_quests.py, 2026-11-29 13:42)"
+  ],
+  [
+   484,
+   "41. Developer Mode groundwork: quest database + progression decoded from the game's own data (2026-11-29 14:28-15:30)"
+  ],
+  [
+   513,
+   "42. Conversion pass: static scans, file classification, last SPU interpreter use (2026-11-29 15:55-16:30)"
+  ],
+  [
+   536,
+   "43. HLE import audit, release launcher, toolchain inventory (2026-11-29 16:35-16:55)"
+  ],
+  [
+   553,
+   "44. D3D12 Debug Layer validation (2026-11-29 17:00-17:15)"
+  ],
+  [
+   564,
+   "45. Definitive Edition stage 1 (2026-11-29 17:10-18:05, autonomous)"
+  ],
+  [
+   586,
+   "46. Disk full, cleanup, housekeeping, keyboard+mouse, high-refresh (2026-11-29 18:35-19:20)"
+  ],
+  [
+   601,
+   "47. Operator session finding, SPU 9d95 missed entries, native_n24 (2026-11-29 19:20-19:40)"
+  ]
+ ]
+}

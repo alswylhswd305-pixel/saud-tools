@@ -1,0 +1,101 @@
+{
+  "_note": "Hand-maintained issue list. progress.py renders it into PROGRESS.md. status: open | investigating | proposed | done | unknown. Every item needs evidence (file or log) and the date it was last verified. No percentages here.",
+  "items": [
+    {
+      "id": "shadows-static",
+      "title": "Static shadow casters (well, roofs, buildings): scoped rule merged as Golden G4b",
+      "status": "proposed",
+      "evidence": "Native frame 9676, depth target 29283, 697 draws. Exact object-space triangles from the color pass recur in the shadow pass: well roof 33/33, post 96/96, base 11/11, pail 72/72, left house wall 109/109, left roof 86/86, gate roof 7/7 and right building 84/84. Byte comparison of the 24-bit depth plane immediately before and after each draw: 325/697 events changed depth in frame 9676 and 310/1008 in frame 9550. Every named well/building draw left depth identical in both frames, while the player changed it in both. All eight sampled shadow draws in frame 9676 produce zero potentially visible nondegenerate triangles. The player control retains 139. The well roof vertex shader (resource 29447) selects the second matrix, c263..265. Its first vertex lands outside the shadow clip volume at NDC (-1.357, 1.326, 0.684). The rigid c260..262 rows equal the color draw's model matrix and put the same vertex inside at (0.234, 0.061, 0.640). For all eight draws the second matrix predicts the captured output of all 3,504 submitted vertices to within 0.0035 per clip component. Each first matrix is bit-identical to that draw's color-pass model, and using it in the offline calculation puts 3,456 vertices inside. Earlier frame 9549 shader groups, 99.6% draw submission, normal DXT5 diffuse and the measured shadow bias do not identify a submitted object's geometry or clip coordinates. Evidence: sfauto/tools/out/well_9676_codex/HANDOFF.md. | 2026-11-28 19:30 logged session (play_logs/attr1trace_20261128-193003_stderr.log, FACES_CTL list+deep, listed frame 19561): shadow pass = z 0x003A0000, draws #0-568. VS hash D54F73A6 (branch bits 0x4, path pc 9->40->41) serves both skinned draws (am=0x0183: attr1 weight + attr7 bone ids, c467=1) and 241 rigid draws (am=0x0101: attr1 and attr7 DISABLED, c467 absent/0 -> bone ids fall back to c466=(0,3,6,9)). Draw #58 (240 verts, rigid): attr1 format=0x5 (size 0). The game never writes any vertex current-value method (0x1880/0x1900/0x1940/0x1980/0x1C00/0x1E40 absent from rsx_census), so the port feeds the reset value (0,0,0,1) (rsx_vertex_fetch.c:36, rsx_commands.c:75) -> v1.x=0 -> full weight on c263..265, which for #58 is not a valid rotation (stale palette data) while c260..262 is the model matrix. Verified: that is exactly the path Codex measured. UNKNOWN: what the real RSX supplies for a disabled attribute that was never written (the game evidently needs v1.x=1). Files: play_cwd/faces_vp_D54F73A6_b4.hlsl, faces_c_f20351_d58.txt, faces_c_f22811_d241.txt, play_logs/list19561.txt. | 2026-11-28 19:47-20:00 A/B with experimental exe exe_copies/1809attr1 (SF_ATTR1_DEFAULT_X; logs play_logs/attr1exp_20261128-194742 (x=1) and -195520 (x=0)): x=1 shows a dark post shadow on the well's stone base; x=0 shows the base evenly lit and no well shadow on the ground. Camera/NPC positions differed between the two shots (sfauto/tools/out/attr1_exp/), so it is suggestive, NOT a same-view proof; the RPCS3 ground shadow was not reproduced in either frame. Side effects on other shaders (attr1 default is global) not measured. | 2026-11-28 20:23-20:30 RenderDoc capture with 1809attr1 x=1 (sfauto/captures/attr1on_1809_20261128-202312_frame10992.rdc, report out/attr1_exp/shadow_pass_10992.txt): depth target 8840, 813 of 988 shadow draws change depth (baseline frames: 325/697 and 310/1008). Well roof, well post, well base, pail, left roof, gate roof and right building now change depth (+) in the shadow pass (baseline: identical in both frames). Left house wall not listed by name in this frame. This verifies the MECHANISM of the experiment; the attr1 default is still a global force, so it is NOT merged: other shaders reading a disabled attribute 1 are unchecked and the real-hardware source of the weight is unknown. | 2026-11-28 20:35 offline scope of the global attr1 default (tools/attr1_scope_replay.py on the x=1 capture, out/attr1_exp/scope_10992.json): 2502 vertex-buffer draws; 15 of 24 vertex shaders never read ATTR1 (unaffected); 9 read it. Draws whose ATTR1 is constant (= disabled/default, now (1,0,0,1)) AND whose shader reads it: shader 8984 430 draws (inferred shadow VS, events ~13557+), 8953 186, 9002 144, 9030 76, 8994 56, 9063 8, 11477 2 = 902 draws across 7 shaders are affected by the global switch; the 6 non-shadow ones were NOT checked for changed output. Colour-pass shader VS_29386 does not read ATTR1 (rigid VS), which is why the colour pass was never wrong. A scoped rule candidate: apply weight (1,0,0) only for the skinning VS family when its bone-index source is the c466 fallback (c467.x == 0). | 2026-11-28 21:29-21:34 exe_copies/1810scoped (scoped rule SF_ATTR1_SCOPED=1, source fix1810_scoped, log play_logs/scoped1810_20261128-212952_stderr.log, 25 captures scoped_1810_*.rdc): rule matched ONE vertex program in two branch-bit variants (D54F73A6 and its bits-4 variant AD929562); 3 other programs with disabled attr 1 were correctly rejected (3252ADD5, B8CBE1FC, 38D64EFF); 897,635 of 1,130,497 candidate draws got weight 1; no crash. In captures: frame 9375: well base and post + (change depth), well roof and pail = (identical), right building and gate roof +; frame 9512: all four well meshes = , right building and gate roof +; frame 9448: well not listed. Well draws carry attr1=(1,0,0,1) in all of them, so the rule IS applied; why depth is unchanged for some well draws in some frames is UNKNOWN (camera/light-volume position, occlusion, or a second cause). No RPCS3 comparison exists (operator could not supply screenshots), so the result is NOT compared to the original and the rule is NOT adopted. | 2026-11-28 21:41-21:50 rule-OFF control (1810scoped SF_ATTR1_SCOPED=0, captures scoped_1810_20261128-214145_*.rdc, frames 8053 and 8039, depth target 4477): ALL eight named meshes (well roof/post/base, pail, left roof, gate roof, right building, fence) leave depth identical in both frames. With the rule ON (frames 9375/9512) right building and gate roof always changed depth and some well meshes did. So the rule has a measurable effect, but the captures are not the same camera, the well result is mixed, and there is NO RPCS3 reference: NOT adopted. STABILIZATION MODE declared by the operator: no further shadow experiments until the stable baseline is frozen. | 2026-11-28 23:05 ACCEPTED as golden_g4b (MD5 50123759CF7166D7E24F3DEA5A48B0E0 = golden_g3 + [sf-1810scoped] rule, decided once per draw; launcher sets SF_ATTR1_SCOPED=1). Evidence: (1) automated run 224901: sf_regress PASS; spawn frame vs RPCS3 village_start moves every shadowed region toward RPCS3 (shop front 113.3->103.2 vs RPCS3 86.0; gate 117.4->115.0 vs 98.7; left wall 114.5->112.4 vs 107.8), nothing moves away; (2) operator hand session 225937: 'the shadows are better'; sf_regress PASS incl. voice_onmem; 7 voice clips decoded, 0 silent/failed; rule matched only D54F73A6 (+bits-4 variant). Its 4.7 s freeze at t=246 s = 3 vertex shaders compiled for the FIRST time (cache misses 1.0-2.1 s each, D3DCompile), not the rule; the same happens in G3 for any shader not yet cached. Remaining gap: G4b is still brighter than RPCS3 in those regions (partial fix).",
+      "verified": "2026-11-28",
+      "next": "Find the remaining shadow difference vs RPCS3 (regions still 5-20 luma brighter). Move first-time shader compiles off the render thread (multi-second freezes in new areas)."
+    },
+    {
+      "id": "poly-offset",
+      "title": "Polygon offset in the shadow pass: applied (not the cause)",
+      "status": "done",
+      "evidence": "Captures frame9676/12230/9550/9555: the shadow-pass pipeline states carry DepthBias=29360 and SlopeScaledDepthBias=1.0 (rdc_passes.py pso_state). The static-scan \"unhandled\" flag on NV4097_SET_POLY_OFFSET_FILL_ENABLE does not mean the bias is missing. Whether the VALUES equal the game's intent is not compared (no RPCS3 reference).",
+      "verified": "2026-11-28",
+      "next": "None unless an RPCS3 capture shows different bias values."
+    },
+    {
+      "id": "voice",
+      "title": "Character voices: fix verified on the shipped 1806voice exe (decode log + heard)",
+      "status": "done",
+      "evidence": "FIXED and confirmed by a hand-played test with SF_ATRAC_ONMEM_OK=1 (play_logs/voicetrace_20261128-160920_stderr.log, read while the game was still running): user heard voices; voice_check.py: 11 voice clips decoded, 614 decode calls, 0 all-zero blocks, 0 decode failures, none deleted undecoded, peak 1.034, GetStreamDataInfo on the voice handle rc=0 x1404 (was 0x80610341 for 15 of 15 clips). Cause: cellAtracGetStreamDataInfo returned ALLDATA_IS_ONMEMORY for every all-on-memory voice clip (sfauto/fix1797/src/cellAtrac.c:506-508), so the game deleted the decoder without decoding. Fix = return OK with zero writable bytes (earlier atrac_work/cellAtrac_voices.patch idea, never in the live copy). Shipped as exe_copies/1806voice (the 1806 link with only cellAtrac.obj swapped) and the normal launcher PLAY_Strikeforce_1806voice.bat (SF_ATRAC_ONMEM_OK=1 by default; =0 restores the old behaviour). Backups: sfauto/backups/1806_20261128-161409 (exe), PLAY_Strikeforce_1806.bat.bak_*, VOICETRACE.bat.bak_*. The default in the source/exe itself is still OFF; only the launcher turns it on. | 2026-11-28 17:50 SAUD audio tool: trace compare known-good (160920, fix on, voices heard) vs known-bad (153315, silent): 6 clip instances observed in both, first divergence = decode for all 6 (request ok, open ok, decode ok vs error rc 0x80610341); good-vs-good control = no divergence. 1806voice user session (163206): fix branch armed (line 31467) and 16 voice clips requested, but no decode-level log (SF_ATRAC_LOG / SF_VOICE_ZLOG were off): decode and audibility on the 1806voice exe are UNVERIFIED. submit/mix/output are not observable from our logs. Offline recheck of the four saved 1806voice sessions: one has 16 mono requests with no decode summaries and the other three have no recorded mono request. Most recent session (172733) is UNKNOWN. | 2026-11-28 19:30 attr1trace session on the SHIPPED 1806voice exe (MD5 90E7F311...), SF_ATRAC_LOG=1 SF_VOICE_ZLOG=1: voice_check.py = 13 clips requested, 776 decode calls, 0 all-zero blocks, 0 failures, none deleted undecoded, peak 1.079 -> decode CONFIRMED on 1806voice. Offline: vgmstream-cli and at3tool decodes of the six original clips agree to 1 LSB (sfauto/tools/out/vgm_compare_20261128). Operator confirmed voices were heard in that session (2026-11-28). | 2026-11-28 21:50-21:56 GOLDEN G1 (exe_copies/golden_g1, MD5 85F4DDF339CC80B49892751905836D9B = 1806voice + cellAtrac.obj with SF_ATRAC_ONMEM_OK default ON in the exe, launcher does not set it): sf_regress --run PASS (verdict HEALTHY 94 frame reports, no_pool, village reached, locks); voice_onmem SKIP because the automated run triggers no voice line, so the exe-default voice behaviour is UNVERIFIED until a hand-played run shows [sf-vzero] summary lines without setting the variable. Log play_logs/golden_g1_20261128-215045_stderr.log; baseline 1806voice 172733 also PASS. | 2026-11-28 21:57 G1 hand-played (play_logs/golden_g1_20261128-215750_stderr.log, SF_ATRAC_ONMEM_OK NOT set): exe default active ('[sf-1808voice] SF_ATRAC_ONMEM_OK=1' logged), voice_check 4 clips, 334 decode calls, 0 silent, 0 failed, none deleted; sf_regress on this log PASS incl. voice_onmem (10809 GetStreamDataInfo calls, none ALLDATA_IS_ONMEMORY); operator HEARD the voices. G1 ACCEPTED.",
+      "verified": "2026-11-28",
+      "next": "None. Golden G1 carries the voice fix in the exe itself."
+    },
+    {
+      "id": "lwcond-real",
+      "title": "lwcond: real waits for every cond (SF_LWCOND=2) - merged as Golden G2",
+      "status": "proposed",
+      "evidence": "Test runs (130 s and a full title->village run) clean: no stall, poll_wait=0, signal_all 1928/s -> 0/s. Patch lwcond_default2_PROPOSED.patch is NOT applied. | 2026-11-28 22:11-22:18 golden_g2 (exe_copies/golden_g2, MD5 237DAF185D643BE1EB1C3991947FDF40 = golden_g1 + ppu_sysprx.obj with SF_LWCOND default 2; 12 bytes differ from G1), launcher leaves SF_LWCOND unset, log confirms mode 2. sf_regress --run PASS: HEALTHY 133 frame reports, no SPURS pool exhaustion, village reached, no lock cycle. lwc stats vs G1 run 215045: poll_wait 533,526 -> 0, signal_all 1,890/s -> 0/s, real_wait ~426/s both, eperm 0. NOT yet exercised: voice/stream playback with mode 2 (the automated probe triggers no voice line); needs a hand-played run.",
+      "verified": "2026-11-28",
+      "next": "Hand-played run on golden_g2 (or the next golden build) with SF_ATRAC_LOG/SF_VOICE_ZLOG to confirm voices and streams with mode 2."
+    },
+    {
+      "id": "stage3",
+      "title": "Stage 3 state",
+      "status": "unknown",
+      "evidence": "2026-11-28 16:45-17:10: interactive session (sf_session.py) booted the save to Lou Sang Village (Shu Chapter 1). Start menu: Equipment, ?, City Upgrade, ?, Map, System... Map shows Lou Sang Village, Guang Zong, Luo Yang, Wan. View Quests (Triangle) lists ONE battle quest: Yellow Turban Menace (1 star, battlefield Wan Castle, enemy Yellow Turbans, commander Zhang Liang, 30 min). I did not find the control that starts it: CROSS jumps/attacks, CIRCLE and TRIANGLE did nothing next to the NPCs and the gate guard. No stage 3 screenshot yet. Earlier notes (sfauto/stage3_freeze/NOTES.md, progress/stage_progress.md) say stage 3 showed a black 3D scene on the user's TV with HUD and audio alive, while in-window PrintWindow captures showed the scene.",
+      "verified": "",
+      "next": "Ask the user how a quest is started from the village (which NPC/button), then run it through sf_session.py and screenshot at 30 s, 2 min."
+    },
+    {
+      "id": "lighting",
+      "title": "Lighting differences vs RPCS3",
+      "status": "open",
+      "evidence": "No measurement yet.",
+      "verified": "",
+      "next": "imgdiff against same-camera RPCS3 frames."
+    },
+    {
+      "id": "pacing",
+      "title": "Frame pacing: stage-entry shader-compile freeze removed (Golden G3 shader cache)",
+      "status": "proposed",
+      "evidence": "2026-11-28 22:19-22:33 golden_g3 (exe_copies/golden_g3, MD5 4FF125E9619B8447CAB07394962BBF6B = golden_g2 + the exact rsx_d3d12_backend.obj of 1813shaderwarm; 1,922 bytes differ from 1813shaderwarm = the G1+G2 changes). Same automated harness twice, own cache folder sfauto/shadercache_golden_g3: COLD (empty cache, 61 shaders compiled): max frame 11,517 ms, 1% low 6.14 fps, 0.1% low 1.16, avg 49.8 fps. WARM (61 files loaded by the background thread in 2.8 ms, 0 misses): max frame 210 ms, 1% low 11.39, 0.1% low 6.96, avg 51.3 fps; p95 39->41 ms and p99 70->58 ms. sf_regress PASS both runs. Screenshots vs G2 run (menu, spawn, after-text, walk fwd/back): 2.0-2.9% pixels changed, same as the G1-vs-G2 noise floor (1.7-2.6%), diff image shows only animated characters. Logs play_logs/golden_g3_20261128-221945 / -222642, reports *.report.txt. | 2026-11-28 23:31 Golden G5 ACCEPTED (exe_copies/golden_g5, MD5 B73153D898CA12228772F49F5B548A06 = golden_g4b + [sf-vslin] straight-line VS rewrite). Cold run 231648: stage-entry freeze 11,517 ms (G3) -> 4,217 ms, all VS compiles 12.3 s -> 4.8 s, worst 2.46 s -> 0.65 s; sf_regress PASS incl. voice_onmem. Harness run 232435 vs G4b 224901: screenshots 1.9-2.6 % changed (= run-to-run noise), shadow-region luma identical (103.2/115.1/112.3 vs 103.2/115.0/112.4); frame times avg 51.43 vs 51.45 fps, 1% low 12.81 vs 11.87, 0.1% low 8.77 vs 5.40, max 202 vs 762 ms, p95 41.1 vs 40.3, p99 65.1 vs 63.6 ms (within the run-to-run spread seen between G3 runs).",
+      "verified": "2026-11-28",
+      "next": "Remaining first-run freeze 4.2 s = 16 VS + 23 FP + 36 PSO compiled serially in one frame: compile them in parallel or ship a pre-filled cache. Crowd frames (>=4500 draws): profile with tools/sf_crowd_profile.py during an operator-played battle."
+    },
+    {
+      "id": "non-real-fn",
+      "title": "cellSail and sceNp functions the game calls: audit",
+      "status": "done",
+      "evidence": "Backup first: sfauto/backups/1807trace_20261128-144231 (exe) and src_audit_20261128-144231 (sources). audit_handlers.py flagged 28 of the 157 imports the last run called; read each flagged handler that matters for gameplay: sceNpBasicGetCustomInvitationEntryCount validates the pointer and writes count=0 (strikeforce_sys1804.inc); cellSail Set*Adapter store the adapter pointer (strikeforce_movie.inc:730); GetFrame/GetFormat/UpdateAvSync have real logic and gating; cellSpursCreateTaskset and cellAtracCreateDecoderExt delegate to real implementations; heap functions return real pointers; cellGcmGetControlRegister returns the fixed control-register address. No defect found, no code changed. Not read in detail: cellKb* (keyboard, not needed for gameplay), _cellGcmSetFlipCommand (rendering works), _cellSpursAttributeInitialize.",
+      "verified": "2026-11-28",
+      "next": "None for cellSail/sceNp. Next real-gameplay items: Voice.bin trigger, static shadows."
+    },
+    {
+      "id": "coverage-false-positive",
+      "title": "Static coverage scan under-counts tagged handlers",
+      "status": "done",
+      "evidence": "sf_coverage.py now overrides the static classification with the runtime handler table: implemented 228 -> 269 of 346.",
+      "verified": "2026-11-28",
+      "next": "Keep stubhit_table.tsv from each run; add a check for handlers that return 0 without writing outputs."
+    },
+    {
+      "id": "doctor-integration",
+      "title": "SAUD Recomp Doctor + Auto Bisect integrated and validated",
+      "status": "done",
+      "evidence": "sfauto/tools/recomp_doctor: 30 unit tests + 10 end-to-end bisect checks pass; scanner flags exactly one of 80 logs (the documented 1792 SPURS freeze) and 44 healthy runs pass; negative controls fail correctly (1792 freeze, silent-voice session). Stable exes untouched (1806 md5 equals its backup). See README_SF_DOCTOR.md.",
+      "verified": "2026-11-28",
+      "next": "Run sf_regress.py --run once after every build; 35 older logs stay UNKNOWN (no frame counter)."
+    },
+    {
+      "id": "freeze-1792-rootcause",
+      "title": "1792 freeze: SPURS tasks never retire",
+      "status": "done",
+      "evidence": "Log stubs1792pad_20261127-214756: 258 tasks created, 0 task_exit (healthy runs ~2 creates per exit line, e.g. 34590 create / 17287 exit); the 128-slot pool fills at line 9003 and \"no free task id\" repeats 2107 times. Not reproduced by any later build (44 healthy runs incl. SF_LWCOND=2), so it does not come from all-real lwcond alone.",
+      "verified": "2026-11-28",
+      "next": "None; the scanner raises it automatically if it comes back."
+    },
+    {
+      "id": "saud-recovery-integration",
+      "title": "SAUD audio + RSX recovery tools integrated and validated",
+      "status": "done",
+      "evidence": "sfauto/tools/saud_recovery: tools unchanged in audio/ rsx/ (24 own tests pass) + 19 adapter tests; real logs/captures converted; see README_SAUD_RECOVERY.md.",
+      "verified": "2026-11-28",
+      "next": "Re-run after each build with the fixed log switches."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+SAUD S10 NEXT v2 AUDIT RESULT
+==============================
+Release: 2.0.0-audited
+Python source compile check: PASS
+Unit/security/regression tests: 30/30 PASS
+
+Major upgrades:
+- Installer fixed and made one-click with venv + verification.
+- AI Eyes v2 with task queue, resources, approvals, search trace, research jobs.
+- LM Studio model auto-discovery.
+- S10 AI Search v2 with read-only page reading + local/private network blocking.
+- Background Deep Research manager.
+- Adaptive Growth Engine.
+- Sequential Majlis deliberation without loading many full models.
+- Restricted Python runner strengthened; explicitly NOT claimed as an OS sandbox.
+- Restricted terminal allowlist.
+- Self-improvement candidate validation in shadow copy before stable install.
+
+Runtime note:
+The dashboard requires Flask/psutil. INSTALL_S10.cmd installs them into a local .venv.

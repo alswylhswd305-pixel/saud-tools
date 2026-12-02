@@ -1,0 +1,1 @@
+MyGameRecomp.exe EE9C2341AB1B94D56AA368CDA7001781 (rc15: built by saud build from SAUD_Universal_Recomp\profiles\strikeforce\rc15.json; CANDIDATE, NOT golden)

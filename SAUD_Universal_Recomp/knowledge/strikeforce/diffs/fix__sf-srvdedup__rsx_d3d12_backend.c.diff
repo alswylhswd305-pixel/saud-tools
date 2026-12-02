@@ -1,0 +1,154 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -5611,6 +5611,69 @@
+     srv_write_ex(heap_slot, res, fmt, mapping, 0);
+ }
+ 
++/* [sf-srvdedup] descriptor-table reuse for identical per-draw SRV sets (see fixN8_srv/patch_srvdedup.py). */
++typedef struct { void* res; u32 fmt, map; u32 cube, pad; } SrvD;
++static SrvD s_srvd[MAX_DRAWS][DRAW_SRV_STRIDE];
++static u32 s_srv_src[MAX_DRAWS], s_srv_src_gen[MAX_DRAWS];
++#define SRVDD_HT 1024u
++static u32 s_srvdd_ht[SRVDD_HT], s_srvdd_ht_gen[SRVDD_HT], s_srvdd_gen = 1;
++static int s_srvdd_on = -1;
++static unsigned long long s_srvdd_hit, s_srvdd_miss;
++static int srvdd_enabled(void)
++{
++    if (s_srvdd_on < 0) {
++        const char* e = getenv("SF_SRVDEDUP_OFF"); s_srvdd_on = (e && atoi(e)) ? 0 : 1;
++        fprintf(stderr, "[sf-srvdedup] descriptor-table reuse %s%c", s_srvdd_on ? "ON" : "OFF (SF_SRVDEDUP_OFF)", 10);
++    }
++    return s_srvdd_on;
++}
++static void srvdd_batch_begin(void) { if (++s_srvdd_gen == 0) s_srvdd_gen = 1; }
++static void srv_stage(u32 heap_slot, ID3D12Resource* res, DXGI_FORMAT fmt, UINT mapping, int cube)
++{
++    if (!srvdd_enabled()) { srv_write_ex(heap_slot, res, fmt, mapping, cube); return; }
++    const u32 rel = heap_slot - DRAW_SRV_BASE;
++    SrvD* o = &s_srvd[rel / DRAW_SRV_STRIDE][rel % DRAW_SRV_STRIDE];
++    o->res = (void*)res; o->fmt = (u32)fmt; o->map = (u32)mapping; o->cube = cube ? 1u : 0u; o->pad = 0;
++}
++static void srv_stage4(u32 heap_slot, ID3D12Resource* res, DXGI_FORMAT fmt, UINT mapping)
++{
++    srv_stage(heap_slot, res, fmt, mapping, 0);
++}
++static void srv_commit(u32 d)   /* after all 16 units of draw d are staged */
++{
++    s_srv_src[d] = d; s_srv_src_gen[d] = s_srvdd_gen;
++    if (!srvdd_enabled()) return;
++    const SrvD* cur = s_srvd[d];
++    unsigned long long h = 1469598103934665603ull;
++    for (int u = 0; u < DRAW_SRV_STRIDE; u++) {
++        h ^= (unsigned long long)(uintptr_t)cur[u].res; h *= 1099511628211ull;
++        h ^= (unsigned long long)cur[u].fmt | ((unsigned long long)cur[u].map << 16) | ((unsigned long long)cur[u].cube << 48);
++        h *= 1099511628211ull;
++    }
++    const u32 b = (u32)(h ^ (h >> 31)) & (SRVDD_HT - 1u);
++    if (s_srvdd_ht_gen[b] == s_srvdd_gen) {
++        const u32 p = s_srvdd_ht[b];
++        if (p < d && s_srv_src_gen[p] == s_srvdd_gen && s_srv_src[p] == p && !memcmp(s_srvd[p], cur, sizeof s_srvd[0])) {
++            s_srv_src[d] = p; s_srvdd_hit++;
++            if (((s_srvdd_hit + s_srvdd_miss) & 0xFFFFFull) == 0)   /* stats on hits too (n8 build printed only on a miss) */
++                fprintf(stderr, "[sf-srvdedup] tables reused %llu, written %llu (%.1f%% reused)%c", s_srvdd_hit, s_srvdd_miss,
++                        100.0 * (double)s_srvdd_hit / (double)(s_srvdd_hit + s_srvdd_miss), 10);
++            return;
++        }
++    }
++    for (int u = 0; u < DRAW_SRV_STRIDE; u++)
++        srv_write_ex(DRAW_SRV_BASE + d * DRAW_SRV_STRIDE + (u32)u, (ID3D12Resource*)cur[u].res, (DXGI_FORMAT)cur[u].fmt,
++                     (UINT)cur[u].map, (int)cur[u].cube);
++    s_srvdd_ht[b] = d; s_srvdd_ht_gen[b] = s_srvdd_gen; s_srvdd_miss++;
++    if (((s_srvdd_hit + s_srvdd_miss) & 0xFFFFFull) == 0)
++        fprintf(stderr, "[sf-srvdedup] tables reused %llu, written %llu (%.1f%% reused)%c", s_srvdd_hit, s_srvdd_miss,
++                100.0 * (double)s_srvdd_hit / (double)(s_srvdd_hit + s_srvdd_miss), 10);
++}
++static u32 srv_table_of(u32 d)   /* record time: the table this draw binds */
++{
++    return (d < MAX_DRAWS && s_srv_src_gen[d] == s_srvdd_gen) ? s_srv_src[d] : d;
++}
++
+ static void off_rt_transition(int slot, D3D12_RESOURCE_STATES to)
+ {
+     OffRT* r = &s_d3d.off_rt[slot];
+@@ -6704,6 +6767,7 @@
+      * (tex_slot 1000+idx) -- no guest-memory upload. */
+     double _pre0 = perf_on() ? perf_now() : 0.0;
+     for (int _i = 0; _i < VP_TEX_SLOTS; _i++) s_d3d.vp_tex[_i].used = 0;
++    srvdd_batch_begin();   /* [sf-srvdedup] */
+     for (u32 _d = 0; _d < s_d3d.draw_count && _d < MAX_DRAWS; _d++) {
+         D3D12DrawRecord* dr = &s_d3d.draws[_d];
+         if (!dr->is_vp || dr->is_clear) continue;
+@@ -6803,14 +6867,14 @@
+                  * colour copy stays for depth read as colour (0x85/0xA5...). */
+                 if (ds >= 0 && _u < 16 && (dr->shadow_mask & (1u << _u))) {
+                     dr->tex_ds[_u] = ds;
+-                    srv_write(wslot, s_d3d.off_ds[ds].res, DXGI_FORMAT_R24_UNORM_X8_TYPELESS,
++                    srv_stage4(wslot, s_d3d.off_ds[ds].res, DXGI_FORMAT_R24_UNORM_X8_TYPELESS,
+                               D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
+                     continue;
+                 }
+                 if (crt >= 0) {
+                     dr->tex_rt[_u] = crt;
+                     dr->tex_ds[_u] = ds;
+-                    srv_write(wslot, s_d3d.off_rt[crt].res, (DXGI_FORMAT)s_d3d.off_rt[crt].dxgi,
++                    srv_stage4(wslot, s_d3d.off_rt[crt].res, (DXGI_FORMAT)s_d3d.off_rt[crt].dxgi,
+                               D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
+                     continue;
+                 }
+@@ -6829,7 +6893,7 @@
+                         fprintf(stderr, "[SCREENTEX] bound frame copy at unit %d for"
+                                         " fp=0x%X (%ux%u)%c", _u, dr->fp_addr,
+                                 dr->tex[_u].w, dr->tex[_u].h, 10); }
+-                    srv_write(wslot, s_screen_copy, DXGI_FORMAT_R8G8B8A8_UNORM,
++                    srv_stage4(wslot, s_screen_copy, DXGI_FORMAT_R8G8B8A8_UNORM,
+                               D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
+                     continue;
+                 }
+@@ -6850,7 +6914,7 @@
+                         { static int _n = 0; if (getenv("SUBVP_DBG") && PS3_LOG_FIRST(_n, 8))
+                             fprintf(stderr, "[SUBVP] unit %d fp=0x%X <- captured %ux%u%c",
+                                     _u, dr->fp_addr, dr->tex[_u].w, dr->tex[_u].h, 10); }
+-                        srv_write(wslot, s_subvp[hit].res, DXGI_FORMAT_R8G8B8A8_UNORM,
++                        srv_stage4(wslot, s_subvp[hit].res, DXGI_FORMAT_R8G8B8A8_UNORM,
+                                   D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
+                         continue;
+                     }
+@@ -6860,7 +6924,7 @@
+                 int rt = off_rt_find(dr->tex[_u].raw);
+                 if (rt >= 0) {
+                     dr->tex_rt[_u] = rt;
+-                    srv_write(wslot, s_d3d.off_rt[rt].res, (DXGI_FORMAT)s_d3d.off_rt[rt].dxgi,
++                    srv_stage4(wslot, s_d3d.off_rt[rt].res, (DXGI_FORMAT)s_d3d.off_rt[rt].dxgi,
+                               D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
+                     continue;
+                 }
+@@ -6886,7 +6950,7 @@
+                         /* The upload's own format: an X16 font atlas bound
+                          * as R8 over an R16 resource sampled nothing. */
+                         DXGI_FORMAT sf = vp_tex_dxgi(dr->tex[_u].fmt);
+-                        srv_write_ex(wslot, s_d3d.vp_tex[ts].res, sf,
++                        srv_stage(wslot, s_d3d.vp_tex[ts].res, sf,
+                                   (_bf == 0x81) ? 0x1000
+                                                 : rsx_remap_to_d3d(dr->tex[_u].ctrl1, _bf),
+                                   _cube);
+@@ -6903,9 +6967,10 @@
+                 fprintf(stderr, "[TEXBIND] null SRV unit=%d raw=0x%X off=0x%X %ux%u fmt=0x%02X%c",
+                         _u, dr->tex[_u].raw, dr->tex[_u].off, dr->tex[_u].w,
+                         dr->tex[_u].h, dr->tex[_u].fmt, 10); } }
+-            srv_write(wslot, NULL, DXGI_FORMAT_R8G8B8A8_UNORM,
++            srv_stage4(wslot, NULL, DXGI_FORMAT_R8G8B8A8_UNORM,
+                       D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING);
+         }
++        srv_commit(_d);   /* [sf-srvdedup] write or reuse this draw's table */
+         if (perf_on()) s_perf_srv += perf_now() - _sv0;
+         double _ps0 = perf_on() ? perf_now() : 0.0;
+         u32 unnorm_dim[16][3];
+@@ -7455,7 +7520,7 @@
+                                           D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE));
+                 }
+                 D3D12_GPU_DESCRIPTOR_HANDLE gh = gh_base;
+-                gh.ptr += (u64)(DRAW_SRV_BASE + d * DRAW_SRV_STRIDE) * s_d3d.srv_inc;
++                gh.ptr += (u64)(DRAW_SRV_BASE + srv_table_of(d) * DRAW_SRV_STRIDE) * s_d3d.srv_inc;   /* [sf-srvdedup] */
+                 s_d3d.cmd_list->lpVtbl->SetGraphicsRootDescriptorTable(s_d3d.cmd_list, 1, gh);
+                 if (s_d3d.samp_heap) {
+                     D3D12_GPU_DESCRIPTOR_HANDLE sb;

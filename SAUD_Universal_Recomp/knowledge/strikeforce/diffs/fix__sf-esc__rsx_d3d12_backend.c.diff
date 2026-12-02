@@ -1,0 +1,17 @@
+--- a/rsx_d3d12_backend.c
++++ b/rsx_d3d12_backend.c
+@@ -1424,9 +1424,12 @@
+         PostQuitMessage(0);
+         return 0;
+     case WM_KEYDOWN:
++        /* [sf-esc] Esc used to destroy the window: one accidental key press quit the game with no chance to save.
++         * A PC player presses Esc to pause; the game's pause is START (Enter on the keyboard map). The window's
++         * close button and Alt+F4 still quit. SF_ESC_QUIT=1 restores the old behaviour. */
+         if (wp == VK_ESCAPE) {
+-            s_d3d.window_closed = 1;
+-            DestroyWindow(hwnd);
++            static int esc_quit = -1; if (esc_quit < 0) { const char* e = getenv("SF_ESC_QUIT"); esc_quit = (e && atoi(e)) ? 1 : 0; }
++            if (esc_quit) { s_d3d.window_closed = 1; DestroyWindow(hwnd); }
+         }
+         return 0;
+     }

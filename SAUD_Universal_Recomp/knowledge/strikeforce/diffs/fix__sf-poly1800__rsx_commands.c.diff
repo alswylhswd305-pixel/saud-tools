@@ -1,0 +1,27 @@
+--- a/rsx_commands.c
++++ b/rsx_commands.c
+@@ -456,6 +456,10 @@
+ /* [sf-srgb1798] NV4097_SET_SHADER_PACKER (0x1FEC): framebuffer sRGB output enable.
+  * Kept outside rsx_state so the struct layout the prebuilt runtime lib sees is unchanged. */
+ volatile unsigned g_sf_shader_packer = 0;
++/* [sf-poly1800] polygon offset (0x0A68 POLYGON_OFFSET_FILL_ENABLE, 0x0A78 SCALE_FACTOR, 0x0A7C BIAS),
++ * kept outside rsx_state like the packer. The legacy path dropped them, so the shadow pass ran
++ * with no depth bias. */
++volatile unsigned g_sf_poly_fill = 0, g_sf_poly_factor = 0, g_sf_poly_units = 0;
+ int rsx_process_method(rsx_state* state, u32 method, u32 data)
+ {
+     { unsigned _p = g_sf_rsx_ring_pos++ & 511u; g_sf_rsx_ring_m[_p] = method; g_sf_rsx_ring_d[_p] = data; }
+@@ -466,6 +470,13 @@
+               fprintf(stderr, "[sf-srgb1798] SHADER_PACKER = 0x%08X%c", data, 10); } }
+         g_sf_shader_packer = data;
+         return 0;
++    }
++    if (method == 0x0A68 || method == 0x0A78 || method == 0x0A7C) {   /* [sf-poly1800] */
++        volatile unsigned* r = method == 0x0A68 ? &g_sf_poly_fill : method == 0x0A78 ? &g_sf_poly_factor : &g_sf_poly_units;
++        { static int _n = 0;
++          if (*r != data && _n < 24) { _n++; float f; memcpy(&f, &data, 4);
++              fprintf(stderr, "[sf-poly1800] m=0x%04X = 0x%08X (%g)%c", method, data, (double)f, 10); } }
++        *r = data;
+     }
+     /* SF_METHLOG=1 (diagnostic): value changes of registers the legacy path
+      * ignores today -- vertex base offset/index (0x1738/0x173C), ZMIN_MAX_CONTROL
