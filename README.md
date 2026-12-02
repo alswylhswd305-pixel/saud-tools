@@ -1,6 +1,6 @@
 # saud-tools
 
-Private backup of the tools, scripts and documentation written by Saud Alsuwailih.
+Public collection of the tools, scripts and documentation written by Saud Alsuwailih.
 
 This repository contains **source code, scripts and documentation only**. It deliberately contains
 no game data (no PKG, RAP, EDAT, SPRX, SELF, ELF, EBOOT, ISO or firmware files), no compiled
@@ -30,10 +30,16 @@ You need your own legally dumped games and your own tool installs to use these t
 * `patches/ps3recomp_saud.patch` is a diff against [sp00nznet/ps3recomp](https://github.com/sp00nznet/ps3recomp)
   (MIT License, copyright its authors). The base commit is recorded in the patch header.
   Apply it inside a checkout of that commit with `git apply patches/ps3recomp_saud.patch`.
-* Diff files under `SAUD_Universal_Recomp/knowledge/strikeforce/diffs/` are also diffs of ps3recomp sources.
-* Game names are used only to identify compatibility targets. All game content belongs to its owners.
+* Diff files under `SAUD_Universal_Recomp/knowledge/strikeforce/diffs/` are also diffs of ps3recomp sources and remain under that MIT licence.
+* Game names are used only to identify compatibility targets. All game content and trademarks belong to their owners.
 
 ## License
 
-Copyright (c) 2026 Saud Alsuwailih. All rights reserved unless a sub-folder states its own license
-(for example `strikeforce-recomp-repo/LICENSE`).
+The author's own work is **dual-licensed**:
+
+- **GNU AGPL v3.0 or later** for free use by individuals and for open-source use (see `LICENSE` and `NOTICE`). If you distribute a modified version or run it as a network service, you must share the corresponding source under AGPL.
+- A **commercial licence** is required for companies (and others) that want to use the work in proprietary products or without AGPL obligations. See `COMMERCIAL-LICENSE.md`. That file is a notice only, not the contract. Contact: https://github.com/alswylhswd305-pixel
+
+Contributors agree to [`CONTRIBUTING-CLA.md`](CONTRIBUTING-CLA.md) so the work can stay dual-licensed.
+
+Patches and files that modify or derive from ps3recomp, including `patches/ps3recomp_saud.patch` and `SAUD_Universal_Recomp/knowledge/strikeforce/diffs/`, keep ps3recomp's MIT license. These licences grant no rights to any game, its data, PS3 firmware, or any trademarked material belonging to its owners.
