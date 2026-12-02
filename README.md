@@ -7,6 +7,12 @@ no game data (no PKG, RAP, EDAT, SPRX, SELF, ELF, EBOOT, ISO or firmware files),
 binaries (no EXE, DLL, OBJ or LIB files), no personal saves, no local databases and no secrets.
 You need your own legally dumped games and your own tool installs to use these tools.
 
+## Showcase Video (English)
+
+Watch the English overview and showcase of **SAUD Universal Recomp**:
+
+- [Watch / Download SAUD_Universal_Recomp_Showcase_EN.mp4](https://github.com/alswylhswd305-pixel/saud-tools/blob/main/docs/SAUD_Universal_Recomp_Showcase_EN.mp4) ([Direct MP4](https://raw.githubusercontent.com/alswylhswd305-pixel/saud-tools/main/docs/SAUD_Universal_Recomp_Showcase_EN.mp4))
+
 ## Contents
 
 | Folder | What it is |
