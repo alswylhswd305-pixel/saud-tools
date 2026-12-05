@@ -1,0 +1,26 @@
+--- a/system_ui/src/sysui_ui.cpp
++++ b/system_ui/src/sysui_ui.cpp
+@@ -342,7 +342,7 @@
+ 
+ /* --------------------------------------------------------------------------------- settings */
+ struct SettingRow { int id; std::wstring label, value, note; bool enabled; };
+-enum RowId { R_MODE, R_SIZE, R_RSCALE, R_VSYNC, R_FPS, R_HDR, R_VOLUME, R_PROMPTS, R_ESC, R_TROPHY };
++enum RowId { R_MODE, R_SIZE, R_RSCALE, R_VSYNC, R_FPS, R_HDR, R_VOLUME, R_PROMPTS, R_ESC, R_TROPHY, R_LOADTRACE };
+ 
+ static const wchar_t* prompts_label(int p) {
+     switch (p) {
+@@ -388,6 +388,14 @@
+     r.push_back({R_PROMPTS, L"Button prompts", prompts_label(s.prompts), pn, true});
+     r.push_back({R_ESC, L"Esc key pauses the game", s.esc_pause ? L"On" : L"Off", L"Esc presses START while this menu is closed", true});
+     r.push_back({R_TROPHY, L"Trophy notifications", s.trophy_toasts ? L"On" : L"Off", L"", true});
++    /* SAUD Load Trace Doctor: opt-in, OFF by default. Information row only (never a switch, never saved to
++       saud_settings.ini); shown only when the launcher set SAUD_LOAD_TRACE=1 for a measured test run. */
++    {
++        const char* lt = getenv("SAUD_LOAD_TRACE");
++        if (lt && *lt && strcmp(lt, "0") != 0)
++            r.push_back({R_LOADTRACE, L"Load Trace Doctor", L"Recording (measure only)",
++                         L"Set by the launcher (SAUD_LOAD_TRACE). Report: tools\\load_trace_doctor", false});
++    }
+     return r;
+ }
+ 

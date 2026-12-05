@@ -1,0 +1,11 @@
+{
+  "synthetic": true,
+  "note": "Example only. Replace logs/results with real runs and remove synthetic for real data. ONE variable per trial.",
+  "baseline": "A1",
+  "sequence": ["A1", "B1", "A2"],
+  "trials": [
+    {"name": "A1", "log": "synthetic_A1.log", "settings": {"build": "inf3", "HLE_BT_EVERY": "0", "PS3_FSLOG": "1"}},
+    {"name": "B1", "log": "synthetic_B1.log", "settings": {"build": "inf3", "HLE_BT_EVERY": "1", "PS3_FSLOG": "1"}},
+    {"name": "A2", "log": "synthetic_A2.log", "settings": {"build": "inf3", "HLE_BT_EVERY": "0", "PS3_FSLOG": "1"}}
+  ]
+}

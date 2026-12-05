@@ -30,6 +30,7 @@ You need your own legally dumped games and your own tool installs to use these t
 | `SAUD_Recomp_Doctor/` | Small recompilation health-check helper. |
 | `vscode-extensions/` | VS Code extensions: `saud.aldad` (Aldad language support), `saud.codesteps`, `saud.python-arabic`. |
 | `aldad/` | Local Aldad programs and pages (Aldad is an Arabic-keyword programming language, so these files contain Arabic by design). |
+| `tools/` | Stand-alone diagnostic tools added 2026-12-05, one folder each: `frame_pacing_doctor/` (finds why a game stutters: game frames vs screen refresh, one variable per test; plus a converter for our frame logs), `load_trace_doctor/` (measures stage loading: file loads, SPU jobs, stalls, a colour timeline; measures only, never fixes; F10 menu patch included), `geometry_radar/` (newer radar helpers: `radar_pairs.py`, `radar_union.py`, camera-matched missing-object counts), `hang_tools/` (`hangcatch.ps1`, `hangcatch_sw3z.ps1`, `sf_hang_watchdog.ps1`: catch a frozen game and report which thread waits), `sfauto/` (the original explore-and-feedback loop, current version), `frame_tools/` (frame-pacing runs, thread sampler, SPU/frame correlation, input-replay recorder). |
 | `VoiceLab/` | Voice generation and QA scripts only (no models, environments or audio). |
 
 ## How to help

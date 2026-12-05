@@ -53,6 +53,25 @@ Original generated with ChatGPT for the repo owner; render-only fix, adapter and
 ### Other folders
 `docs/` design notes and lessons, `tests/` unit tests, `profiles/` per-game profiles, `system_ui/` the on-screen system menu sources, `knowledge/` recovered knowledge, `runtime_layer/` runtime sources (audio and hang dump only; the rest of the engine is not published).
 
+## Diagnostic tools added 2026-12-05 (`tools/`)
+| Folder / file | What it does |
+|---|---|
+| `tools/frame_pacing_doctor/doctor.py` | Frame Pacing Doctor: analyses frame-time CSVs (present vs display cadence, p95/p99, 1% low, spikes, jitter) and compares A/B trials, one variable at a time. Measures only. See `CREDITS.md` there. |
+| `tools/frame_pacing_doctor/saud/sw3z_to_doctor.py` | Converts our game's frame log and window-capture log into the CSV the doctor reads. |
+| `tools/frame_pacing_doctor/saud/test_doctor_nodelete.py` | The doctor's tests, rewritten to avoid temp-folder deletion, plus 2 extra checks. |
+| `tools/load_trace_doctor/load_trace_doctor.py` | Load Trace Doctor: reads a run's logs and shows every file load, SPU job and stall during stage loading as a colour timeline (green progress, yellow slow, red stall or crash). Measures only. `f10_patch/` is a proposed F10 menu row. |
+| `tools/geometry_radar/radar_pairs.py`, `radar_union.py` | Match cull snapshots of two runs by camera and count objects in view on the reference but not on ours. |
+| `tools/geometry_radar/radar_preview.py`, `sw3z_radar_adapter.py` | Newer working versions of the radar preview and the one-game snapshot adapter (the repo-layout versions are in `SAUD_Universal_Recomp/tools/diagnostics/adapters/`). |
+| `tools/hang_tools/hangcatch.ps1`, `hangcatch_sw3z.ps1` | Catch a frozen game and dump per-thread CPU and a report. |
+| `tools/hang_tools/sf_hang_watchdog.ps1` | Long-running hang watchdog for the Strikeforce native build. |
+| `tools/sfauto/sfauto.py` | Strikeforce explore-and-feedback loop (doubling rounds 1, 2, 4, 8), current version with side-build and screenshot-time options. |
+| `tools/frame_tools/fps_pacing_run.py`, `fps_pacing_analyze.py`, `fps_pacing_chain.py` | Run and analyse frame-pacing experiments. |
+| `tools/frame_tools/thread_sampler.py`, `spu_corr.py`, `spu_corr2.py` | Per-thread CPU sampler and SPU-log vs frame-segment correlation. |
+| `tools/frame_tools/ref_record_play.py`, `autopilot.py`, `mk_ref_record_play.py`, `patch_run2.py`, `patch_run3.py`, `patch_run4.py` | Variants of the recorder that replay a fixed input sequence, and the small patch scripts used to produce them. |
+| `tools/frame_tools/koku.py`, `mapfind.py`, `peek.py`, `recur.py`, `scene_sheet.py`, `sheet.py`, `showt.py`, `showw.py`, `showw2.py`, `tsheet.py` | Small helper scripts: contact sheets of captured frames and quick looks at logs. |
+
+Already published elsewhere in this repo: Shadow Checker (`sfauto-tools/shadow_pass.py`, `shadow_replay.py`), Voice Checker (`sfauto-tools/voice_check.py`, `sf_voice_probe.py`), Scene Diff (`sfauto-tools/scene_diff.py`), Auto Bisect and Recomp Doctor (`sfauto-tools/recomp_doctor/`), the AutoConverter (`SAUD_Universal_Recomp/saud/`), `fps_detect.py` and `rpcs3_compare/ref_record.py` (now updated: the test bot ignores the real pad and keyboard unless `--host-input` is given).
+
 ## Other tools in the repo
 | Folder | What it is |
 |---|---|

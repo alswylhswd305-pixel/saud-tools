@@ -6,8 +6,13 @@ press the next of [confirm, confirm, START]. Two targets:
   rpcs3  the sandbox RPCS3 copy: buttons are posted as key messages to its game window (keyboard pad: C = circle,
          Return = start); nothing is typed into any other window.
 
-  python ref_record.py pc    --exe EXE --elf EBOOT.elf --game GAMEDIR --out DIR --secs 300 [--env K=V ...]
+  python ref_record.py pc    --exe EXE --elf EBOOT.elf --game GAMEDIR --out DIR --secs 300 [--env K=V ...] [--host-input]
   python ref_record.py rpcs3 --exe rpcs3.exe --boot ISO --out DIR --secs 300
+
+pc runs ignore the host's real input by default (PAD_NO_XINPUT=1 + PAD_NO_KEYBOARD=1): the runtime's cellPad reads
+every XInput pad on the PC with no window-focus check, so whoever touches a controller drives the test (2026-12-05 town
+runs: Yukimura ran across the map on Saud's pad). --host-input is the kill switch: the person's pad/keyboard reach the
+game again (run.json "host_input" says which).
 
 Output: DIR/frames/f_<ms>.jpg (fps --fps), DIR/presses.jsonl, DIR/record.mp4 (ffmpeg, if found), DIR/run.json.
 Only the process this script starts is closed at the end.
@@ -82,6 +87,9 @@ def main():
     # (thumbnail NCC >= THRESH, default 0.93), press BUTTON N times before the bot goes on (e.g. RIGHT on the
     # character-select screen to start a different character's first battle). Done once per run; logged with "pick".
     ap.add_argument("--pick")
+    # 2026-12-05: pc only. Default = host pad/keyboard ignored (PAD_NO_XINPUT/PAD_NO_KEYBOARD). Kill switch: --host-input.
+    ap.add_argument("--host-input", action="store_true",
+                    help="pc: let the host's real XInput pad and keyboard drive the game too (default: ignored)")
     a = ap.parse_args()
     pick = None
     if a.pick:
@@ -99,7 +107,8 @@ def main():
         pseq = []
         for item in pbtn.split(","):
             b, _, hold = item.partition("/")
-            if b not in PAD:
+            if b not in PAD and b != "WAIT":            # WAIT = press nothing for one 2.5 s step (15:38: a menu that
+                # had just appeared ignored a RIGHT sent 2 s after the first match, so the default character ran)
                 raise SystemExit(f"--pick: unknown button {b}")
             pseq.append((b, int(hold) if hold else 0))
         pick = {"ref": thumb_im(Image.open(ref_path))[0], "seq": pseq, "n": pn, "thr": pthr, "next": 0.0,
@@ -119,6 +128,12 @@ def main():
         env.update({"PS3_VFS_ROOT": g, "PS3_SAVEDATA_DIR": os.path.join(sb, "saves"), "PS3_HDD0_ROOT": os.path.join(sb, "pc_data", "hdd0"),
                     "PS3_HDD1_ROOT": os.path.join(sb, "pc_data", "hdd1"), "PS3_GAMEDATA_ROOT": os.path.join(sb, "pc_data", "gamedata"),
                     "PAD_FILE": pad, "SAUD_SETTINGS_OFF": "1"})
+        # The runtime tests only getenv() != NULL, so the kill switch must REMOVE the names (an empty value still counts).
+        if a.host_input:
+            for k in ("PAD_NO_XINPUT", "PAD_NO_KEYBOARD"):
+                env.pop(k, None)
+        else:
+            env.update({"PAD_NO_XINPUT": "1", "PAD_NO_KEYBOARD": "1"})
         open(pad, "w").close()
         cmd = [a.exe, a.elf]; cwd = os.path.join(sb, "cwd")
     else:
@@ -165,7 +180,9 @@ def main():
                         for i in range(pick["n"]):
                             for pb, hold in pick["seq"]:
                                 step += 1
-                                if a.target == "pc":
+                                if pb == "WAIT":
+                                    pass
+                                elif a.target == "pc":
                                     for _ in range(60):            # PAD_FILE handshake: the game empties the file
                                         if os.path.getsize(pad) == 0:
                                             break
@@ -212,6 +229,9 @@ def main():
         presses.close(); logf.close()
     run = {"target": a.target, "cmd": cmd, "secs": round(time.time() - t0, 1), "frames": nframes, "presses": k,
            "exit": p.returncode, "ended_alive": alive}
+    if a.target == "pc":
+        run["host_input"] = bool(a.host_input)                     # False = the person's pad/keyboard could not reach it
+        run["pad_env"] = {k: env.get(k) for k in ("PAD_NO_XINPUT", "PAD_NO_KEYBOARD")}
     if a.pick:
         run["pick_done"] = pick is None
         if pick is not None:
