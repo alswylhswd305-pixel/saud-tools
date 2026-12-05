@@ -13,6 +13,7 @@ from saud import autoconv  # noqa: E402
 ICON = {"PASS": "✔", "FAIL": "✖", "NEEDS_USER": "⛔", "DEFERRED": "⏸", "RUNNING": "▶", "PENDING": "·", "STOPPED": "■"}
 VERDICT_AR = {"COMPLETE": "Complete: all stages passed (boot test)",
               "COMPLETE_BASE_ONLY": "Base build works; feature layer did not succeed yet",
+              "COMPLETE_UNPROVEN": "Boots and passed core checks, but some play-test items were NOT reached or FAILED (see the report)",
               "STOPPED_NEEDS_USER": "Stopped: a step from you is needed (see the report)",
               "PAUSED_DEFERRED": "Deferred: another game is already running",
               "STOPPED_FAILED": "Stopped: a problem was not fixed automatically (see the report)",
@@ -133,6 +134,10 @@ class App:
         ttk.Checkbutton(opts, text="SAUD System UI (F10 / Guide / PS: quick menu, settings, button prompts, dialogs, exit) — on by default",
                         variable=self.sysui).pack(side="left", padx=12)
 
+        opts2 = ttk.Frame(root, padding=(10, 0)); opts2.pack(fill="x")
+        self.closeold = tk.BooleanVar(value=True)  # [saud-closeold] owner request 2026-12-04, default on
+        ttk.Checkbutton(opts2, text="When done: close the older running copy of THIS game (same work folder only) and open the new build",
+                        variable=self.closeold).pack(side="left")
         btn = ttk.Frame(root, padding=10); btn.pack(fill="x")
         self.convert = ttk.Button(btn, text="Convert  >", style="Big.TButton", command=self.start)
         self.convert.pack(side="left")
@@ -249,7 +254,8 @@ class App:
         self.log.delete("1.0", "end"); self.verdict.config(text=""); self.pb["value"] = 0
         self.convert.config(state="disabled"); self.stopb.config(state="normal"); self.repb.config(state="disabled")
         self.engine = autoconv.Engine(s, self.work.get(), on_event=lambda *a: self.q.put(a),
-                                      features=self.feat.get(), arabic=self.arab.get(), system_ui=self.sysui.get())
+                                      features=self.feat.get(), arabic=self.arab.get(), system_ui=self.sysui.get(),
+                                      close_old=self.closeold.get())
         threading.Thread(target=self.engine.run, daemon=True).start()
         self.status.config(text="Running... (you can close this window; state is saved and Convert resumes where it stopped)")
 

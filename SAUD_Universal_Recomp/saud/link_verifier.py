@@ -213,7 +213,10 @@ def classify_extra(in_code, aligned, inside_known, name_ok, linked, duplicate):
     return GREEN, "inside an original function range, linked at its original address"
 
 
-def classify_import(stub_in_elf, registered, handler_linked, ext_registered=False):
+STUB_TAG = "[saud-stub]"
+
+
+def classify_import(stub_in_elf, registered, handler_linked, ext_registered=False, is_stub=False):
     """Grade one firmware import (NID).
 
     `registered` is a generated or runtime registration (ppu_hle_nids.cpp,
@@ -225,6 +228,10 @@ def classify_import(stub_in_elf, registered, handler_linked, ext_registered=Fals
         return RED, "import stub address is not inside the original ELF"
     found = registered or ext_registered
     if found:
+        if is_stub and handler_linked is not False:
+            # A registration explicitly tagged "[saud-stub]" is linked but is NOT a real
+            # implementation: never GREEN, so stubs cannot inflate the linked count.
+            return YELLOW, "registered as a marked STUB (linked, not a real implementation)"
         if handler_linked is True:
             if ext_registered and not registered:
                 return GREEN, "NID registered by a project/runtime extension and its handler is linked"
@@ -700,6 +707,8 @@ def load_lifted_spu_entries(spu_dir):
             man = _load_json(mf)
         except (ValueError, OSError):
             continue
+        if not isinstance(man, dict):
+            continue  # job-module manifests are lists without overlay parts
         for part in man.get("parts", []):
             img = part.get("image_id")
             name = part.get("name") or ""
@@ -718,7 +727,10 @@ def load_lifted_spu_entries(spu_dir):
 # --------------------------------------------------------------------------
 # Verification
 # --------------------------------------------------------------------------
-def verify(game_dir, progress=None):
+def verify(game_dir, progress=None, map_path=None, ext_dirs=None):
+    """map_path: grade against this linker .map instead of build/*.map (side builds).
+    ext_dirs: extra folders with hand-written registration sources (.inc/.cpp/.c) that
+    the graded build compiles in addition to project/ (side builds)."""
     game_dir = os.path.abspath(game_dir)
     rep = Report(game_dir)
 
@@ -746,7 +758,7 @@ def verify(game_dir, progress=None):
     imports_path = _first(os.path.join(out_dir, "*.imports.json"))
     loader_path = _first(os.path.join(out_dir, "*.loader.json"))
     analysis_path = os.path.join(game_dir, "analysis.json")
-    map_path = _first(os.path.join(game_dir, "build", "*.map"))
+    map_path = os.path.abspath(map_path) if map_path else _first(os.path.join(game_dir, "build", "*.map"))
     inv_path = os.path.join(spu_dir, "inventory.json")
     for key, p in (("image_json", image_path), ("functions_json", funcs_path),
                    ("imports_json", imports_path), ("loader_json", loader_path),
@@ -780,7 +792,7 @@ def verify(game_dir, progress=None):
 
     say("Checking firmware imports")
     imports = _load_json(imports_path) if imports_path else []
-    _check_imports(rep, elf, imports, proj, rec_dir, link, game_dir)
+    _check_imports(rep, elf, imports, proj, rec_dir, link, game_dir, ext_dirs=ext_dirs)
 
     say("Checking SPU programs")
     _check_spu(rep, elf, spu_dir, inv_path, link, game_dir)
@@ -959,10 +971,14 @@ def _check_extras(rep, elf, funcs, table, link, originals):
         rep.add(CAT_EXTRA, "func_%08X" % addr, st, why)
 
 
-def _check_imports(rep, elf, imports, proj, rec_dir, link, game_dir=None):
+def _check_imports(rep, elf, imports, proj, rec_dir, link, game_dir=None, ext_dirs=None):
     nids_path = os.path.join(rec_dir, "ppu_hle_nids.cpp")
     reg = read_registrations(nids_path) if os.path.exists(nids_path) else {}
     ext = read_extension_registrations(proj, nids_path)
+    for d in ext_dirs or ():
+        rep.sources.setdefault("extension_dirs", []).append(os.path.abspath(d))
+        for nid, h in read_extension_registrations(d, nids_path).items():
+            ext.setdefault(nid, []).extend(h)
     # Runtime HLE (ppu_sysprx / ppu_fs / sceNpScore / spu_raw) and any
     # additional project files already merged into `ext`.  Merge runtime
     # into `reg` so a linked runtime handler is GREEN, not a false Red.
@@ -1000,7 +1016,8 @@ def _check_imports(rep, elf, imports, proj, rec_dir, link, game_dir=None):
         if shown:
             # drop pack suffixes like [sfm] / [saud] for the label
             label += " " + shown.split("[", 1)[0].strip()
-        st, why = classify_import(stub_ok, in_reg, hl, in_ext and not in_reg)
+        is_stub = bool(handlers) and all(STUB_TAG in (h[0] or "") for h in handlers)
+        st, why = classify_import(stub_ok, in_reg, hl, in_ext and not in_reg, is_stub)
         rep.add(CAT_IMPORTS, label, st, why + " (stub 0x%X)" % (stub or 0))
 
 
@@ -1030,12 +1047,17 @@ def _check_spu(rep, elf, spu_dir, inv_path, link, game_dir):
             m = _load_json(mf)
         except (ValueError, OSError):
             continue
-        for h in re.findall(r"spu_([0-9a-f]{64})", m.get("elf", "")):
-            ovl_for[h] = m
-        if m.get("ok"):
-            for part in m.get("parts", []):
-                if part.get("image_id") is not None and part.get("rc") in (0, None) and not part.get("unsupported"):
-                    ovl_images.add(int(part["image_id"]))
+        # Overlay manifests are dicts; job-module manifests (jobmods_manifest.json)
+        # are a list of module records. Accept both shapes.
+        for m in (m if isinstance(m, list) else [m]):
+            if not isinstance(m, dict):
+                continue
+            for h in re.findall(r"spu_([0-9a-f]{64})", str(m.get("elf", ""))):
+                ovl_for[h] = m
+            if m.get("ok"):
+                for part in m.get("parts", []):
+                    if part.get("image_id") is not None and part.get("rc") in (0, None) and not part.get("unsupported"):
+                        ovl_images.add(int(part["image_id"]))
     mod_images = set()
     for d in glob.glob(os.path.join(spu_dir, "mod_*")):
         mm = re.match(r"mod_(\d+)_", os.path.basename(d))
@@ -1081,6 +1103,11 @@ def _check_spu(rep, elf, spu_dir, inv_path, link, game_dir):
         try:
             m = _load_json(mf)
         except (ValueError, OSError):
+            continue
+        if not isinstance(m, dict):
+            # job-module manifest (list): not an overlay; counted nowhere here
+            rep.note("%s: %d SPU job modules listed (not graded by this verifier)."
+                     % (os.path.basename(mf), len(m) if isinstance(m, list) else 0))
             continue
         for part in m.get("parts", []):
             st, why = classify_overlay_part(m.get("ok"), part.get("rc"), part.get("unsupported"),
@@ -1318,6 +1345,9 @@ def main(argv=None):
     ap.add_argument("--json", metavar="FILE", help="write the full report (every item) as JSON")
     ap.add_argument("--html", metavar="FILE", help="write an HTML report")
     ap.add_argument("--gui", action="store_true", help="open the Tkinter window")
+    ap.add_argument("--map", metavar="FILE", help="linker .map to grade (default: build/*.map); for side builds")
+    ap.add_argument("--ext-dir", metavar="DIR", action="append", default=[],
+                    help="extra folder of registration sources compiled into the graded build (repeatable)")
     args = ap.parse_args(argv)
     if args.gui:
         run_gui(args.game_dir)
@@ -1325,7 +1355,8 @@ def main(argv=None):
     if not args.game_dir:
         ap.error("game_dir is required (or use --gui)")
     try:
-        rep = verify(args.game_dir, progress=lambda m: print("[..] " + m, file=sys.stderr))
+        rep = verify(args.game_dir, progress=lambda m: print("[..] " + m, file=sys.stderr),
+                     map_path=args.map, ext_dirs=args.ext_dir)
     except (OSError, ValueError) as exc:
         print("ERROR: %s" % exc, file=sys.stderr)
         return 2

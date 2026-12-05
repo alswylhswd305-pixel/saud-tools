@@ -164,6 +164,34 @@ class BootWatchTests(unittest.TestCase):
         self.assertEqual(w2.verdict()[0], "deadlock")
 
 
+    def test_acquired_lock_is_not_a_wait(self):
+        """2026-12-03: an LWM-BLOCK followed by LWM-GOT on the same lwmutex leaves the wait-for graph (inFamous:
+        39 BLOCK lines, all 39 acquired, were reported as a CYCLE)"""
+        w = self._w()
+        w.feed("[LWM-BLOCK] tid=10 lwm=0x108C6A88 owner=11 recur=1 tmo=0us")
+        w.feed("[LWM-GOT] tid=10 lwm=0x108C6A88")
+        w.feed("[LWM-BLOCK] tid=11 lwm=0x108C5048 owner=10 recur=1 tmo=0us")
+        w.feed("[LWM-GOT] tid=11 lwm=0x108C5048")
+        self.assertIsNone(w.cycle())
+        self.assertEqual(w.verdict()[0], "stalled")
+        self.assertEqual(w.chain(), "")
+
+    def test_got_on_other_lock_keeps_the_wait(self):
+        w = self._w()
+        w.feed("[LWM-BLOCK] tid=1 lwm=0x117A77C0 owner=17 recur=1 tmo=0us")
+        w.feed("[LWM-BLOCK] tid=17 lwm=0x11103868 owner=1 recur=1 tmo=0us")
+        w.feed("[LWM-GOT] tid=17 lwm=0x22222222")          # a different lwmutex: tid 17 still waits
+        v, why = w.verdict()
+        self.assertEqual(v, "deadlock"); self.assertIn("CYCLE", why)
+
+    def test_reblock_after_got_counts_again(self):
+        w = self._w()
+        w.feed("[LWM-BLOCK] tid=1 lwm=0x117A77C0 owner=17 recur=1 tmo=0us")
+        w.feed("[LWM-GOT] tid=1 lwm=0x117A77C0")
+        w.feed("[LWM-BLOCK] tid=17 lwm=0x11103868 owner=1 recur=1 tmo=0us")
+        w.feed("[LWM-BLOCK] tid=1 lwm=0x117A77C0 owner=17 recur=1 tmo=0us")   # blocked again, never acquired
+        self.assertEqual(w.verdict()[0], "deadlock")
+
 class RetryBoundTests(unittest.TestCase):
     """the retry loop stops at max_attempts and never loops forever, with an auto fix that never helps"""
     def test_bounded(self):

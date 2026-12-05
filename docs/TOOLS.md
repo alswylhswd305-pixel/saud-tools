@@ -1,0 +1,58 @@
+# Tools in this repository (one line each)
+
+Everything here is source code, scripts or documents. Licence: AGPL-3.0-or-later or a commercial licence (see `LICENSE`, `COMMERCIAL-LICENSE.md`).
+Most tools are written for Windows and Python 3.10+. "Needs X" means you must bring your own legally dumped game or tool.
+
+## SAUD Universal Recomp (`SAUD_Universal_Recomp/`)
+Start with [`SAUD_Universal_Recomp/START_HERE.md`](../SAUD_Universal_Recomp/START_HERE.md).
+
+### Converter core (`saud/`)
+| File | What it does |
+|---|---|
+| `autoconv.py` | The AutoConverter engine: one command converts a game, builds it, play-tests it and tries known fixes. |
+| `autoconv_gui.py` | The AutoConverter window: pick a game, press Convert. |
+| `fixmemory.py` | Fix memory: remembers which log symptom was fixed how, and whether the fix was proven. |
+| `fixlib.py` | Fix library: every fix has a detector (how to recognise the problem) and a kill switch (how to turn it off). |
+| `fixdb.py` | Small SQLite knowledge base of findings, fixes and tests. |
+| `link_verifier.py` | Checks the converted game's imports and links and reports GREEN / YELLOW / RED. |
+| `hangdump.py` + `runtime_layer/src/saud_hangdump.c` | Diagnoses a frozen game: which thread waits for what. Read-only. |
+| `hoststack.py` | Shows where every thread of a running (frozen) game is, from outside the process. |
+| `profile.py` | Summarises the SPU/SPURS profile CSV written by the runtime layer. |
+| `spu_jobs.py`, `spu_overlay.py`, `spu_wws_jobmods.py` | Lift SPU programs that only exist at run time (jobs, overlays, embedded job modules). |
+| `audio_tool.py` | Measures and diagnoses audio delay, stutter and silent movie sound. |
+| `gfxaudit.py` | Checks graphics settings against measured evidence. |
+| `fast_bot.py`, `play_session.py` | Play-test bot and an interactive play session in a sandbox. |
+| `formal.py` | Formal check of SPU instruction semantics (needs Z3). |
+| `inputdesign.py`, `prompts.py` | Input layouts and button-prompt replacement from measured play. |
+| `knowledge.py`, `features.py`, `pipeline.py`, `builder.py`, `toolchain.py`, `turbo.py`, `pkg.py`, `local_ai.py`, `function_finder.py`, `__main__.py` | Knowledge recovery, feature registry, pipeline glue, release builder, toolchain detection, parallel runner, PKG reader, offline AI helper, SPU entry finder, command line. |
+
+### Stand-alone tools (`SAUD_Universal_Recomp/tools/`)
+| File | What it does |
+|---|---|
+| `fps_detect.py` | Static detector: reads a decrypted game ELF and reports what paces the frame loop. Never writes. |
+| `tail_catcher/saud_tail_catcher.c`, `tc_play.py` | The "Empty-Tail Catcher" hang watchdog source (one game's side build) and its play harness. |
+| `rpcs3_compare/rpcs3_rsxcap.py` | Runs a sandbox RPCS3 with the play-test bot and triggers RPCS3's own RSX capture when the picture matches a reference. |
+| `rpcs3_compare/rrc_decode.py`, `rrc_diff.py`, `rrc_consts.py` | Turn an RPCS3 RSX capture into a draw list, diff it against ours, and read vertex-program constants. |
+| `rpcs3_compare/capd_report.py`, `clause_counts.py`, `instance_match.py` | Summarise our RSX capture folder and find objects RPCS3 draws that we do not. |
+| `rpcs3_compare/frame_match.py`, `score_frames.py`, `compare_fix.py`, `map2_compare.py` | Find the frames that best match a reference picture and make before/after panels (picture compare). |
+| `rpcs3_compare/ref_record.py` | Records a game window while the play-test bot presses buttons; has a `--pick` step for character-select screens. |
+| `rpcs3_compare/memscan.py`, `memscan_show.py` | Read-only scan of a game process that you started yourself, for float positions; prints the hits. |
+| `rpcs3_compare/gdump_compare.py` | Compares two guest-memory dumps (ours vs RPCS3). |
+| `rpcs3_compare/cull_camera.py`, `cullcam_sampler.py`, `cullcam_report.py`, `gdump_*.py`, `placement_table.py`, `vfcull_*.py` | Examples for one game (offsets observed on one title): cull camera sampler, object streaming state, placement records, view-frustum cull model. |
+
+### Other folders
+`docs/` design notes and lessons, `tests/` unit tests, `profiles/` per-game profiles, `system_ui/` the on-screen system menu sources, `knowledge/` recovered knowledge, `runtime_layer/` runtime sources (audio and hang dump only; the rest of the engine is not published).
+
+## Other tools in the repo
+| Folder | What it is |
+|---|---|
+| `sfauto-tools/` | Automation, diagnostics, coverage, frame-monitor and recovery tools for the Strikeforce port. |
+| `ps3recomp-v020-test-launchers/` | Launcher and capture scripts from the ps3recomp v0.20 test workspace. |
+| `strikeforce-recomp-repo/` | The Strikeforce-on-ps3recomp method: overrides, patches, docs, tools. |
+| `nid-autolink/` | Maps the system functions a game imports to ps3recomp implementations and generates logging stubs. |
+| `SAUD_WO3U_Unlimited_FPS_Fix/` | Unlimited-FPS fix for Warriors Orochi 3 Ultimate. |
+| `SAUD_S10/` | Local multi-agent assistant. |
+| `SAUD_Recomp_Doctor/` | Small recompilation health check. |
+| `vscode-extensions/` | VS Code extensions (Aldad language, codesteps, python-arabic). |
+| `aldad/` | Programs in Aldad, an Arabic-keyword programming language. |
+| `VoiceLab/` | Voice generation and QA scripts (no models or audio). |

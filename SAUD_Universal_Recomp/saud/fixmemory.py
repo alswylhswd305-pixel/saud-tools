@@ -139,11 +139,15 @@ class FixMemory:
         return [e for e in out if not status or e["status"] == status]
 
     # ------------------------------------------------------------------ matching
-    def match_text(self, text, stage, exit_code=None, game=None):
-        """-> [(entry, example_line, rank)] best first. rank: 0 proven here, 1 proven elsewhere, 2 candidate, 3 open, 4 failed"""
+    def match_text(self, text, stage, exit_code=None, game=None, include_builtin=False):
+        """-> [(entry, example_line, rank)] best first. rank: 0 proven here, 1 proven elsewhere, 2 candidate, 3 open, 4 failed.
+        Built-in fixes (saud.fixlib: compiled into every game; their pattern is an ACTIVE line, not a failure) are left out
+        unless include_builtin."""
         hits = []
         lines = text.splitlines()
         for e in self.entries(stage):
+            if e["action"].get("type") == "builtin" and not include_builtin:
+                continue
             # generic fixes apply to every game; a game-specific fix only to its own game, until it is proven on a
             # second game (then promote() makes it generic)
             if e.get("scope", "generic") != "generic" and e["scope"] != f"game:{game}":
@@ -501,6 +505,14 @@ def seed(mem, kb_dir=None, fixdb_path=None):
     n = 0
     for e in BUILTIN:
         mem.put(dict(e)); n += 1
+    # SAUD fix library (saud/fixlib.py, 2026-12-04): run-time fixes compiled into every game, each with its detector and
+    # its own kill switch
+    try:
+        from saud.fixlib import RUNTIME_FIXES, GAME_FIXES
+        for e in RUNTIME_FIXES + GAME_FIXES:
+            mem.put(dict(e)); n += 1
+    except ImportError:
+        pass
     # SAUD Audio Tool rules (saud/audio_tool.py AUDIO_RULES, 2026-12-02): audio delay, stutter, silent / left-only movie
     # sound. They match the "[audio-tool] cause <id>" lines the tool appends to a failed play test's log.
     try:
@@ -570,11 +582,15 @@ def seed(mem, kb_dir=None, fixdb_path=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="saud fixmem")
-    ap.add_argument("sub", choices=["stats", "list", "show", "seed", "match"])
+    ap.add_argument("sub", choices=["stats", "list", "show", "seed", "match", "library"])
     ap.add_argument("arg", nargs="?")
     ap.add_argument("--status"); ap.add_argument("--stage", default="run_test"); ap.add_argument("--db", default=DEFAULT_DB)
+    ap.add_argument("--check", action="store_true", help="library: verify every detector and kill switch")
     a = ap.parse_args(argv)
     m = FixMemory(a.db)
+    if a.sub == "library":
+        from saud.fixlib import main_library
+        return main_library(m, a.check)
     if a.sub == "seed":
         print(seed(m), "entries seeded/refreshed ->", a.db)
     elif a.sub == "stats":

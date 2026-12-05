@@ -18,6 +18,7 @@ You need your own legally dumped games and your own tool installs to use these t
 | Folder | What it is |
 |---|---|
 | `SAUD_Universal_Recomp/` | The universal PS3 auto-converter built on ps3recomp: pipeline (`saud/`), HLE pack, game profiles, runtime layer sources, system UI, knowledge base, docs and tests. Per-game working folders (for example `NPUA80480/`) are excluded. |
+| `SAUD_Universal_Recomp/tools/` | Small stand-alone tools: `fps_detect.py` (frame-pacing detector), `tail_catcher/` (hang watchdog source), `rpcs3_compare/` (compare a PC build against an RPCS3 reference: captures, draw lists, frame matching). Full list: [`docs/TOOLS.md`](docs/TOOLS.md). |
 | `sfauto-tools/` | Strikeforce automation, diagnostics, coverage, frame-monitor and recovery tools (including `saud_recovery/`). |
 | `SAUD_Strikeforce_Game/` | Launcher and helper scripts for the Strikeforce native build (scripts only). |
 | `ps3recomp-v020-test-launchers/` | Root `PLAY_*.bat`, `SAUD_RECORDER*.bat`, build and capture `.ps1` scripts and notes from the ps3recomp v0.20 test workspace. |
@@ -30,6 +31,19 @@ You need your own legally dumped games and your own tool installs to use these t
 | `vscode-extensions/` | VS Code extensions: `saud.aldad` (Aldad language support), `saud.codesteps`, `saud.python-arabic`. |
 | `aldad/` | Local Aldad programs and pages (Aldad is an Arabic-keyword programming language, so these files contain Arabic by design). |
 | `VoiceLab/` | Voice generation and QA scripts only (no models, environments or audio). |
+
+## How to help
+
+This project is bigger than one person. You can help even if you are new. In simple words:
+
+1. **Try it and tell us what broke.** Run the tests (`cd SAUD_Universal_Recomp` then `python -m unittest discover -s tests -p "test_*.py"`). Open an issue with what you ran and the last lines of the log.
+2. **Make the docs clearer.** Start with [`SAUD_Universal_Recomp/START_HERE.md`](SAUD_Universal_Recomp/START_HERE.md). If a word or a step confused you, fix it.
+3. **Pick a small task.** See [`docs/GOOD_FIRST_ISSUES_DRAFT.md`](docs/GOOD_FIRST_ISSUES_DRAFT.md).
+4. **Share what you learn about a game** (what froze, what was missing, what fixed it) as a text note with log lines. No game files, ever.
+
+Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) first. The big rules: no game files, firmware or keys; no RPCS3 or other GPL code copied in; no personal data; no binaries. By contributing you accept [`CONTRIBUTING-CLA.md`](CONTRIBUTING-CLA.md) (this is what keeps the AGPL + commercial dual licence possible; you keep your copyright).
+
+A list of every tool with one line each is in [`docs/TOOLS.md`](docs/TOOLS.md).
 
 ## Attribution
 

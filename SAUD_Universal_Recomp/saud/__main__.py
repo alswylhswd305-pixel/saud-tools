@@ -11,6 +11,7 @@
   python -m saud fixmem stats|list|show|seed|match                   (AutoConverter fix memory, saud.fixmemory)
   python -m saud verify GAME_DIR [--gui] [--json FILE] [--html FILE] (Code Alignment & Link Verifier, saud.link_verifier)
   python -m saud diagnose GAME_WORK_DIR [--model TAG] [--timeout S]  (local-only Ollama diagnosis of a stall, saud.local_ai)
+  python -m saud profile PROFILE.csv [--top N] [--json]              (SAUD Profile: top SPU/SPURS tasks, saud.profile)
 Options: --db PATH (default db/saud_fixdb.sqlite)
 """
 import argparse, json, os, sys
@@ -75,6 +76,7 @@ def main(argv=None):
     sp.add_parser("fixmem", add_help=False)      # AutoConverter fix memory (saud.fixmemory)
     sp.add_parser("verify", add_help=False)      # Code Alignment & Link Verifier (saud.link_verifier)
     sp.add_parser("diagnose", add_help=False)    # local-only AI diagnosis of a stalled game folder (saud.local_ai)
+    sp.add_parser("profile", add_help=False)     # SAUD Profile summary of a runtime SPU profile CSV (saud.profile)
     a, a.rest = ap.parse_known_args(argv)      # sub-tools parse their own options
     if a.cmd == "convert":
         from saud import autoconv
@@ -88,6 +90,9 @@ def main(argv=None):
     if a.cmd == "diagnose":
         from saud import local_ai
         return local_ai.main(a.rest)
+    if a.cmd == "profile":
+        from saud import profile
+        return profile.main(a.rest)
     # GPU-test isolation (2026-11-29: a pipeline log scan during a crowd A/B added ~3.5 ms CPU per frame, 53.3 vs 59.6 fps):
     # while a game test is running every saud command runs at IDLE priority
     try:

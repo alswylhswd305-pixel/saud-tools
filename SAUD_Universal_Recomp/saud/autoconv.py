@@ -110,14 +110,22 @@ PROTECTED = [os.path.join(PROJECT_ROOT, p) for p in ("sfauto", "stable_backups",
 MIN_FREE_GB = 15
 BELOW_NORMAL, IDLE, NO_WINDOW = 0x00004000, 0x00000040, 0x08000000
 
+# Tool locations (2026-12-04): an environment variable wins (SAUD_CLANG_CL, SAUD_CMAKE, SAUD_NINJA, SAUD_VCVARS,
+# SAUD_DEV_FLASH), then the known install folders -- relative to the user's home folder, never a hard-coded user name --
+# then PATH (find_tool). Same locations as before on the owner's PC.
+HOME = os.path.expanduser("~")
 TOOLS = {
     "python": [os.path.join(os.path.dirname(sys.executable), "python.exe"), sys.executable],
-    "clang_cl": [r"C:\Users\souds\Documents\Codex\2026-10-28\task\llvm_portable\unpacked\clang+llvm-23.1.4-x86_64-pc-windows-msvc\bin\clang-cl.exe"],
-    "cmake": [r"C:\Users\souds\Documents\Codex\2026-11-01\aldad-1-2-3-timeout-4-3\outputs\PS3AIWorkbench\tools\native\cmake\bin\cmake.exe"],
-    "ninja": [r"C:\Users\souds\Documents\Codex\2026-11-01\aldad-1-2-3-timeout-4-3\outputs\PS3AIWorkbench\tools\native\ninja\ninja.exe"],
-    "vcvars": [r"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat",
+    "clang_cl": [os.environ.get("SAUD_CLANG_CL"), os.path.join(HOME, "Documents", "Codex", "2026-10-28", "task", "llvm_portable",
+                 "unpacked", "clang+llvm-23.1.4-x86_64-pc-windows-msvc", "bin", "clang-cl.exe")],
+    "cmake": [os.environ.get("SAUD_CMAKE"), os.path.join(HOME, "Documents", "Codex", "2026-11-01", "aldad-1-2-3-timeout-4-3", "outputs",
+              "PS3AIWorkbench", "tools", "native", "cmake", "bin", "cmake.exe")],
+    "ninja": [os.environ.get("SAUD_NINJA"), os.path.join(HOME, "Documents", "Codex", "2026-11-01", "aldad-1-2-3-timeout-4-3", "outputs",
+              "PS3AIWorkbench", "tools", "native", "ninja", "ninja.exe")],
+    "vcvars": [os.environ.get("SAUD_VCVARS"),
+               r"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat",
                r"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"],
-    "dev_flash": [r"C:\Users\souds\Downloads\rpcs3-v0.0.40-19155-ec989781_win64_msvc\dev_flash"],
+    "dev_flash": [os.environ.get("SAUD_DEV_FLASH"), os.path.join(HOME, "Downloads", "rpcs3-v0.0.40-19155-ec989781_win64_msvc", "dev_flash")],
 }
 
 
@@ -145,8 +153,8 @@ def find_tool(name):
     return w
 
 
-RPCS3_CANDIDATES = [r"C:\ps3\rpcs3-v0.0.42-19695-a6d07c0e_win64_msvc\rpcs3.exe", r"C:\Users\souds\Games\RPCS3\rpcs3.exe",
-                    r"C:\Users\souds\Downloads\rpcs3-v0.0.40-19155-ec989781_win64_msvc\rpcs3.exe"]
+RPCS3_CANDIDATES = [r"C:\ps3\rpcs3-v0.0.42-19695-a6d07c0e_win64_msvc\rpcs3.exe", os.path.join(HOME, "Games", "RPCS3", "rpcs3.exe"),
+                    os.path.join(HOME, "Downloads", "rpcs3-v0.0.40-19155-ec989781_win64_msvc", "rpcs3.exe")]
 
 
 def find_rpcs3():
@@ -390,6 +398,20 @@ class IsoImage:
         if struct.unpack_from("<H", pvd, 128)[0] != 2048:
             raise ValueError("only 2048-byte blocks are supported")
         root_lba, root_size = struct.unpack_from("<I", pvd, 158)[0], struct.unpack_from("<I", pvd, 166)[0]
+        # [saud-joliet] 2026-12-04 (BCES00301): ISO9660 level-1/2 names turn every dot but the last into '_'
+        # ('frontend.us.tp' -> 'FRONTEND_US.TP'), so the game's opens failed. When the image has a Joliet SVD the
+        # real names are read from it (same extents). SAUD_ISO_JOLIET_OFF=1 = the old ISO9660 names.
+        joliet = False
+        if os.environ.get("SAUD_ISO_JOLIET_OFF") != "1":
+            for _s in range(17, 32):
+                _d = self.read(_s * 2048, 2048)
+                if _d[1:6] != b"CD001" or _d[0] == 255:
+                    break
+                if _d[0] == 2 and _d[88:91] in (b"%/@", b"%/C", b"%/E") and struct.unpack_from("<H", _d, 128)[0] == 2048:
+                    root_lba, root_size = struct.unpack_from("<I", _d, 158)[0], struct.unpack_from("<I", _d, 166)[0]
+                    joliet = True
+                    break
+        self.joliet = joliet
         files, seen = {}, set()
 
         def walk(lba, size, parent):
@@ -407,7 +429,7 @@ class IsoImage:
                 nl = r[32]; raw = r[33:33 + nl]
                 if raw in (b"\0", b"\1"):
                     continue
-                name = raw.decode("ascii", "replace")
+                name = raw.decode("utf-16-be", "replace") if joliet else raw.decode("ascii", "replace")
                 if name.endswith(";1"):
                     name = name[:-2]
                 ext, cnt, flags = struct.unpack_from("<I", r, 2)[0], struct.unpack_from("<I", r, 10)[0], r[25]
@@ -562,14 +584,18 @@ class BootWatch:
                 (re.compile(r'sys_ppu_thread_create tid=\d+ name="([^"]*)"'), "thread"),
                 (re.compile(r"spu_workload\] dispatch HIT .*image=(\d+)"), "spu"), (re.compile(r"\[sf-movie\] decode done (\S+)"), "movie"),
                 (re.compile(r"\[sf-movie\] video frame (\d+)"), "movieframe")]
-    LWM = re.compile(r"\[LWM-BLOCK\] tid=(\d+) lwm=0x[0-9A-Fa-f]+ owner=(\d+)")
+    LWM = re.compile(r"\[LWM-BLOCK\] tid=(\d+) lwm=(0x[0-9A-Fa-f]+) owner=(\d+)")
+    # 2026-12-03: a block that was later acquired is not a wait any more. Without this, every contended lock that
+    # ever happened stayed in the wait-for graph (inFamous NPUA80480: 39 LWM-BLOCK lines, all 39 followed by LWM-GOT)
+    # and two old, resolved waits in opposite directions were reported as a "lwmutex wait-for CYCLE".
+    LWM_GOT = re.compile(r"\[LWM-GOT\] tid=(\d+) lwm=(0x[0-9A-Fa-f]+)")
     EVF = re.compile(r"EventFlagWait BLOCKED tid=\d+ (\d+)s")
     DROP = re.compile(r"dispatch of an SPU program with no lifted image \(fp=0x([0-9A-Fa-f]+)")
     FRAME = re.compile(r"\[sf-frame\] flips=\d+ rendered=(\d+) \S+ last_draws=(\d+)")
 
     def __init__(self, stall_s=30, min_run_s=30, max_extend_s=90):
         self.stall_s, self.min_run_s, self.max_extend_s = stall_s, min_run_s, max_extend_s
-        self.t0 = time.time(); self.last_progress = self.t0; self.seen = set(); self.waits = {}
+        self.t0 = time.time(); self.last_progress = self.t0; self.seen = set(); self.waits = {}; self.wait_lwm = {}
         self.last_load = self.t0      # NEW content only (files, functions, threads, SPU, movies): decides window extensions
         self.evf_s = 0; self.dropped = set(); self.last_rendered = 0; self.kinds = collections.Counter()
         self.lock = threading.Lock()
@@ -590,7 +616,12 @@ class BootWatch:
                 self.last_rendered = max(self.last_rendered, r)
             m = self.LWM.search(line)
             if m:
-                self.waits[m.group(1)] = m.group(2)
+                self.waits[m.group(1)] = m.group(3)
+                self.wait_lwm[m.group(1)] = m.group(2).lower()
+            m = self.LWM_GOT.search(line)
+            if m and self.wait_lwm.get(m.group(1)) == m.group(2).lower():
+                self.waits.pop(m.group(1), None)
+                self.wait_lwm.pop(m.group(1), None)
             m = self.EVF.search(line)
             if m:
                 self.evf_s = max(self.evf_s, int(m.group(1)))
@@ -645,13 +676,16 @@ class Result:
 class Engine:
     def __init__(self, source, work_root=DEFAULT_WORK, on_event=None, max_attempts=3, budget_min=480,
                  test_seconds=90, memory_path=None, features=False, arabic=False, explore_rounds=3, play_seconds=420,
-                 system_ui=True, local_ai=True):
+                 system_ui=True, local_ai=True, close_old=True):
         # local AI fallback (saud.local_ai): Ollama on this PC only, consulted ONLY for a rare unknown stop after the
         # rules, fix memory and explorer; off with local_ai=False or SAUD_LOCAL_AI=0; advice only, never applied
         self.local_ai_on, self.local_ai = local_ai, None
         # features default OFF (owner priority 2026-12-02: whole game running first; F10/4K/HDR/translation paused)
         self.features_on, self.arabic_on, self.explore_rounds = features, arabic, explore_rounds
-        self.system_ui_on = system_ui        # SAUD System UI stage: default ON (its own exe, base build unchanged)
+        self.system_ui_on = system_ui
+        # [saud-closeold] 2026-12-04 owner request: after build + tests, close the OLDER running copy of THIS game (exe inside
+        # this game's work folder only) and open the new build. GUI option, default on; SAUD_CLOSE_OLD_OFF=1 = never.
+        self.close_old_on = bool(close_old) and os.environ.get("SAUD_CLOSE_OLD_OFF") != "1"        # SAUD System UI stage: default ON (its own exe, base build unchanged)
         self.explored = False
         self.source_path, self.source_note = resolve_game_source(os.path.abspath(source))
         self.work_root = os.path.abspath(work_root)
@@ -731,7 +765,7 @@ class Engine:
         """run one external tool; full output -> logs/<stage>_a<attempt>.log. Returns (exit_code, log_path, timed_out)."""
         log = self.W("logs", f"{stage}_a{attempt}_{self.run_id}.log")
         os.makedirs(os.path.dirname(log), exist_ok=True)
-        games = running_games()
+        games = self._blocking_games()
         flags = NO_WINDOW | (priority if priority is not None else (IDLE if games else BELOW_NORMAL))
         e = dict(os.environ); e["PYTHONDONTWRITEBYTECODE"] = "1"; e["PYTHONUTF8"] = "1"
         e.update(env or {})
@@ -785,6 +819,7 @@ class Engine:
                     if v == "deadlock":           # proven: no progress for stall_s AND hard wait evidence
                         shoot(int(time.time() - t_start), "deadlock")
                         lf.write(f"\n[engine] DEADLOCK detected after {time.time() - t_start:.0f} s: {why}\n")
+                        self._hang_dump(self.child.pid, stage, lf, f"deadlock after {time.time() - t_start:.0f} s: {why}")
                         self.last_watch = {"verdict": "deadlock", "reason": why, "at_s": round(time.time() - t_start, 1)}
                         timed_out = True; self.kill_child(); break
                 if time.time() > deadline:
@@ -851,7 +886,22 @@ class Engine:
                     self.stop_at = (st, res)
                     break
                 i += 1
-            self.emit("progress", 1.0 if verdict == "COMPLETE" else STAGES.index(self.stop_at[0]) / len(STAGES), "")
+            # [saud-honest] criteria the play test did not reach are not proof: COMPLETE_UNPROVEN, not COMPLETE
+            if verdict == "COMPLETE" and os.environ.get("SAUD_JUDGE_LENIENT") != "1":
+                pc = self.state["stages"].get("play_test", {}).get("criteria") or {}
+                unproven = [k for k, v in pc.items() if v and v[0] in ("NOT_REACHED", "NOT_MEASURED")]
+                # 2026-12-04 review: a FAILED criterion outside the core four (speed, saves, dialogs, movie sound,
+                # unsupported functions) used to leave the stage PASS and the verdict COMPLETE when nothing was NOT_REACHED
+                # (SW3Z run 20261202-211229: speed=FAIL, play_test PASS)
+                failed = [k for k, v in pc.items() if v and v[0] == "FAIL"]
+                if unproven or failed:
+                    verdict = "COMPLETE_UNPROVEN"
+                    if unproven:
+                        self.notes.append("Not proven by the play test (NOT_REACHED / NOT_MEASURED): " + ", ".join(unproven))
+                    if failed:
+                        self.notes.append("FAILED in the play test: " + ", ".join(failed))
+            self.emit("progress", 1.0 if verdict in ("COMPLETE", "COMPLETE_UNPROVEN") or not getattr(self, "stop_at", None)
+                      else STAGES.index(self.stop_at[0]) / len(STAGES), "")
         except Stop as e:
             verdict = "STOPPED_BY_USER"; self.stop_at = (self._current, Result("STOPPED", str(e)))
         except Exception as e:
@@ -869,6 +919,10 @@ class Engine:
                     self._write_launcher(verdict)
             except Exception as e:
                 self.log(f"launcher not written: {e}")
+            try:
+                self._close_old_open_new(verdict)
+            except Exception as e:
+                self.log(f"[saud-closeold] failed: {e}")
         if getattr(self, "wdir", None):
             self._local_ai_fallback(verdict)
         report = self._write_report(verdict, src_ok) if getattr(self, "wdir", None) else None
@@ -970,7 +1024,14 @@ class Engine:
                 self.log("play-test rule changed (audio + movie sound measured, presses on animated screens): "
                          "play_test will run again")
             self.state["play_judge_version"] = PLAY_JUDGE_VERSION
-        lh = self._layers_hash()
+        # SAUD_KEEP_EXE=1 (2026-12-04, A/B and bisect runs): keep the current exe -- toolkit / layer changes made by another
+        # agent meanwhile do not trigger a rebuild in this run, and their hashes are NOT recorded, so the next normal run
+        # still rebuilds. Only one variable (the switch under test) changes between bisect runs.
+        keep_exe = os.environ.get("SAUD_KEEP_EXE") == "1"
+        if keep_exe:
+            self.log("SAUD_KEEP_EXE=1: toolkit/layer changes are not applied in this run (the current exe is tested); "
+                     "the next normal run still rebuilds")
+        lh = self.state.get("layers_hash") if keep_exe else self._layers_hash()
         if self.state.get("layers_hash") != lh and (opt.get("hle_pack") or opt.get("runtime_layer")) \
                 and self.state["stages"].get("project", {}).get("status") == "PASS":
             for s in ("project", "build", "run_test"):
@@ -979,7 +1040,7 @@ class Engine:
         self.state["layers_hash"] = lh
         # changed SPU conversion tools (saud.spu_overlay / saud.spu_jobs / spu_lifter / build_spu_workloads) redo the SPU
         # stage: the lifted SPU C was made by the old tools (2026-12-02: overlay MAIN-view placeholder fix)
-        sh = self._spu_tools_hash()
+        sh = self.state.get("spu_tools_hash") if keep_exe else self._spu_tools_hash()
         if self.state.get("spu_tools_hash") and self.state["spu_tools_hash"] != sh \
                 and self.state["stages"].get("spu", {}).get("status") == "PASS":
             for s in ("spu", "build", "run_test", "play_test"):
@@ -988,7 +1049,7 @@ class Engine:
         self.state["spu_tools_hash"] = sh
         # a changed PPU lifter (a toolkit fix, e.g. the jump-table bound fix of 2026-12-02) re-lifts the game: the old
         # C++ was made by the old tool. The last exe that passed a boot test is kept as a fallback by st_build.
-        th = self._lifter_hash()
+        th = self.state.get("lifter_hash") if keep_exe else self._lifter_hash()
         if self.state.get("lifter_hash") and self.state["lifter_hash"] != th \
                 and self.state["stages"].get("lift", {}).get("status") == "PASS":
             for s in ("lift", "build", "run_test", "play_test"):
@@ -998,7 +1059,7 @@ class Engine:
         # changed ps3recomp runtime / library sources (compiled into the exe; the NID table comes from libs/): build
         # (which refreshes the NID table) -> run_test -> play_test again. 2026-12-02: before this, a library fix only
         # reached a game whose exe was rebuilt for another reason, and its NIDs only after a re-lift.
-        rh = self._runtime_src_hash()
+        rh = self.state.get("runtime_src_hash") if keep_exe else self._runtime_src_hash()
         if self.state.get("runtime_src_hash") and self.state["runtime_src_hash"] != rh \
                 and self.state["stages"].get("build", {}).get("status") == "PASS":
             for s in ("build", "run_test", "play_test"):
@@ -1008,12 +1069,145 @@ class Engine:
         if fresh:
             opt["hle_object_lib"] = True      # new projects: HLE pack in its own object target (fast HLE rebuilds)
         if fresh:     # reuse: proven generic fixes of the baseline kinds are applied from the start on a new game
+            from saud import fixlib
             for e in self.mem.entries(status="proven"):
+                if fixlib.killed(e["id"]):            # fix library kill switch SAUD_FIX_OFF (2026-12-04)
+                    self.log(f"   baseline: proven fix '{e['id']}' switched off ({fixlib.FIX_OFF_ENV})")
+                    continue
                 if e.get("scope", "generic") == "generic" and e["auto"] and e["action"].get("type") in BASELINE_ACTIONS:
                     opt[e["action"]["type"]] = True
                     self.state.setdefault("baseline_fixes", []).append(e["id"])
                     self.log(f"   baseline: proven fix '{e['id']}' applied from the start ({e['title'][:80]})")
         self.save_state()
+
+    # ------------------------------------------------------------------ [saud-closeold] / [saud-title] helpers (2026-12-04)
+    def _same_game_procs(self):
+        """running copies of THIS game's exe: SAUD_PS3_<TITLEID>*.exe whose file is inside this game's work folder. Never
+        another game (inFamous, Strikeforce, ...): both the title id in the name and the work-folder path must match."""
+        if not self.game_id or not getattr(self, "wdir", None):
+            return []
+        ps = ("Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'SAUD_PS3_" + str(self.game_id) + "*.exe' } | "
+              "ForEach-Object { \"$($_.ProcessId)|$($_.ExecutablePath)\" }")
+        try:
+            out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=30,
+                                 creationflags=NO_WINDOW).stdout or ""
+        except Exception:
+            return []
+        root = os.path.normcase(os.path.abspath(self.wdir)) + os.sep
+        own = getattr(self.child, "pid", None) if getattr(self, "child", None) else None
+        hits = []
+        for ln in out.splitlines():
+            pid, _, path = ln.strip().partition("|")
+            if pid.isdigit() and path and int(pid) != own and os.path.normcase(os.path.abspath(path)).startswith(root):
+                hits.append((int(pid), path))
+        return hits
+
+    def _blocking_games(self):
+        """running_games() minus the older copies of THIS game when close_old is on (they are closed after the tests)"""
+        games = running_games()
+        if not getattr(self, "close_old_on", False) or not games:
+            return games
+        mine = {p for p, _ in self._same_game_procs()}
+        return [g for g in games if not any(f"(pid {p})" in g for p in mine)]
+
+    def _rename_running_exe(self):
+        """Windows lets a running exe be renamed but not overwritten: the running old copy is renamed aside (never deleted)
+        so the link can write the new exe; the old process is closed after the tests (_close_old_open_new)."""
+        exe = self.W(self.state["options"].get("build_dir", "build"), f"SAUD_PS3_{self.game_id}.exe")
+        if not os.path.isfile(exe):
+            return
+        try:
+            with open(exe, "r+b"):
+                return                          # not in use
+        except PermissionError:
+            pass
+        except OSError:
+            return
+        dst = exe[:-4] + f"_was_running_{self.run_id}.exe"
+        try:
+            os.rename(exe, dst)
+            self.log(f"   [saud-closeold] {os.path.basename(exe)} is running: renamed to {os.path.basename(dst)} (not deleted) "
+                     "so the new build can be linked")
+        except OSError as e:
+            self.log(f"   [saud-closeold] the running exe could not be renamed ({e}); the link may fail")
+
+    def _close_old_open_new(self, verdict):
+        if not getattr(self, "close_old_on", False) or not self.game_id or not getattr(self, "wdir", None):
+            return
+        b = self.state.get("stages", {}).get("build", {})
+        if not any(h.get("run") == self.run_id and h.get("status") == "PASS" for h in b.get("history", [])):
+            return                              # no new exe in this run: running copies are left alone
+        launcher = self.W(f"PLAY_{self.game_id}.bat")
+        if not os.path.isfile(launcher):
+            return
+        # 2026-12-04 guard: a build whose tests FAILED is not put on the desktop (SW3Z run 20261204-205644 opened a build
+        # that had just frozen, verdict STOPPED_FAILED), and never while another game is running (one game instance at a
+        # time: Salem's BCES00301 inf2 was running). Older copies are then left alone too.
+        if verdict not in ("COMPLETE", "COMPLETE_UNPROVEN"):
+            self.log(f"[saud-closeold] verdict {verdict}: the new build is not opened on the desktop (tests did not pass)")
+            return
+        others = [g for g in self._blocking_games() if f"SAUD_PS3_{self.game_id}" not in g]
+        if others:
+            self.log(f"[saud-closeold] another game is running ({', '.join(others)}): the new build is not opened "
+                     "(one game instance at a time)")
+            return
+        for pid, path in self._same_game_procs():
+            res = "closed"
+            try:
+                subprocess.run(["powershell", "-NoProfile", "-Command",
+                                f"$p=Get-Process -Id {pid} -ErrorAction SilentlyContinue; if($p){{[void]$p.CloseMainWindow(); "
+                                f"if(-not $p.WaitForExit(8000)){{Stop-Process -Id {pid} -Force}}}}"], timeout=45, creationflags=NO_WINDOW)
+            except Exception as e:
+                res = f"could not close ({e})"
+            self.log(f"[saud-closeold] {res}: older copy of {self.game_id}, pid {pid}, {path}")
+        try:
+            subprocess.Popen(["cmd", "/c", launcher], cwd=self.wdir, creationflags=NO_WINDOW)
+            self.log(f"[saud-closeold] opened the new build on the desktop: {launcher} (verdict {verdict})")
+        except Exception as e:
+            self.log(f"[saud-closeold] could not open the new build: {e}")
+
+    def _game_title_ascii(self):
+        t = ""
+        try:
+            t = json.load(open(self.W("analysis.json"), encoding="utf-8")).get("title") or ""
+        except Exception:
+            pass
+        t = " ".join("".join(ch for ch in t if 32 <= ord(ch) < 127 and ch not in '"\\%^').split())
+        return f"{t} ({self.game_id})" if t else str(self.game_id or "ps3recomp")
+
+    def _ensure_title(self):
+        """[saud-title] the exe's window title is the converted game's own name (PARAM.SFO title + title id), written into
+        project/saud_title.h. PS3_TITLE is used only when it holds this title id, so a value inherited from another game's
+        launcher (an 'inFamous' title on Ratchet, 2026-12-04) never shows. SAUD_TITLE_OFF=1 = old behaviour."""
+        if os.environ.get("SAUD_TITLE_OFF") == "1":
+            return
+        pdir = self.W("project"); main = os.path.join(pdir, "main.cpp")
+        title = self._game_title_ascii() + " - SAUD PC"
+        hdr = os.path.join(pdir, "saud_title.h")
+        body = ("/* generated by saud.autoconv [saud-title]: window title of this game's exe */\n"
+                f"#define SAUD_GAME_TITLE \"{title}\"\n#define SAUD_GAME_ID \"{self.game_id}\"\n")
+        if not os.path.isfile(hdr) or open(hdr, encoding="utf-8").read() != body:
+            open(hdr, "w", encoding="utf-8").write(body)
+        if not os.path.isfile(main):
+            return
+        src = open(main, encoding="utf-8", errors="replace").read()
+        if "[saud-title]" in src:
+            return
+        old = '    if (!title || !*title) title = "ps3recomp";'
+        if old not in src:
+            self.log("   [saud-title] main.cpp has no default-title line: left unchanged")
+            return
+        bak = main + f".bak_{self.run_id}_pre_title"
+        if not os.path.exists(bak):
+            shutil.copy2(main, bak)
+        new = ('#ifdef SAUD_GAME_TITLE\n'
+               '    /* [saud-title] this game\'s own name; PS3_TITLE only when it names this game (SAUD_TITLE_ANY=1 = any) */\n'
+               '    if (!title || !*title || (!getenv("SAUD_TITLE_ANY") && !strstr(title, SAUD_GAME_ID))) title = SAUD_GAME_TITLE;\n'
+               '#endif\n' + old)
+        src = ('#if __has_include("saud_title.h")\n#include "saud_title.h"\n#include <cstring>\n#include <cstdlib>\n#endif\n'
+               + src.replace(old, new, 1))
+        open(main, "w", encoding="utf-8", newline="").write(src)
+        self.log(f"   [saud-title] window title '{title}' (project/saud_title.h; main.cpp backup {os.path.basename(bak)})")
 
     def _write_launcher(self, verdict):
         """PLAY_<TITLEID>.bat in the work folder: the converted game as a PC game. Saves in <game>\\saves (clean PC
@@ -1032,7 +1226,7 @@ class Engine:
                  'set "PS3_HDD0_ROOT=%G%\\pc_data\\hdd0"',
                  'set "PS3_HDD1_ROOT=%G%\\pc_data\\hdd1"',
                  'set "PS3_GAMEDATA_ROOT=%G%\\pc_data\\gamedata"',
-                 f'set "PS3_TITLE=SAUD PC - {self.game_id}"']
+                 f'set "PS3_TITLE={self._game_title_ascii()} - SAUD PC"']
         for k, v in sorted(self.state.get("options", {}).get("env", {}).items()):
             if re.fullmatch(r"[A-Z0-9_]+", k) and v is not None and '"' not in str(v):
                 lines.append(f'set "{k}={v}"')
@@ -1106,13 +1300,109 @@ class Engine:
             h.update(b"gen_hle_nids.py"); h.update(open(p, "rb").read())
         return h.hexdigest()[:16]
 
+    @staticmethod
+    def _hle_priority(pdir, man, hdir, pack_files, pack_calls, gman, gdir, generic_first):
+        """Fixed HLE priority check (2026-12-04). Every NID that more than one HLE file registers: who registers FIRST (= who
+        runs: ctx dispatch is first-match), by rank (pack > generic) and by the register-call order. A same-rank duplicate
+        must be declared in its MANIFEST 'winners' {"0xNID": "file"} and the declared file must be the one that registers
+        first; otherwise -> errors (the project stage fails). Writes <project>/hle_priority.txt. -> dict(multi, errors)."""
+        from saud.link_verifier import parse_registrations_text
+        srcs = []        # (rank, file, path, [register calls in order])
+        if man is not None:
+            srcs += [("pack", f, os.path.join(hdir, f)) for f in pack_files]
+        if gman is not None:
+            srcs += [("generic", f, os.path.join(gdir, f)) for f in gman["include_order"]]
+        calls = list(pack_calls or []) + list((gman or {}).get("register_calls", []))
+        if generic_first:
+            calls = list((gman or {}).get("register_calls", [])) + list(pack_calls or [])
+        pos, regs = {}, {}
+        for rank, f, path in srcs:
+            try:
+                txt = open(path, encoding="utf-8", errors="replace").read()
+            except OSError:
+                continue
+            idx = [i for i, c in enumerate(calls) if re.search(r"\bvoid\s+" + re.escape(c) + r"\s*\(", txt)]
+            pos[f] = min(idx) if idx else 10 ** 6
+            r, _ = parse_registrations_text(txt, f)
+            for nid, hs in r.items():
+                regs.setdefault(nid, []).append((rank, f, hs[0][0]))
+        declared = {}
+        for m in (man, gman):
+            for k, v in ((m or {}).get("winners") or {}).items():
+                declared[int(k, 16)] = v
+        multi, errors, L = {}, [], ["# fixed HLE priority (saud.autoconv project stage): NIDs with more than one handler",
+                                    "# the FIRST registration runs (first-match); rank pack > generic"
+                                    + ("; SAUD_GENERIC_HLE_FIRST=1: old order (generic first)" if generic_first else "")]
+        for nid, hs in sorted(regs.items()):
+            if len(hs) < 2:
+                continue
+            hs = sorted(hs, key=lambda h: pos.get(h[1], 10 ** 6))
+            win = hs[0]
+            multi[nid] = {"winner": win[1], "losers": [h[1] for h in hs[1:]]}
+            same = [h for h in hs if h[0] == win[0]]
+            note = ""
+            if len(same) > 1:
+                d = declared.get(nid)
+                if not d:
+                    errors.append(f"0x{nid:08X} registered by {', '.join(h[1] for h in same)} (same rank '{win[0]}', no declared winner)")
+                    note = "  ERROR: same rank, no declared winner"
+                elif d != win[1]:
+                    errors.append(f"0x{nid:08X} declared winner {d} but {win[1]} registers first")
+                    note = f"  ERROR: declared {d}"
+                else:
+                    note = "  (declared winner)"
+            L.append(f"0x{nid:08X} {win[2]}: WINNER {win[0]}:{win[1]}; ignored: "
+                     + ", ".join(f"{h[0]}:{h[1]}" for h in hs[1:]) + note)
+        try:
+            open(os.path.join(pdir, "hle_priority.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+        except OSError:
+            pass
+        return {"multi": multi, "errors": errors}
+
+    def _hang_dump(self, pid, stage, lf, reason):
+        """[saud-hangdump] automatic hang diagnosis while the stalled game is still alive: the game's own guest-thread dump
+        (runtime_layer/src/saud_hangdump.c) joined with every thread's host call stack (saud.hangdump). Written to
+        logs/hangdump_<stage>_<run>_<n>.txt; a summary goes into the stage log and the report notes. Never kills anything.
+        SAUD_HANGDUMP_OFF=1 = off."""
+        if os.environ.get("SAUD_HANGDUMP_OFF") == "1" or not pid:
+            return None
+        try:
+            from saud import hangdump
+            exe = self.state["stages"].get("build", {}).get("exe") or ""
+            mp = os.path.splitext(exe)[0] + ".map"
+            try:
+                lf.flush()
+                logtxt = open(lf.name, encoding="utf-8", errors="replace").read()
+            except Exception:
+                logtxt = ""
+            n = getattr(self, "_hang_n", 0) + 1; self._hang_n = n
+            rep, data = hangdump.diagnose(pid, mp if os.path.isfile(mp) else None, self.W("sandbox", "hangdump_trigger.txt"),
+                                          self.W("logs", "hangdump"), logtxt, samples=5, reason=f"{stage}: {reason}")
+            out = self.W("logs", f"hangdump_{stage}_{self.run_id}_{n}.txt")
+            open(out, "w", encoding="utf-8").write(rep + "\n")
+            summ = rep.strip().splitlines()[-1]
+            lf.write(f"[engine] hang diagnosis ({reason}): {out} -- {summ}\n")
+            for ln in rep.splitlines():
+                if ln.startswith("== guest thread") or ln.startswith("   waits for"):
+                    lf.write(f"[engine] hang: {ln.strip()}\n")
+            self.notes.append(f"Hang diagnosis ({stage}, {reason}): {out} -- {summ}")
+            self.log(f"   hang diagnosis: {out} -- {summ}")
+            return out
+        except Exception as e:
+            try:
+                lf.write(f"[engine] hang diagnosis failed: {e}\n")
+            except Exception:
+                pass
+            return None
+
     def _refresh_nid_table(self):
         """Regenerate project/recompiled/ppu_hle_nids.cpp from the CURRENT libs/ (gen_hle_nids.py --all) and replace it
         only when it differs. The lift stage writes it once; a library that gained a firmware function afterwards
         (2026-12-02: cellSaveDataListAutoSave, cellMsgDialogOpenErrorCode, ...) must reach the table without a re-lift.
         The fresh table goes to logs/ first (kept as the record of this build's table)."""
         rec = self.W("project", "recompiled"); cur = os.path.join(rec, "ppu_hle_nids.cpp")
-        if not os.path.isdir(rec):
+        from saud import fixlib
+        if not os.path.isdir(rec) or os.environ.get("SAUD_NID_REFRESH_OFF") == "1" or fixlib.killed("builtin-nid-table-refresh"):
             return
         os.makedirs(self.W("logs"), exist_ok=True)
         new = self.W("logs", f"ppu_hle_nids_{self.run_id}.cpp")
@@ -1139,7 +1429,8 @@ class Engine:
     @staticmethod
     def _layers_hash():
         h = hashlib.sha256()
-        h.update(b"PROJECT_LAYOUT=3")      # 2 = exe link map (/MAP) for saud.hoststack (2026-12-02)
+        h.update(b"PROJECT_LAYOUT=4")      # 2 = exe link map (/MAP) for saud.hoststack (2026-12-02)
+        # 4 = runtime_layer/src/saud_hangdump.c compiled into every game (guest-thread dump on demand, 2026-12-04)
         # 3 = SAUD audio layer (2026-12-02, saud.audio_tool): saud_cellAudio.obj linked in place of cellAudio.obj (kept as the
         #     fallback, MANIFEST "link": false), hle_pack saud_audio.inc. runtime_layer/build and src (build history and
         #     sources, never linked) are not part of the hash
@@ -1240,6 +1531,16 @@ class Engine:
                     self.mem.record_outcome(e["id"], self.game_id, self.run_id, st, "inconclusive", evidence=res.log or "",
                                             note=f"signature gone but stage {res.status}: the failure moved")
                     self._fix_event(e, st, attempt_here, "inconclusive")
+            if res.status == "PASS" and st in ("run_test", "play_test"):
+                # fix library: every compiled-in fix whose detector line is in this passing log was active in a working run
+                # of this game -> recorded per game (2026-12-04)
+                try:
+                    from saud import fixlib
+                    used = fixlib.record_active(self.mem, self._log_text(res), self.game_id, self.run_id, st)
+                    if used:
+                        self.log(f"   fix library: built-in fixes active in this passing {st}: {', '.join(used)}")
+                except Exception as ex:
+                    self.log(f"   fix library: recording active fixes failed: {ex}")
             if res.status in ("PASS", "NEEDS_USER", "DEFERRED"):
                 return self._finish(st, res)
             # ---- diagnose: fix memory first
@@ -1259,6 +1560,10 @@ class Engine:
                 if not m[0]["auto"] or m[0]["id"] in tried_ids or m[0]["status"] == "failed":
                     continue
                 e = m[0]
+                from saud import fixlib
+                if fixlib.killed(e["id"]):          # fix library kill switch SAUD_FIX_OFF (2026-12-04)
+                    self.log(f"   fix '{e['id']}' matches but is switched off ({fixlib.FIX_OFF_ENV})")
+                    continue
                 if batch and e["action"].get("type") not in BATCHABLE:
                     continue
                 self.log(f"   trying automatic fix '{e['id']}': {e['solution']}")
@@ -1395,7 +1700,23 @@ class Engine:
         os.makedirs(self.W("spu_dumps"), exist_ok=True); os.makedirs(self.W("spu_unlifted"), exist_ok=True)
         for d in ("hdd0", "hdd1", "gamedata", "cwd", "saves"):
             os.makedirs(os.path.join(sb, d), exist_ok=True)
+        # [saud-wws] 2026-12-04: local store + sidecar the first time the SPU interpreter takes code at a new (image, entry,
+        # code hash) (runtime layer [saud-spudump], inFamous T-113): seeds for the next automatic WWS job-module lift.
+        # SAUD_SPU_CAPTURE_OFF=1 = no capture.
+        if os.environ.get("SAUD_SPU_CAPTURE_OFF") != "1":
+            env["SAUD_SPU_DUMP_DIR"] = self.W("spu_ls_capture"); os.makedirs(self.W("spu_ls_capture"), exist_ok=True)
+        # [saud-hangdump] trigger file + dump folder of the guest-thread dump (saud.hangdump writes the trigger on a stall)
+        env["SAUD_HANGDUMP_TRIGGER"] = self.W("sandbox", "hangdump_trigger.txt")
+        env["SAUD_HANGDUMP_DIR"] = self.W("logs", "hangdump")
         env.update(self.state["options"]["env"])
+        # fix library kill switch (saud.fixlib, 2026-12-04): SAUD_FIX_OFF=<id,...> turns a compiled-in fix off through its
+        # own run-time switch (e.g. builtin-spurs-job-queue -> SAUD_JQ_OFF=1)
+        from saud import fixlib
+        mem = getattr(self, "mem", None)
+        off = fixlib.env_for_killed(mem.entries()) if (mem is not None and fixlib.killed_ids()) else {}
+        if off:
+            env.update(off)
+            self.log(f"   fix library kill switch {fixlib.FIX_OFF_ENV}={os.environ.get(fixlib.FIX_OFF_ENV)}: {off}")
         env["PS3_HLE_UNRESOLVED"] = "fail"      # not overridable by a learned switch: no fake success, ever
         return env
 
@@ -1421,7 +1742,7 @@ class Engine:
 
     def _boot(self, extra_env, secs, tag, exe=None):
         """one time-boxed sandboxed boot; -> {score, milestones, text, log, alive, code} or None if a game is running"""
-        if running_games():
+        if self._blocking_games():
             return None
         exe = exe or self.state["stages"]["build"]["exe"]
         env = self._boot_env(); env.update(extra_env or {})
@@ -1647,7 +1968,7 @@ class Engine:
         rep["dev_flash"] = find_tool("dev_flash")
         rep["rpcs3_decrypter"] = find_rpcs3()
         rep["free_gb"] = round(free_gb(self.work_root), 1)
-        rep["games_running"] = running_games()
+        rep["games_running"] = self._blocking_games()
         self.state["toolchain"] = rep
         json.dump(rep, open(self.W("toolchain.json"), "w", encoding="utf-8"), indent=1)
         for k, v in rep.items():
@@ -1777,7 +2098,7 @@ class Engine:
         rp = find_rpcs3()
         if rp:
             self._install_raps(rp, L)        # PSN titles: their .rap license so 'rpcs3 --decrypt' finds the NPDRM key
-            if any(g.lower().startswith("rpcs3.exe") for g in running_games()):
+            if any(g.lower().startswith("rpcs3.exe") for g in self._blocking_games()):
                 open(log, "w").write("\n".join(L + ["[decrypt] RPCS3_RUNNING"]))
                 return Result("DEFERRED", "RPCS3 is open: close it yourself (the engine never closes it) and press Convert again",
                               log=log)
@@ -1894,9 +2215,16 @@ class Engine:
             stubs = stubs.replace(anchor, anchor + "/* SAUD HLE pack (saud.autoconv, hle_pack/MANIFEST.json) */\n" + inc, 1)
             stubs = stubs.replace(fn, fn + calls, 1)
             msg += f" + SAUD HLE pack ({len(order)} files: the stable Strikeforce n22 HLE overrides + saud_missing_hle)"
-        # SAUD generic HLE (hle_pack/generic/MANIFEST.json, 2026-12-02): compiled into EVERY project, HLE pack or not, and
-        # registered BEFORE the pack, so the pack's own handlers for the same NIDs still win when it is on
+        # SAUD generic HLE (hle_pack/generic/MANIFEST.json, 2026-12-02): compiled into EVERY project, HLE pack or not.
+        # FIXED HLE PRIORITY (2026-12-04, Saud's rule "one handler always wins"): ps3_hle_register_ctx dispatch is FIRST-match,
+        # so the FIRST registration of a NID is the one that runs. Rank: HLE pack (proven on a game) > generic, so the generic
+        # register calls go AFTER the pack's. They used to go first (meant as "the pack still wins" under a last-wins belief),
+        # which let saud_spurs_lfq.inc's LFQueue push replace the pack's and froze SW3Z at the battle load (bisect C2).
+        # SAUD_GENERIC_HLE_FIRST=1 = the old order. project/hle_priority.txt lists every NID with more than one handler.
+        pack_on = bool(self.state["options"].get("hle_pack"))
+        generic_first = os.environ.get("SAUD_GENERIC_HLE_FIRST") == "1"
         gdir = os.path.join(HLE_PACK, "generic")
+        gman = None
         if os.path.isfile(os.path.join(gdir, "MANIFEST.json")):
             gman = json.load(open(os.path.join(gdir, "MANIFEST.json"), encoding="utf-8"))
             ganchor, gfn = '#include "ps3emu/error_codes.h"\n', "ps3_load_prx_modules(void)\n{\n"
@@ -1905,8 +2233,20 @@ class Engine:
                     shutil.copyfile(os.path.join(gdir, f), os.path.join(p, f))
                 stubs = stubs.replace(ganchor, ganchor + "/* SAUD generic HLE (saud.autoconv, hle_pack/generic/MANIFEST.json) */\n"
                                       + "".join(f'#include "{f}"\n' for f in gman["include_order"]), 1)
-                stubs = stubs.replace(gfn, gfn + "".join(f"    {c}();\n" for c in gman["register_calls"]), 1)
+                gcalls = "".join(f"    {c}();\n" for c in gman["register_calls"])
+                if pack_on and not generic_first and (gfn + calls) in stubs:
+                    stubs = stubs.replace(gfn + calls, gfn + calls + gcalls, 1)        # after the pack: the pack wins
+                else:
+                    stubs = stubs.replace(gfn, gfn + gcalls, 1)
                 msg += f" + SAUD generic HLE ({len(gman['include_order'])} file(s))"
+        pri = self._hle_priority(p, man if pack_on else None, hdir if pack_on else None, order if pack_on else [],
+                                 regs if pack_on else [], gman, gdir, generic_first)
+        if pri["errors"]:
+            return Result("FAIL", "fixed HLE priority: " + "; ".join(pri["errors"][:6]) +
+                          " (declare the winner in hle_pack/MANIFEST.json 'winners'; report project/hle_priority.txt)")
+        if pri["multi"]:
+            msg += (f"; HLE priority: {len(pri['multi'])} NID(s) with more than one handler, winners in project/hle_priority.txt"
+                    + (" (SAUD_GENERIC_HLE_FIRST=1: old order, generic first)" if generic_first else ""))
         open(os.path.join(p, "stubs.cpp"), "w", encoding="utf-8").write(stubs)
         # runtime layer: CMake file always regenerated (empty when the option is off) and included once
         cm = ["# generated by saud.autoconv (project stage): SAUD runtime layer (runtime_layer/MANIFEST.json) + HLE pack needs"]
@@ -1929,6 +2269,11 @@ class Engine:
         # link map of the exe (2026-12-02): names every lifted function (func_<guest address>) and runtime symbol by host
         # address, so saud.hoststack can say where each thread of a frozen game is. Linker-only: a relink, no recompile.
         cm.append('target_link_options(${PROJECT_NAME} PRIVATE "/MAP:${CMAKE_BINARY_DIR}/${PROJECT_NAME}.map")')
+        # [saud-hangdump] 2026-12-04: guest-thread dump on demand (reads the runtime's own thread / HLE tables; the shared
+        # ps3recomp runtime is not changed). The engine triggers it when a game stalls. SAUD_HANGDUMP_OFF=1 at run time.
+        hd = os.path.join(RUNTIME_LAYER, "src", "saud_hangdump.c")
+        if os.path.isfile(hd) and os.environ.get("SAUD_HANGDUMP_OFF") != "1":
+            cm.append(f'target_sources(${{PROJECT_NAME}} PRIVATE "{hd.replace(os.sep, "/")}")')
         open(os.path.join(p, "saud_runtime_layer.cmake"), "w").write("\n".join(cm) + "\n")
         s = open(cm_path := os.path.join(p, "CMakeLists.txt"), encoding="utf-8").read()
         if "saud_runtime_layer.cmake" not in s:
@@ -1939,7 +2284,7 @@ class Engine:
         rec = self.W("project", "recompiled"); os.makedirs(rec, exist_ok=True)
         if free_gb(self.wdir) < 5 + MIN_FREE_GB:
             return Result("NEEDS_USER", "[engine] DISK_LOW lift output needs several GB")
-        jobs = 2 if running_games() else max(1, (os.cpu_count() or 8) // 2)
+        jobs = 2 if self._blocking_games() else max(1, (os.cpu_count() or 8) // 2)
         py = find_tool("python")
         code, log, to = self.run_tool("lift", attempt, [py, "-I", "-B", os.path.join(PS3RECOMP, "tools", "ppu_lifter.py"),
                                       self.W("elf", "EBOOT.elf"), "--functions", self.W("out", "EBOOT.functions.json"),
@@ -2023,6 +2368,29 @@ class Engine:
                 "lifted": [f"{x['name']} ({x.get('functions')} functions, {x.get('unsupported')} unsupported)" for x in mods_ok],
                 "failed": [f"{x.get('name')}: {(x.get('notes') or [''])[0][:120]}" for x in mods_bad]}
             self.state["options"]["spu_modules_lifted"] = sorted(os.path.basename(p) for p in os.listdir(cap_dir) if p.endswith(".txt"))
+        # [saud-wws] 2026-12-04 (inFamous T-113/T-114 made automatic): a lifted SPURS policy module that streams WWS job
+        # modules from fixed EBOOT addresses (0xC0DEC0DE headers) -> saud.spu_wws_jobmods lifts every module with the
+        # captured run-time entries as seeds and registers each as a verified streamed region (jobmods_register.c, compiled
+        # by the template when present). Kill switches: SAUD_AUTO_WWS_OFF=1 (no lift); SAUD_SPU_RECOMP_OFF=1 at run time.
+        if os.environ.get("SAUD_AUTO_WWS_OFF") != "1" and any(r.get("base") for r in jobs_ok):
+            capd = self.W("spu_ls_capture")
+            cmd = [find_tool("python"), "-B", "-m", "saud.spu_wws_jobmods", "--engine-elf", self.W("elf", "EBOOT.elf"),
+                   "--out", spu]
+            if os.path.isdir(capd) and any(f.endswith(".txt") for f in os.listdir(capd)):
+                cmd += ["--captures", capd]
+            lp = self.W("logs", f"spu_wws_a{attempt}_{self.run_id}.log")
+            try:
+                r = subprocess.run(cmd, cwd=WS, capture_output=True, text=True, timeout=self._timeout("spu"),
+                                   creationflags=NO_WINDOW)
+                open(lp, "w", encoding="utf-8").write((r.stdout or "") + (r.stderr or ""))
+                mf = os.path.join(spu, "jobmods_manifest.json")
+                mods = json.load(open(mf, encoding="utf-8")) if r.returncode == 0 and os.path.isfile(mf) else []
+                self.state["stages"]["spu"]["wws_jobmods"] = {"modules": len(mods), "rc": r.returncode, "log": lp,
+                                                               "unsupported": sum(m.get("unsupported", 0) for m in mods)}
+                self.log(f"   [saud-wws] WWS job modules lifted from the EBOOT: {len(mods)} (rc {r.returncode}, "
+                         f"{'with' if '--captures' in cmd else 'without'} run-time seeds; log {lp})")
+            except Exception as e:
+                self.log(f"   [saud-wws] job-module lift failed: {e}")
         inv_p = os.path.join(spu, "inventory.json")
         inv = json.load(open(inv_p, encoding="utf-8")) if os.path.isfile(inv_p) else {"programs": []}
         progs = inv.get("programs", [])
@@ -2035,8 +2403,11 @@ class Engine:
                 if x.get("status") == "unsupported" and "overlapping PT_LOAD" in (x.get("reason") or ""):
                     elf = os.path.join(spu, x["name"], "image.elf")
                     if os.path.isfile(elf):
+                        from saud import fixlib
+                        caps_off = os.environ.get("SAUD_OVL_CAPTURE_OFF") == "1" or \
+                            fixlib.killed("builtin-spu-overlay-capture-seeds")
                         r = lift_overlay_program(elf, x["fingerprint"], spu, python=find_tool("python"), log=self.log,
-                                                 capture_dir=self.W("spu_unlifted"))
+                                                 capture_dir=None if caps_off else self.W("spu_unlifted"))
                         if r.get("ok"):
                             overlays.append(x)
                         else:
@@ -2126,6 +2497,12 @@ class Engine:
                 shutil.copy2(old, kept)
                 self.state["stages"]["build"].setdefault("kept_exes", []).append(kept)
                 self.log(f"   kept the last working exe as a fallback: {kept}")
+        try:
+            self._ensure_title()
+        except Exception as e:
+            self.log(f"   [saud-title] not applied: {e}")
+        if getattr(self, "close_old_on", False):
+            self._rename_running_exe()
         self._refresh_nid_table()
         r = self._cmake_build("build", attempt, self.W(opt.get("build_dir", "build")), [])
         if r.status == "PASS":
@@ -2147,7 +2524,7 @@ class Engine:
                              os.path.dirname(find_tool("python"))])
         flags = " ".join(opt["cflags"])
         pdir = self.W("project")
-        jobs = min(opt["build_jobs"], 2) if running_games() else opt["build_jobs"]
+        jobs = min(opt["build_jobs"], 2) if self._blocking_games() else opt["build_jobs"]
         lines = ["@echo off", f'call "{find_tool("vcvars")}" >nul || exit /b 90', f'set "PATH={path_add};%PATH%"',
                  f'cmake -S "{pdir}" -B "{bdir}" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl '
                  f'-DCMAKE_CXX_COMPILER=clang-cl -DPS3RECOMP_DIR="{PS3RECOMP}" -DRECOMP_DIR="{os.path.join(pdir, "recompiled")}" '
@@ -2189,7 +2566,7 @@ class Engine:
         return g
 
     def st_run_test(self, attempt):
-        games = running_games()
+        games = self._blocking_games()
         if games:
             return Result("DEFERRED", "another game instance is running (" + ", ".join(games) + "): one instance at a time. "
                           "Convert again when it is closed (the engine never closes a process it did not start).")
@@ -2204,7 +2581,10 @@ class Engine:
         if b is None:
             return Result("DEFERRED", "a game instance started meanwhile: one instance at a time")
         txt, reached, alive, code = b["text"], b["milestones"], b["alive"], b["code"]
-        fatal = re.findall(r"^.*(FATAL|unresolved indirect call|not registered|BRANCH-TO-0).*$", txt, re.M)[:5]
+        # a kill switch's own confirmation line is never a fatal error (2026-12-04 bisect: "[saud-spurecomp]
+        # SAUD_SPU_RECOMP_OFF=1: ... regions are not registered (interpreter)" failed a boot test as "fatal runtime messages")
+        fatal = [m.group(0) for m in re.finditer(r"^.*(FATAL|unresolved indirect call|not registered|BRANCH-TO-0).*$", txt, re.M)
+                 if not re.search(r"\b[A-Z0-9_]+_OFF=1\b", m.group(0))][:5]
         data = {"milestones": reached, "fatal": fatal, "alive_at_end": alive, "exit_code": None if alive else code,
                 "flips": b["flips"], "rendered": b["rendered"], "unresolved_nids": b["unresolved"],
                 "fps_samples": b["fps_samples"], "last_draws": b["last_draws"], "screenshots": b["shots"],
@@ -2223,6 +2603,33 @@ class Engine:
         flat = bool(shots) and all(s["stddev"] < 3.0 for s in shots)      # content in ANY screenshot = the game draws
         if shots and not flat:
             reached.append("picture")
+        # [saud-honest] 2026-12-04 (BCES00301: PASS on a black, hung game): after the first logo the screen must not stay
+        # black and the game must draw more than 4 things per frame. SAUD_JUDGE_LENIENT=1 = the old rule.
+        late_t = max(40, int(self.test_seconds * 0.5))
+        late = [s for s in shots if (s.get("t") or 0) >= late_t]
+        black_late = bool(late) and any(s["stddev"] >= 3 for s in shots) and all(s["mean_luma"] < 8 for s in late)
+        ld = list(b["last_draws"][-3:])
+        low_draws = len(ld) >= 2 and max(ld) <= 4
+        data["after_logo"] = {"late_luma": [s["mean_luma"] for s in late], "last_draws": ld}
+        # 2026-12-04 (SW3Z bisect run A): the watchdog said "stalled, no new progress for 47 s" and the last 4 screenshots
+        # were identical, and the boot test would still have PASSED. A frozen picture at the end of the boot window AND a
+        # stalled watchdog = the game stopped.
+        last3 = sorted(shots, key=lambda s: s.get("t") or 0)[-3:]
+        frozen_pic = len(last3) == 3 and len({(s["mean_luma"], s["stddev"], s.get("colours_160x90")) for s in last3}) == 1 \
+            and (b.get("watch") or {}).get("verdict") == "stalled"
+        data["after_logo"]["frozen_picture"] = frozen_pic
+        if os.environ.get("SAUD_JUDGE_LENIENT") != "1" and alive and "frames" in reached and (black_late or low_draws or frozen_pic):
+            why2 = "after the first logo " + " and ".join(
+                ([f"the screen is black (luma {[s['mean_luma'] for s in late]} from t={late_t} s)"] if black_late else []) +
+                ([f"only {max(ld)} draws per frame (last samples {ld})"] if low_draws else []) +
+                ([f"the picture is frozen (last screenshots identical from t={last3[0].get('t')} s, watchdog: "
+                  f"{(b.get('watch') or {}).get('reason')})"] if frozen_pic else []))
+            try:
+                with open(b["log"], "a", encoding="utf-8") as lf3:
+                    lf3.write(f"[engine] boot: {why2}\n")
+            except OSError:
+                pass
+            return Result("FAIL", f"boot test failed: {why2}; milestones {reached}", log=b["log"], data=data)
         dropped = sorted(set(re.findall(r"dispatch of an SPU program with no lifted image \(fp=0x([0-9A-Fa-f]+)", b["text"])))
         data["spu_dropped"] = dropped
         fps = f", {b['fps_samples'][-1]:.1f} fps" if b["fps_samples"] else ""
@@ -2248,7 +2655,7 @@ class Engine:
         heuristics are named as heuristics. Never touches the owner's saves (sandbox only)."""
         if self.state["stages"].get("run_test", {}).get("status") != "PASS":
             return Result("FAIL", "the boot test has not passed", data={"no_retry": True})
-        games = running_games()
+        games = self._blocking_games()
         if games:
             return Result("DEFERRED", "another game instance is running (" + ", ".join(games) + ")")
         sb = self.W("sandbox"); pad = os.path.join(sb, "pad.txt"); open(pad, "w").close()
@@ -2261,7 +2668,8 @@ class Engine:
         confirm = "CIRCLE" if (self.game_id or "").startswith(JP_PREFIXES) else "CROSS"
         seq = [confirm, confirm, "START"]
         st = {"last_hash": None, "same": 0, "next": 4.0, "presses": [], "hashes": [], "changes_after_press": 0, "k": 0,
-              "last_flips": 0, "flips": [], "movie_on": None, "movie_skips": 0}
+              "last_flips": 0, "flips": [], "movie_on": None, "movie_skips": 0,
+              "flips_seen": -1, "flips_t": 0.0, "dumps": 0, "dump_t": -99.0}
 
         def small_hash(path):
             from PIL import Image
@@ -2269,17 +2677,38 @@ class Engine:
             px = list(im.getdata()); avg = sum(px) / len(px)
             return "".join("1" if p > avg else "0" for p in px), (max(px) - min(px))
 
+        def frames_csv_presents():
+            # presented frames so far from the live per-present frame log (one data row per present; '#' comment
+            # lines and the column header are not frames). 2026-12-03: the '[sf-frame] flips=N' summary comes only
+            # every 300 flips, so a 1-2 fps game looked frozen for minutes while it kept presenting.
+            try:
+                with open(frames_csv, "rb") as fh:
+                    data = fh.read()
+            except OSError:
+                return 0
+            rows = [ln for ln in data.split(b"\n") if ln.strip() and not ln.startswith(b"#")]
+            return max(0, len(rows) - 1)
+
         def tick(t, pid, lf):
             if t < st["next"]:
                 return
             st["next"] = t + 4.0
+            st["last_flips"] = max(st["last_flips"], frames_csv_presents())
             st["flips"].append((round(t, 1), st["last_flips"]))      # presentation timeline (freeze detection)
+            # [saud-hangdump] no new frame for >= 8 s while the game is alive: dump every guest thread now (at most 3 per
+            # test, 30 s apart), so the report says where it waits -- the process is gone by the time the judge runs
+            if st["last_flips"] != st["flips_seen"]:
+                st["flips_seen"], st["flips_t"] = st["last_flips"], t
+            elif st["last_flips"] and t - st["flips_t"] >= 8 and st["dumps"] < 3 and t - st["dump_t"] >= 30:
+                st["dumps"] += 1; st["dump_t"] = t
+                self._hang_dump(pid, "play_test", lf, f"no new frame for {t - st['flips_t']:.0f} s at t={t:.0f} s")
             sp = self.W("shots", f"play_{self.run_id}_a{attempt}_{int(t):03d}s.png")
             s = self._shoot(pid, sp)
             if not s.get("path"):
                 return
             h, rng = small_hash(s["path"])
-            st["hashes"].append({"t": round(t, 1), "hash": h, "stddev": s["stddev"], "path": s["path"]})
+            st["hashes"].append({"t": round(t, 1), "hash": h, "stddev": s["stddev"], "path": s["path"],
+                                 "luma": s.get("mean_luma")})
             if st["presses"] and t - st["presses"][-1]["t"] <= 8.5 and h != st["presses"][-1]["hash_before"]:
                 if not st["presses"][-1].get("changed"):
                     st["presses"][-1]["changed"] = True; st["changes_after_press"] += 1
@@ -2315,9 +2744,10 @@ class Engine:
         _feed = watch.feed
 
         def feed(line):                       # the latest presented-frame counter, sampled by tick() every 4 s
-            m = re.search(r"\[(?:sf-frame|D3D12 drops)\] flips=(\d+)", line)
+            # both the 300-flip summary 'flips=N' and the per-flip 'flip=N' line (2026-12-03)
+            m = re.search(r"\[(?:sf-frame|D3D12 drops)\] flips?=(\d+)", line)
             if m:
-                st["last_flips"] = int(m.group(1))
+                st["last_flips"] = max(st["last_flips"], int(m.group(1)))
             elif line.startswith("[sf-movie] OpenStream"):
                 st["movie_on"] = time.time() - t0
             elif line.startswith("[sf-movie] REPORT") and "(close)" in line:
@@ -2382,8 +2812,14 @@ class Engine:
             mo = re.search(r"\[sf-movie\] REPORT .*\(close\):.* peak ([\d.]+), clock", ln)
             if mo:
                 cur["pcm"] = float(mo.group(1)); cur = None
-        voiced = [m for m in movies if (m["pcm"] or 0) > 0.05 and m["blocks"] >= 2]
-        silent_movies = [m for m in voiced if m["out"] < 0.01]
+        # a movie is judged only with >= 5 output samples (~5 s): 2026-12-04, SW3Z's opening movie097 closed after 77 frames
+        # (2.6 s), its 2 samples fell on quiet moments (peak 0.0001) and it was called silent although the audio layer
+        # counted "game output audible in 131 of 480 blocks" for that movie. Shorter movies are listed, not judged.
+        # Asymmetric on purpose: sound HEARD needs >= 2 samples (a loud sample is never a false "sound"); SILENT needs >= 5.
+        heard = [m for m in movies if (m["pcm"] or 0) > 0.05 and m["blocks"] >= 2 and m["out"] >= 0.01]
+        silent_movies = [m for m in movies if (m["pcm"] or 0) > 0.05 and m["blocks"] >= 5 and m["out"] < 0.01]
+        voiced = heard + silent_movies
+        too_short = [m for m in movies if (m["pcm"] or 0) > 0.05 and m["out"] < 0.01 and 0 < m["blocks"] < 5]
         movie_sound_blocks = max([int(x) for x in re.findall(r"\[sf-movie\] sound block (\d+)", txt)] or [0])
         fps = [float(x) for x in re.findall(r"presents=\d+ in [\d.]+s = ([\d.]+) game fps", txt)]
         slow = [int(a) for a in re.findall(r"over33=(\d+)", txt)]
@@ -2401,8 +2837,10 @@ class Engine:
                        f"{empty_rings}/{all_rings} ring snapshot(s) empty; "
                        f"movie sound blocks consumed: {movie_sound_blocks}") if peaks else "no [audio-peak] lines"),
             "audio (movies)": ("FAIL" if silent_movies else ("PASS" if voiced else "NOT_REACHED"),
-                               "; ".join(f"{m['movie']} PCM peak {m['pcm']:.3f} -> output peak {m['out']:.4f}" for m in voiced[:4])
-                               or f"{len(movies)} movie(s), none with sound measured to the end"),
+                               ("; ".join(f"{m['movie']} PCM peak {m['pcm']:.3f} -> output peak {m['out']:.4f}" for m in voiced[:4])
+                                or f"{len(movies)} movie(s), none with sound measured to the end")
+                               + ("; too short to judge (< 5 samples): " + ", ".join(
+                                   f"{m['movie']} ({m['blocks']} samples)" for m in too_short[:4]) if too_short else "")),
             "saves": ("PASS" if saves_written and saves_done else ("FAIL" if save_ops and not saves_done else
                       ("PASS" if saves_written else "NOT_REACHED")),
                       f"{len(saves_written)} sandbox file(s) written {saves_written[:4]}; SAVE complete {saves_done[:3]}; "
@@ -2423,6 +2861,44 @@ class Engine:
                                           f"{u['nid']} {u['lib']}:{u['name']} x{u['calls']}" for u in unsupported[:8]))
                                       if unsupported else "none called (every import the game used has a handler)"),
         }
+        # [saud-honest] 2026-12-04: black after the first logo, <=4 draws per frame, or rendered frames that stop after input
+        # fail the test (BCES00301 passed while hung on a black screen). SAUD_JUDGE_LENIENT=1 = the old rule.
+        honest = []
+        if os.environ.get("SAUD_JUDGE_LENIENT") != "1":
+            hs = st["hashes"]
+            first_c = next((k for k, x in enumerate(hs) if x["stddev"] >= 3), None)
+            tl3 = hs[-3:]
+            black_after = first_c is not None and len(hs) - first_c > 3 and len(tl3) == 3 and \
+                all((x.get("luma") or 0) < 8 for x in tl3)
+            # draws counted only while no movie stream is open (2026-12-04 review): a movie is 1-2 textured quads per frame
+            # (SW3Z movies: last_draws=2), so a healthy game whose window ends inside a cutscene is not a hung game. A game
+            # that hangs inside a movie is caught by the deadlock / frozen-picture checks instead.
+            dr_nm, mov = [], 0
+            for ln in txt.splitlines():
+                if ln.startswith("[sf-movie] OpenStream"):
+                    mov += 1
+                elif ln.startswith("[sf-movie] REPORT") and "(close)" in ln:
+                    mov = max(0, mov - 1)
+                elif not mov:
+                    mo = re.match(r"\[sf-frame\] flips=\d+ rendered=\d+ \S+ last_draws=(\d+)", ln)
+                    if mo:
+                        dr_nm.append(int(mo.group(1)))
+            low_dr = len(dr_nm) >= 3 and max(dr_nm[-3:]) <= 4
+            rend = [int(x) for x in re.findall(r"\[sf-frame\] flips=\d+ rendered=(\d+)", txt)]
+            rend_frozen = bool(st["presses"]) and len(rend) >= 4 and len(set(rend[-4:])) == 1
+            if black_after or low_dr:
+                why = (f"black after the first logo (last screenshots luma {[x.get('luma') for x in tl3]})" if black_after else "") + \
+                      ("; " if black_after and low_dr else "") + (f"only {max(dr_nm[-3:])} draws per frame outside movies {dr_nm[-3:]}" if low_dr else "")
+                crit["graphics"] = ("FAIL", crit["graphics"][1] + "; " + why); honest.append(why)
+            if rend_frozen:
+                why = f"rendered frames stopped at {rend[-1]} after input while flips continued"
+                crit["stability"] = ("FAIL", crit["stability"][1] + "; " + why); honest.append(why)
+        try:
+            with open(log, "a", encoding="utf-8") as lf4:
+                for w in honest:
+                    lf4.write(f"[engine] play: {w}\n")
+        except OSError:
+            pass
         # summary lines in the test log, so the fix memory recognises these symptoms like any other log line
         try:
             with open(log, "a", encoding="utf-8") as lf2:
@@ -2457,7 +2933,7 @@ class Engine:
         if self.state["stages"].get("run_test", {}).get("status") != "PASS":
             return Result("FAIL", "the base boot test has not passed: features are applied only after compatibility is proven",
                           data={"no_retry": True})
-        if running_games():
+        if self._blocking_games():
             return Result("DEFERRED", "another game instance is running")
         sys.path.insert(0, WS)
         from saud import builder
@@ -2538,7 +3014,7 @@ class Engine:
                           data={"no_retry": True})
         if not os.path.isfile(SYSTEM_UI_EXT):
             return Result("FAIL", f"SAUD System UI module missing: {SYSTEM_UI_EXT}", data={"no_retry": True})
-        if running_games():
+        if self._blocking_games():
             return Result("DEFERRED", "another game instance is running")
         r = self._cmake_build("system_ui", attempt, self.W("build_system_ui"),
                               ["PORT_EXTENSIONS=" + SYSTEM_UI_EXT.replace("\\", "/"), "SAUD_SYSTEM_UI=ON"])
@@ -2639,6 +3115,7 @@ class Engine:
         icon = {"PASS": "✅", "FAIL": "❌", "NEEDS_USER": "⛔", "DEFERRED": "⏸", "RUNNING": "…", "PENDING": "·", "STOPPED": "■"}
         vtxt = {"COMPLETE": "All stages complete: the game boots and runs with the feature layer (a boot test, not a full play proof)",
                 "COMPLETE_BASE_ONLY": "The base build boots and runs, but the SAUD feature layer did not succeed for this game yet",
+                "COMPLETE_UNPROVEN": "Builds, boots and passed the core play checks, but some play-test items were NOT reached, NOT measured or FAILED (listed in the notes): not proof that the whole game works",
                 "STOPPED_NEEDS_USER": "Stopped: a step from you is needed", "PAUSED_DEFERRED": "Deferred: another game is already running",
                 "STOPPED_FAILED": "Stopped: a problem the engine could not fix automatically", "STOPPED_BY_USER": "Stopped by you",
                 "ENGINE_ERROR": "Internal engine error"}[verdict]
@@ -2792,7 +3269,7 @@ class Engine:
         return found
 
     def _next_steps(self, verdict, st, res, a):
-        if verdict == "COMPLETE":
+        if verdict in ("COMPLETE", "COMPLETE_UNPROVEN"):
             return ["A real play test (menus, saves, a battle) by hand or with test tools; a boot alone is not proof.",
                     "Strikeforce analyzer results (sf_native_coverage / sf_stall_report / sf_audio_check) are attached automatically on any failure or stall."]
         if verdict == "PAUSED_DEFERRED":

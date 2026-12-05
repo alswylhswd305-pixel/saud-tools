@@ -261,3 +261,51 @@ Spec: saud/claude_12_red_fixes_prompt.md. Live tree BLJM60313 untouched; every e
   (same as the baseline) and speed FAIL from one 9 s no-frame stall while movie000 played ~20 s in (no earlier run played
   that movie that far; none of the new handlers was called). Open: A/B against the live exe (copy staged in
   red12_SW3Z/BLJM60313/baseline_exe) to tell a regression from a pre-existing stall.
+
+## Honest verdicts, hang diagnosis, fix library, native renderer plan (2026-12-04)
+
+* **Verdicts** ([saud-honest], Salem; reviewed): boot and play tests FAIL on a black screen after the first logo, <= 4 draws
+  per frame, or rendered frames that stop after input; play items NOT_REACHED / NOT_MEASURED give `COMPLETE_UNPROVEN`, never
+  COMPLETE. Review on 16 saved SW3Z play tests: same verdict as before on all 16 (12 pass; the 4 that fail were real
+  deadlocks). Review fixes: (1) draws are counted only while no movie stream is open (a movie is 2 draws, a healthy test
+  ending in a cutscene is not a hung game); (2) a FAILED criterion outside the core four (speed, saves, dialogs, movie sound,
+  unsupported functions) also gives COMPLETE_UNPROVEN (run 20261202-211229 had speed=FAIL with play_test PASS).
+  `SAUD_JUDGE_LENIENT=1` = the old rules.
+* **Hang diagnosis** ([saud-hangdump]): `runtime_layer/src/saud_hangdump.c` is compiled into every game (PROJECT_LAYOUT 4)
+  and dumps every guest PPU thread on demand (name, state, host thread, cia/lr, in-flight HLE call, syscall number r11 and
+  arguments) from the runtime's own tables -- the shared ps3recomp runtime is not changed. `saud.hangdump` joins the dump
+  with every thread's host call stack (lifted guest/SPU functions from the link map): BLOCKED / SPINNING in func_X /
+  RUNNING, and what it waits for (syscall by name, HLE call, cellFs file path from the log). The engine runs it on a
+  deadlock (before ending the game) and during a play test after 8 s without a new frame (max 3 per test):
+  `logs/hangdump_<stage>_<run>_<n>.txt`, summary in the report notes. Manual: `python -m saud.hangdump PID --map EXE.map
+  --trigger sandbox/hangdump_trigger.txt --dir logs/hangdump`. Off: `SAUD_HANGDUMP_OFF=1`.
+* **Fix library** (`saud/fixlib.py`, `python -m saud fixmem library --check`): every fix-memory entry has a detector and a
+  kill switch. `SAUD_FIX_OFF=<id,...>|all` stops the engine applying an entry (baseline on a new game and diagnosis), and for
+  a compiled-in ("built-in") fix sets its own run-time switch (e.g. SAUD_JQ_OFF=1). 13 built-in run-time fixes registered
+  with detectors checked on real logs; every passing boot / play test records which ones were active, per game.
+  Check today: 76 entries, 75 with a verified kill switch (missing: the SPU finder data-word rule, needs a ps3recomp tools
+  switch); 32 SAUD_*_OFF switches in the code are not library entries yet (mostly D3D12 backend fixes T121-T128).
+* **Native renderer plan**: `docs/NATIVE_RENDERER_PLAN.md` (measured SW3Z baseline, phases with measured exit criteria).
+
+## 2026-12-04/05: SW3Z freeze, fixed HLE priority, movie judge, audio drift (measured)
+
+* **SW3Z freeze root cause** (bisect, runs A-C2): the generic LFQueue handler (`hle_pack/generic/saud_spurs_lfq.inc`)
+  registered before the n22 pack and, with first-match dispatch, replaced the pack's `_cellSpursLFQueuePushBody`; the SPU
+  job never released its work slot and the main thread spun in `func_004F6ABC`. Game fix `SAUD_LFQ_GENERIC_OFF=1`
+  (fixlib `game-bljm60313-lfq-generic-off`) proven: 700 s, battles, 857 pushes through `[sf-lfq]`/`[sf-lfq2]`.
+* **Fixed HLE priority** (`Engine._hle_priority`, project stage): pack register calls first, generic after
+  (`SAUD_GENERIC_HLE_FIRST=1` = old order). Every NID with more than one handler goes to `project/hle_priority.txt`; a
+  same-rank duplicate needs a declared winner in `hle_pack/MANIFEST.json` "winners", or the project stage fails.
+  Verified on SW3Z with the game switch at 0 (run 20261204-233103): 857 pack pushes, 0 generic, all play checks PASS
+  except saves (NOT_REACHED).
+* **Movie sound judge**: "heard" needs >= 2 loudness samples, "silent" needs >= 5 (a 2.6 s movie with 2 quiet samples
+  was a false FAIL). Re-judging 21 saved SW3Z runs changed exactly 2 results.
+* **Audio drift** (`[saud-drift]` in `runtime_layer/src/saud_cellAudio.c`, kill switch `SAUD_AUDIO_DRIFT_OFF=1`, fixlib
+  `builtin-audio-drift`): the QPC block pacer had no drift correction. A sound card ~12 ppm fast drained the device queue
+  10.0 -> 4.7 ms in ~7 min (a pacer stall drops it at once), and from then on 6-13% of blocks went in on a nearly empty
+  queue (stutter, cut-outs). Now the queue level of the first ~5.5 s is the target; while the 32-block average is
+  > 0.5 ms under it, each block comes 1/32 block early (never a burst). SW3Z 900 s (run 20261205-002302): near-empty
+  blocks 0 in all 180 windows (before: ~125 per 5 s after 440 s), queue avg 9.3-10.0 ms the whole run (before 10.0 ->
+  4.7), 60 corrections = 10 ms in 900 s. Side effect: device-full waits 9,019 (5.3% of blocks; before 6-16), with no
+  measured harm (port holes after 120 s: 0.4 per 5 s; before 0.2 and 2.5). Speed, pitch and block rate unchanged
+  (187.5 blocks/s).
