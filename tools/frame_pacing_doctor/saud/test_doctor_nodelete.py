@@ -8,7 +8,7 @@ import sys, time, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PKG = HERE.parent / "SAUD_Frame_Pacing_Doctor"
+PKG = HERE.parent  # repo layout: doctor.py sits one folder above saud/
 sys.path.insert(0, str(PKG))
 from doctor import metrics, analyze, compare, run  # noqa: E402
 
