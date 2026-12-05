@@ -1,8 +1,8 @@
 # Credits
 
 The package in this folder (`doctor.py`, `README.md`, `INTEGRATION.md`, `make_demo.py`, `test_doctor.py`, the BAT launchers) is
-SAUD Frame Pacing Doctor v1.0 exactly as it was handed to the repository owner (synthetic demo data only, it was never run on a real game
-by its author). It was kept unchanged.
+SAUD Frame Pacing Doctor v1.0, created by the repository owner, Saud (alswylhswd305-pixel). It ships with synthetic demo data only;
+the v1.0 files are kept unchanged.
 
 Everything in `saud/` was added on 2026-12-05 by the owner's AI assistants, reviewed by the owner:
 - `sw3z_to_doctor.py`: converts the game's own frame log and window-capture log into the CSV format `doctor.py` reads.
