@@ -18,7 +18,7 @@ You need your own legally dumped games and your own tool installs to use these t
 | Folder | What it is |
 |---|---|
 | `SAUD_Universal_Recomp/` | The universal PS3 auto-converter built on ps3recomp: pipeline (`saud/`), HLE pack, game profiles, runtime layer sources, system UI, knowledge base, docs and tests. Per-game working folders (for example `NPUA80480/`) are excluded. |
-| `SAUD_Universal_Recomp/tools/` | Small stand-alone tools: `fps_detect.py` (frame-pacing detector), `tail_catcher/` (hang watchdog source), `rpcs3_compare/` (compare a PC build against an RPCS3 reference: captures, draw lists, frame matching). Full list: [`docs/TOOLS.md`](docs/TOOLS.md). |
+| `SAUD_Universal_Recomp/tools/` | Small stand-alone tools: `fps_detect.py` (frame-pacing detector), `tail_catcher/` (hang watchdog source), `rpcs3_compare/` (compare a PC build against an RPCS3 reference: captures, draw lists, frame matching), `diagnostics/` (SAUD Diagnostics: the Geometry/Audio radar report viewer; original generated with ChatGPT, fixes and adapter by Claude - see `tools/diagnostics/CREDITS.md`). Full list: [`docs/TOOLS.md`](docs/TOOLS.md). |
 | `sfauto-tools/` | Strikeforce automation, diagnostics, coverage, frame-monitor and recovery tools (including `saud_recovery/`). |
 | `SAUD_Strikeforce_Game/` | Launcher and helper scripts for the Strikeforce native build (scripts only). |
 | `ps3recomp-v020-test-launchers/` | Root `PLAY_*.bat`, `SAUD_RECORDER*.bat`, build and capture `.ps1` scripts and notes from the ps3recomp v0.20 test workspace. |

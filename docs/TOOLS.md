@@ -40,6 +40,16 @@ Start with [`SAUD_Universal_Recomp/START_HERE.md`](../SAUD_Universal_Recomp/STAR
 | `rpcs3_compare/gdump_compare.py` | Compares two guest-memory dumps (ours vs RPCS3). |
 | `rpcs3_compare/cull_camera.py`, `cullcam_sampler.py`, `cullcam_report.py`, `gdump_*.py`, `placement_table.py`, `vfcull_*.py` | Examples for one game (offsets observed on one title): cull camera sampler, object streaming state, placement records, view-frustum cull model. |
 
+### Diagnostics radar (`SAUD_Universal_Recomp/tools/diagnostics/`)
+Original generated with ChatGPT for the repo owner; render-only fix, adapter and extra tests by Claude. See `CREDITS.md` there.
+| File | What it does |
+|---|---|
+| `radar.py` | Compares a reference capture (for example RPCS3) with ours and writes SVG / JSON / CSV / HTML reports: geometry (drawn vs collision) and audio lanes, with colour rules and an explicit "unknown" state. Python standard library only. |
+| `Start_Demo.bat`, `Start_Live_Watch.bat`, `Run_Tests.bat` | Open a demo report from the synthetic files in `demo/`, watch an `inbox/` folder for new capture pairs, run the tests. |
+| `adapters/sw3z_radar_adapter.py` | Turns one raw cull snapshot of one game into radar JSON (`--exclude-larger-than` drops stage-wide bounds). |
+| `adapters/radar_preview.py`, `adapters/publish_capture.py`, `adapters/INTEGRATION.md` | PNG preview, a validate-and-publish helper, and the capture file contract for new adapters. |
+| `test_radar.py`, `test_render_only.py`, `test_sw3z_adapter_synthetic.py` | 27 tests on invented data. `original_v1.0/radar.py` is the unchanged first version. |
+
 ### Other folders
 `docs/` design notes and lessons, `tests/` unit tests, `profiles/` per-game profiles, `system_ui/` the on-screen system menu sources, `knowledge/` recovered knowledge, `runtime_layer/` runtime sources (audio and hang dump only; the rest of the engine is not published).
 

@@ -1,0 +1,24 @@
+test_audio_duplicate (test_radar.Tests.test_audio_duplicate) ... ok
+test_audio_incomplete (test_radar.Tests.test_audio_incomplete) ... ok
+test_audio_masking (test_radar.Tests.test_audio_masking) ... ok
+test_audio_priority (test_radar.Tests.test_audio_priority) ... ok
+test_blue (test_radar.Tests.test_blue) ... ok
+test_duplicate (test_radar.Tests.test_duplicate) ... ok
+test_escape (test_radar.Tests.test_escape) ... ok
+test_exports (test_radar.Tests.test_exports) ... ok
+test_green (test_radar.Tests.test_green) ... ok
+test_incomplete (test_radar.Tests.test_incomplete) ... ok
+test_mismatch (test_radar.Tests.test_mismatch) ... ok
+test_nonoverlap (test_radar.Tests.test_nonoverlap) ... ok
+test_position (test_radar.Tests.test_position) ... ok
+test_red (test_radar.Tests.test_red) ... ok
+test_same (test_radar.Tests.test_same) ... ok
+test_unknown (test_radar.Tests.test_unknown) ... ok
+test_watch (test_radar.Tests.test_watch) ... OK level: 7 objects
+ok
+test_yellow (test_radar.Tests.test_yellow) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.027s
+
+OK

@@ -33,6 +33,8 @@ cd SAUD_Universal_Recomp
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
+The diagnostics radar has its own tests: `cd SAUD_Universal_Recomp/tools/diagnostics` then `python -m unittest -v`.
+
 Some tests need Windows-only parts (for example `tkinter` for the GUI) or private engine files that are not in this repo.
 Those are skipped or reported as "import error". That is known. A new failure that is not in that list is a bug worth reporting.
 
